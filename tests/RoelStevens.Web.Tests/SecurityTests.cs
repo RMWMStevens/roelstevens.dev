@@ -1,0 +1,234 @@
+using System.Reflection;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Options;
+using RoelStevens.Web.Hosting;
+using RoelStevens.Web.Security;
+using RoelStevens.Web.Tests.Support;
+using HelloProject = RoelStevens.Projects.Hello.HelloProject;
+
+namespace RoelStevens.Web.Tests;
+
+public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFactory>
+{
+    private const string WhoAmIPath = "/hello/api/whoami";
+
+    /// <summary>
+    /// Every public project endpoint, as "METHOD route". Adding a public endpoint means adding
+    /// it here on purpose.
+    /// </summary>
+    private static readonly string[] ApprovedPublicEndpoints =
+    [
+        "GET /hello/api/greetings/{language:alpha:length(2)}",
+    ];
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task ProtectedEndpoint_WithoutKey_Returns401Problem()
+    {
+        var response = await factory.CreateClient().GetAsync(new Uri(WhoAmIPath, UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains(ApiKeyDefaults.HeaderName, response.Headers.WwwAuthenticate.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ProtectedEndpoint_WithWrongKey_Returns401()
+    {
+        var response = await SendAsync(WhoAmIPath, TestKeys.NewKey());
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ProtectedEndpoint_WithTwoKeyHeaders_Returns401()
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, WhoAmIPath);
+        request.Headers.Add(ApiKeyDefaults.HeaderName, [factory.HelloKey, factory.HelloKey]);
+
+        var response = await factory.CreateClient().SendAsync(request, Token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ProtectedEndpoint_WithKeyInQueryString_Returns401()
+    {
+        var response = await factory.CreateClient().GetAsync(
+            new Uri($"{WhoAmIPath}?api-key={Uri.EscapeDataString(factory.HelloKey)}", UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ProtectedEndpoint_WithValidKey_Returns200()
+    {
+        var response = await SendAsync(WhoAmIPath, factory.HelloKey);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+        Assert.Equal(SiteFactory.HelloKeyName, body.GetProperty("keyName").GetString());
+    }
+
+    [Fact]
+    public async Task ProtectedEndpoint_WithKeyForOtherProject_Returns403()
+    {
+        var otherKey = TestKeys.NewKey();
+        var settings = new Dictionary<string, string?>
+        {
+            ["ApiKeys:0:Project"] = "other",
+            ["ApiKeys:0:Name"] = "other-client",
+            ["ApiKeys:0:Sha256"] = TestKeys.HashOf(otherKey),
+        };
+        var other = new TestProject("other", api => api.MapGet("/ping", () => "pong"));
+        await using var app = await ApiTestHost.StartAsync(settings, "Production", new HelloProject(), other);
+        var client = app.GetTestClient();
+
+        using var helloRequest = new HttpRequestMessage(HttpMethod.Get, WhoAmIPath);
+        helloRequest.Headers.Add(ApiKeyDefaults.HeaderName, otherKey);
+        var helloResponse = await client.SendAsync(helloRequest, Token);
+
+        using var otherRequest = new HttpRequestMessage(HttpMethod.Get, "/other/api/ping");
+        otherRequest.Headers.Add(ApiKeyDefaults.HeaderName, otherKey);
+        var otherResponse = await client.SendAsync(otherRequest, Token);
+
+        Assert.Equal(HttpStatusCode.Forbidden, helloResponse.StatusCode);
+        Assert.Equal("application/problem+json", helloResponse.Content.Headers.ContentType?.MediaType);
+        Assert.Equal(HttpStatusCode.OK, otherResponse.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("/", false)]
+    [InlineData("/hello", false)]
+    [InlineData("/does-not-exist", false)]
+    [InlineData("/hello/api/greetings/en", true)]
+    [InlineData("/hello/api/nope", true)]
+    [InlineData(WhoAmIPath, true)]
+    [InlineData("/openapi/hello.json", true)]
+    public async Task Response_HasSecurityHeaders(string path, bool isApi)
+    {
+        var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
+
+        var policy = Assert.Single(response.Headers.GetValues("Content-Security-Policy"));
+        Assert.Equal(isApi ? SecurityHeadersMiddleware.ApiContentSecurityPolicy : SecurityHeadersMiddleware.PageContentSecurityPolicy, policy);
+        Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
+        Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
+        Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
+        Assert.True(response.Headers.Contains("Permissions-Policy"));
+        Assert.False(response.Headers.Contains("Strict-Transport-Security"));
+    }
+
+    [Fact]
+    public async Task HttpsResponse_HasStrictTransportSecurity()
+    {
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+
+        var response = await client.GetAsync(new Uri("/", UriKind.Relative), Token);
+
+        Assert.Equal(SecurityHeadersMiddleware.StrictTransportSecurity, Assert.Single(response.Headers.GetValues("Strict-Transport-Security")));
+    }
+
+    [Fact]
+    public async Task ApiEndpoint_OverRateLimit_Returns429Problem()
+    {
+        await using var limited = factory.WithWebHostBuilder(builder => builder.UseSetting("RateLimiting:PermitsPerMinute", "2"));
+        var client = limited.CreateClient();
+
+        HttpResponseMessage? last = null;
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            last = await client.GetAsync(new Uri("/hello/api/greetings/en", UriKind.Relative), Token);
+        }
+
+        Assert.NotNull(last);
+        Assert.Equal(HttpStatusCode.TooManyRequests, last.StatusCode);
+        Assert.Equal("application/problem+json", last.Content.Headers.ContentType?.MediaType);
+        Assert.True(last.Headers.Contains("Retry-After"));
+    }
+
+    [Theory]
+    [InlineData("roelstevens.dev", HttpStatusCode.OK)]
+    [InlineData("www.roelstevens.dev", HttpStatusCode.OK)]
+    [InlineData("127.0.0.1:5080", HttpStatusCode.OK)]
+    [InlineData("evil.example", HttpStatusCode.BadRequest)]
+    [InlineData("localhost", HttpStatusCode.BadRequest)]
+    public async Task Production_OnlyAcceptsKnownHosts(string host, HttpStatusCode expected)
+    {
+        await using var production = factory.WithWebHostBuilder(builder => builder.UseEnvironment("Production"));
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/health");
+        request.Headers.Host = host;
+
+        var response = await production.CreateClient().SendAsync(request, Token);
+
+        Assert.Equal(expected, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("ApiKeys:0:Sha256", "not-a-hash")]
+    [InlineData("ApiKeys:0:Project", "no-such-project")]
+    [InlineData("ApiKeys:0:Name", "Not A Valid Name")]
+    public void InvalidApiKeyConfig_StopsStartup(string key, string value)
+    {
+        using var broken = factory.WithWebHostBuilder(builder => builder.UseSetting(key, value));
+
+        var exception = Assert.ThrowsAny<Exception>(() => broken.CreateClient());
+
+        Assert.IsType<OptionsValidationException>(exception.GetBaseException(), exactMatch: false);
+    }
+
+    [Fact]
+    public void RouteHandlers_AreOnlyProjectEndpointsOrOpenApi()
+    {
+        var registry = factory.Services.GetRequiredService<ProjectRegistry>();
+        var routeHandlers = RouteEndpoints().Where(endpoint => endpoint.Metadata.GetMetadata<MethodInfo>() is not null).ToList();
+        Assert.NotEmpty(routeHandlers);
+
+        foreach (var endpoint in routeHandlers)
+        {
+            var pattern = endpoint.RoutePattern.RawText ?? string.Empty;
+            if (pattern == "/openapi/{documentName}.json")
+                continue;
+
+            var project = registry.Projects.SingleOrDefault(project =>
+                pattern == project.ApiPath || pattern.StartsWith(project.ApiPath + "/", StringComparison.Ordinal));
+            Assert.True(project is not null, $"Route handler '{pattern}' is not inside a project group.");
+
+            var policies = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Select(data => data.Policy);
+            Assert.Contains(ApiKeyDefaults.PolicyFor(project.Slug), policies);
+        }
+    }
+
+    [Fact]
+    public void PublicEndpoints_AreExactlyTheApprovedList()
+    {
+        var registry = factory.Services.GetRequiredService<ProjectRegistry>();
+
+        var publicEndpoints = RouteEndpoints()
+            .Where(endpoint => endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)
+            .Where(endpoint => registry.Projects.Any(project =>
+                endpoint.RoutePattern.RawText?.StartsWith(project.ApiPath, StringComparison.Ordinal) == true))
+            .SelectMany(endpoint => (endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? ["*"])
+                .Select(method => $"{method} {endpoint.RoutePattern.RawText}"))
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Equal(ApprovedPublicEndpoints.Order(StringComparer.Ordinal), publicEndpoints);
+    }
+
+    private IEnumerable<RouteEndpoint> RouteEndpoints()
+    {
+        using var client = factory.CreateClient();
+        return factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>();
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(string path, string apiKey)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.Add(ApiKeyDefaults.HeaderName, apiKey);
+        return await factory.CreateClient().SendAsync(request, Token);
+    }
+}

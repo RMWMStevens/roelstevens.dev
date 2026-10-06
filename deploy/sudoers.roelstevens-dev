@@ -1,0 +1,7 @@
+# Lets the deploy script restart the site, and nothing else. Replace __USER__ with the
+# Virtualmin domain user and check the path with `command -v systemctl`. Install with:
+#
+#   sudo visudo -cf sudoers.roelstevens-dev
+#   sudo install -o root -g root -m 0440 sudoers.roelstevens-dev /etc/sudoers.d/roelstevens-dev
+#
+__USER__ ALL=(root) NOPASSWD: /usr/bin/systemctl restart roelstevens-dev

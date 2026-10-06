@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  RUNTIME_ID: linux-x64
+
+jobs:
+  # Builds, checks and tests every change. Has no access to any secret.
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The newest 10.0 SDK, so the self-contained publish includes the newest runtime patch.
+      - name: Set up .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore (locked)
+        run: dotnet restore RoelStevens.slnx --locked-mode
+
+      - name: Check formatting
+        run: dotnet format RoelStevens.slnx --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build RoelStevens.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test RoelStevens.slnx -c Release --no-build
+
+      - name: Test Claude Code hooks
+        run: python3 .claude/hooks/tests/test_hooks.py
+
+      - name: Publish
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          dotnet publish src/RoelStevens.Web -c Release -r "$RUNTIME_ID" --self-contained -o out
+          # A tarball keeps the executable bit, which an artifact zip loses.
+          tar -czf app.tar.gz -C out .
+
+      - name: Upload release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: app
+          path: app.tar.gz
+          retention-days: 7
+          if-no-files-found: error
+
+  # Ships main to the VPS. Runs only when the repository variable DEPLOY_ENABLED is "true",
+  # and only with the secrets of the "production" environment.
+  deploy:
+    name: deploy
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://roelstevens.dev
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - name: Download release
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: app
+
+      - name: Configure SSH
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName $DEPLOY_HOST
+            Port ${DEPLOY_PORT:-22}
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            BatchMode yes
+          EOF
+          chmod 600 ~/.ssh/config
+
+      # The deploy key can only run the deploy script on the server (see deploy/DEPLOY.md).
+      - name: Deploy
+        run: |
+          release="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          ssh vps "deploy ${release}" < app.tar.gz
+
+      - name: Check production health
+        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://roelstevens.dev/health
+
+      - name: Remove SSH files
+        if: always()
+        run: rm -rf ~/.ssh

@@ -1,0 +1,78 @@
+using RoelStevens.Projects;
+using RoelStevens.Web.Hosting;
+using RoelStevens.Web.Tests.Support;
+
+namespace RoelStevens.Web.Tests;
+
+public sealed class HostingTests
+{
+    [Theory]
+    [InlineData("Hello")]
+    [InlineData("hello_world")]
+    [InlineData("-hello")]
+    [InlineData("hello-")]
+    [InlineData("a--b")]
+    [InlineData("hello/api")]
+    [InlineData("")]
+    [InlineData("a234567890123456789012345678901234567890b")]
+    public void ProjectRegistry_InvalidSlug_Throws(string slug)
+    {
+        Assert.Throws<ArgumentException>(() => new ProjectRegistry([Project(slug)]));
+    }
+
+    [Theory]
+    [InlineData("api")]
+    [InlineData("error")]
+    [InlineData("health")]
+    [InlineData("not-found")]
+    [InlineData("openapi")]
+    public void ProjectRegistry_ReservedSlug_Throws(string slug)
+    {
+        Assert.Throws<ArgumentException>(() => new ProjectRegistry([Project(slug)]));
+    }
+
+    [Fact]
+    public void ProjectRegistry_DuplicateSlug_Throws()
+    {
+        Assert.Throws<ArgumentException>(() => new ProjectRegistry([Project("same"), Project("same")]));
+    }
+
+    [Fact]
+    public void ProjectRegistry_ValidSlugs_KeepsRegistrationOrder()
+    {
+        var registry = new ProjectRegistry([Project("b-project"), Project("a1")]);
+
+        Assert.Equal(["b-project", "a1"], registry.Projects.Select(project => project.Slug));
+        Assert.True(registry.TryGet("A1", out var found));
+        Assert.Equal("a1", found.Slug);
+        Assert.False(registry.TryGet("missing", out _));
+    }
+
+    [Theory]
+    [InlineData("/hello/api", true)]
+    [InlineData("/hello/api/", true)]
+    [InlineData("/hello/API/greetings/en", true)]
+    [InlineData("/openapi/hello.json", true)]
+    [InlineData("/", false)]
+    [InlineData("/hello", false)]
+    [InlineData("/hello/apis", false)]
+    [InlineData("/api", false)]
+    [InlineData("//api", false)]
+    public void ApiPaths_IsApi_MatchesOnlyApiPaths(string path, bool expected)
+    {
+        Assert.Equal(expected, ApiPaths.IsApi(new PathString(path)));
+    }
+
+    [Theory]
+    [InlineData("hello/api/greetings/{language:alpha:length(2)}", "hello/api/greetings/{language}")]
+    [InlineData("items/{id:int}/parts/{part?}", "items/{id}/parts/{part}")]
+    [InlineData("files/{**path}", "files/{path}")]
+    [InlineData("page/{number=1}", "page/{number}")]
+    [InlineData("hello/api/whoami", "hello/api/whoami")]
+    public void RouteTemplates_WithoutConstraints_KeepsOnlyParameterNames(string template, string expected)
+    {
+        Assert.Equal(expected, RouteTemplates.WithoutConstraints(template));
+    }
+
+    private static IProjectModule Project(string slug) => new TestProject(slug, _ => { });
+}

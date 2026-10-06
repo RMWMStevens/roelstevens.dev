@@ -1,0 +1,56 @@
+# systemd unit for roelstevens.dev. Replace __USER__ with the Virtualmin domain user,
+# then install it as /etc/systemd/system/roelstevens-dev.service (see DEPLOY.md).
+
+[Unit]
+Description=roelstevens.dev website and project APIs
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# The app tells systemd when it is ready, so `systemctl restart` waits for a real start.
+Type=notify
+User=__USER__
+Group=__USER__
+WorkingDirectory=/home/__USER__/app/current
+ExecStart=/home/__USER__/app/current/RoelStevens.Web
+Restart=always
+RestartSec=5
+TimeoutStartSec=60
+TimeoutStopSec=30
+SyslogIdentifier=roelstevens-dev
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5080
+Environment=DOTNET_NOLOGO=true
+# No debugger, profiler or dump attach on the production process.
+Environment=DOTNET_EnableDiagnostics=0
+Environment=DataProtection__KeysPath=/home/__USER__/app/data/keys
+# API key hashes. Owned by root with mode 600; systemd reads it before it drops to __USER__.
+EnvironmentFile=-/etc/roelstevens-dev/app.env
+
+# Sandbox: the app can only write to its data folder and cannot gain privileges.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/__USER__/app/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+UMask=0077
+# Left out on purpose: MemoryDenyWriteExecute=true breaks the .NET JIT compiler.
+
+[Install]
+WantedBy=multi-user.target

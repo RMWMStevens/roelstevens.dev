@@ -1,0 +1,11 @@
+<Project>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- Every project library gets ASP.NET Core and the project contract. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\RoelStevens.Projects.Abstractions\RoelStevens.Projects.Abstractions.csproj" />
+  </ItemGroup>
+
+</Project>
