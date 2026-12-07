@@ -67,11 +67,29 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # Runs shellcheck on the deploy script and tests it against fake releases. Has no access to
+  # any secret.
+  deploy-script:
+    name: deploy-script
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check shell scripts
+        run: shellcheck deploy/*.sh deploy/tests/*.sh
+
+      - name: Test the deploy script
+        run: bash deploy/tests/test-deploy.sh
+
   # Ships main to the VPS. Runs only when the repository variable DEPLOY_ENABLED is "true",
   # and only with the secrets of the "production" environment.
   deploy:
     name: deploy
-    needs: build
+    needs: [build, deploy-script]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
