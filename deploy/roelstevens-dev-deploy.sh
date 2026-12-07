@@ -69,26 +69,30 @@ chmod 700 "${incoming}/files/RoelStevens.Web"
 mv "${incoming}/files" "$new_dir"
 
 # 3. Switch to the new release, restart, and roll back when it is not healthy.
-previous="$(readlink -f "$CURRENT_LINK" 2> /dev/null || true)"
+# Empty when there is no live release yet: readlink -e fails for a missing link.
+previous="$(readlink -e "$CURRENT_LINK" || true)"
 activate "$new_dir"
 
 if restart_service && healthy; then
     echo "deploy: ${release} is live"
 else
     echo "deploy: ${release} did not pass the health check" >&2
-    if [[ -n "$previous" && -d "$previous" ]]; then
+    if [[ -n "$previous" ]]; then
         activate "$previous"
-        restart_service || true
-        echo "deploy: rolled back to $(basename "$previous")" >&2
+        if restart_service && healthy; then
+            echo "deploy: rolled back to $(basename "$previous")" >&2
+        else
+            echo "deploy: rolled back to $(basename "$previous"), but it is not healthy either" >&2
+        fi
     fi
     exit 1
 fi
 
 # 4. Keep the newest releases. Never delete the live one.
-live="$(readlink -f "$CURRENT_LINK")"
+live="$(basename "$(readlink -e "$CURRENT_LINK")")"
 find "$RELEASES_DIR" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' -printf '%f\n' \
     | sort -r \
     | tail -n +$((KEEP_RELEASES + 1)) \
     | while read -r old; do
-        [[ "${RELEASES_DIR}/${old}" == "$live" ]] || rm -rf -- "${RELEASES_DIR:?}/${old}"
+        [[ "$old" == "$live" ]] || rm -rf -- "${RELEASES_DIR:?}/${old}"
     done
