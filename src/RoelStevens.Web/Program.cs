@@ -39,6 +39,8 @@ builder.AddProjects(
 var app = builder.Build();
 
 app.UseForwardedHeaders();
+// ASP.NET Core's host filter runs before all middleware here. Its 400 for a Host that is not in
+// AllowedHosts gets no security headers; that page is static.
 app.UseSecurityHeaders();
 app.UseSiteErrorHandling();
 app.UseRateLimiter();
