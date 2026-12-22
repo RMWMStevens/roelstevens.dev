@@ -7,7 +7,7 @@ namespace RoelStevens.Web.Security;
 /// </summary>
 /// <remarks>
 /// The site sends no JavaScript and no inline styles, so the page policy only allows the
-/// site's own style sheets and images. JSON responses allow nothing at all.
+/// site's own style sheets, images and fonts. JSON responses allow nothing at all.
 /// </remarks>
 public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
