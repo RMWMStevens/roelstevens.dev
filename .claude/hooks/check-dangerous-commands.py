@@ -70,6 +70,10 @@ HERE_STRING = re.compile(r"@(['\"])[ \t]*\n.*?\n\1@", re.DOTALL)
 EXPANDABLE_HERE_STRING = re.compile(r"@\"[ \t]*\n(.*?)\n\"@", re.DOTALL)
 REMOTE_ACCESS_COMMANDS = {"ssh", "scp", "sftp", "rsync", "plink", "pscp", "psftp", "putty", "mosh", "winscp"}
 POWERSHELL_REMOTING = {"enter-pssession", "new-pssession"}
+# `powershell.exe` options whose value is the next token.
+POWERSHELL_VALUE_OPTIONS = {"-executionpolicy", "-exec", "-ex", "-ep", "-windowstyle", "-w", "-inputformat",
+                            "-outputformat", "-version", "-v", "-psconsolefile", "-configurationname",
+                            "-encodedcommand", "-enc", "-e"}
 POWERSHELL_REMOTE_PARAMETERS = {"-computername", "-hostname", "-session", "-tosession", "-fromsession", "-cn"}
 RECURSIVE_DELETE_COMMANDS = {"rm", "remove-item", "ri", "rmdir", "rd", "del", "erase"}
 
@@ -100,10 +104,14 @@ def normalize(path: str) -> str:
     return path.lower()
 
 
-def without_heredoc_bodies(command: str) -> str:
-    """Returns the command without the text of heredocs, such as a commit message."""
+def split_heredocs(command: str) -> tuple[str, list[str]]:
+    """
+    Returns the command without the text of heredocs, such as a commit message,
+    and the text of each heredoc with an unquoted marker, in which Bash runs commands.
+    """
     lines = command.split("\n")
     kept = []
+    expanded = []
     index = 0
     while index < len(lines):
         line = lines[index]
@@ -113,9 +121,12 @@ def without_heredoc_bodies(command: str) -> str:
             continue
         for marker in HEREDOC.finditer(line):
             end = next((i for i in range(index, len(lines)) if lines[i].strip() == marker.group(2)), None)
-            if end is not None:
-                index = end + 1
-    return "\n".join(kept)
+            if end is None:
+                continue
+            if not marker.group(1) and "\\" not in marker.group(0):
+                expanded.append("\n".join(lines[index:end]))
+            index = end + 1
+    return "\n".join(kept), expanded
 
 
 def lex(text: str, posix: bool, punctuation: str) -> list[str]:
@@ -129,7 +140,7 @@ def without_quoted_text_blocks(command: str, posix: bool) -> str:
     """Returns the command with continued lines joined and heredoc or here-string text removed."""
     text = command.replace("\r\n", "\n")
     if posix:
-        return without_heredoc_bodies(text.replace("\\\n", " "))
+        return split_heredocs(text.replace("\\\n", " "))[0]
     return HERE_STRING.sub("''", text.replace("`\n", " "))
 
 
@@ -141,6 +152,23 @@ def closing_bracket(text: str, start: int) -> int:
         if not depth:
             return index
     return len(text)
+
+
+def expanded_text_commands(command: str, posix: bool) -> list[str]:
+    """
+    Returns the commands run inside heredoc or here-string text. Quotes are plain
+    characters there, so an apostrophe hides nothing.
+    """
+    text = command.replace("\r\n", "\n")
+    bodies = split_heredocs(text)[1] if posix else EXPANDABLE_HERE_STRING.findall(text)
+    escape = re.escape("\\" if posix else "`")
+    found = []
+    for body in bodies:
+        found += [body[match.end():closing_bracket(body, match.end())]
+                  for match in re.finditer(rf"(?<!{escape})\$\(", body)]
+        if posix:
+            found += re.findall(r"(?<!\\)`(.*?)(?<!\\)`", body, re.DOTALL)
+    return found
 
 
 def substitutions(text: str, posix: bool) -> list[str]:
@@ -158,7 +186,9 @@ def substitutions(text: str, posix: bool) -> list[str]:
             in_double_quotes = not in_double_quotes
         elif character == "'" and not in_double_quotes:
             index = max(index, text.find("'", index + 1))
-        elif character == "#" and not in_double_quotes and (index == 0 or text[index - 1] in " \t\n;&|("):
+        elif (character == "#" and not in_double_quotes and (index == 0 or text[index - 1] in " \t\n;&|(")
+                # `#>` closes a PowerShell block comment, and code can follow it.
+                and (posix or not text.startswith("#>", index))):
             end = text.find("\n", index)
             index = len(text) if end == -1 else end
         elif text.startswith("$(", index):
@@ -216,6 +246,9 @@ def strip_prefixes(tokens: list[str]) -> list[str]:
             index += 1
             continue
         # PowerShell: `$name = command`, with or without spaces and a `[type]` before it.
+        if re.match(r"^\[[\w.,\[\]]+\]$", token) and "".join(tokens[index + 1:index + 2]).startswith("$"):
+            index += 1
+            continue
         variable = re.sub(r"^(\[[\w.,\[\]]+\])+(?=\$)", "", token)
         if variable.startswith("$") and tokens[index + 1:index + 2] in (["="], ["+="]):
             index += 2
@@ -521,9 +554,14 @@ def nested_command(tokens: list[str], posix: bool) -> tuple[str, bool] | None:
         # PowerShell takes any start of `-Command`.
         flags, is_bash = [arg for arg in lowered if arg in ("/c", "-commandwithargs")
                           or (len(arg) > 1 and "-command".startswith(arg))], False
-        # Without the flag, a quoted command line is still run.
-        if not flags and args and " " in args[-1]:
-            return args[-1], False
+        # Windows PowerShell also runs what follows its options without the flag; pwsh reads a file name there.
+        if not flags and name == "powershell":
+            index = 0
+            while index < len(args) and args[index].startswith("-"):
+                if len(lowered[index]) > 1 and "-file".startswith(lowered[index]):
+                    return None
+                index += 2 if lowered[index] in POWERSHELL_VALUE_OPTIONS else 1
+            return (" ".join(args[index:]), False) if index < len(args) else None
     elif name == "cmd":
         flags, is_bash = [arg for arg in lowered if arg in ("/c", "//c", "/k")], False
     else:
@@ -554,10 +592,7 @@ def find_violations(command: str, posix: bool, repo_dir: str | None, full_comman
             violations += find_violations(nested[0], nested[1], segment_dir, full_command)
 
     inner_commands = substitutions(without_quoted_text_blocks(command, posix), posix)
-    if not posix:
-        for body in EXPANDABLE_HERE_STRING.findall(command.replace("\r\n", "\n")):
-            inner_commands += [body[match.end():closing_bracket(body, match.end())]
-                               for match in re.finditer(r"(?<!`)\$\(", body)]
+    inner_commands += expanded_text_commands(command, posix)
     # Uses the folder the line ends in: the usual form is `cd <repo> && ... $(...)`.
     for inner in inner_commands:
         violations += find_violations(inner, posix, segment_dir, full_command)

@@ -291,6 +291,9 @@ class DangerousCommandsTests(HookTestCase):
             'echo "`ssh deploy@example.test uptime`"',
             "bash -c 'git push --force origin x'",
             "eval 'ssh deploy@example.test'",
+            "cat <<EOF\n$(git push -f)\nEOF",
+            "cat <<EOF\nit's `ssh deploy@example.test uptime`\nEOF",
+            "git commit -F - <<EOF\nTitle $(ssh deploy@example.test uptime)\nEOF",
         ):
             with self.subTest(command=command):
                 self.assertBlocks(shell(command))
@@ -303,6 +306,10 @@ class DangerousCommandsTests(HookTestCase):
             'powershell -NoProfile -Command "git push -f"',
             "iex 'ssh deploy@example.test'",
             "[string]$r = git push origin main",
+            "[string] $r = git push origin main",
+            "powershell git push -f",
+            "powershell -ExecutionPolicy Bypass git push -f",
+            '<# note #> Write-Output "$(ssh deploy@example.test)"',
             'powershell "git push -f"',
             'pwsh -Com "git push -f"',
             '$m = @"\n$(ssh deploy@example.test)\n"@',
@@ -331,6 +338,8 @@ class DangerousCommandsTests(HookTestCase):
             'sha="$(git rev-parse HEAD)"',
             "# check the `ssh` config",
             "ls # see `gh release create` in docs",
+            "cat <<EOF\n\\$(ssh deploy@example.test)\nEOF",
+            "cat <<'EOF'\n$(ssh deploy@example.test)\nEOF",
         ):
             with self.subTest(command=command):
                 self.assertAllows(shell(command))
@@ -338,6 +347,8 @@ class DangerousCommandsTests(HookTestCase):
             "$sha = git rev-parse HEAD",
             "$tool = 'ssh'",
             "$tool='C:/Windows/System32/OpenSSH/ssh.exe'",
+            'pwsh -File ./build.ps1 -Note "ssh is off"',
+            'powershell -NoProfile -File ./build.ps1 -Note "ssh is off"',
         ):
             with self.subTest(command=command):
                 self.assertAllows(shell(command, "PowerShell"))
