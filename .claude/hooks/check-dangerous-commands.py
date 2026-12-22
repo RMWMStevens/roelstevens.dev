@@ -14,9 +14,10 @@ Blocks shell commands that can lose work, reach production, or skip a safety che
   - remote access: ssh, scp, sftp, rsync and PowerShell remoting. Claude never
     connects to the VPS; Roel runs those commands himself.
   - GitHub actions on Roel's behalf: gh pr comment/review/close, gh pr merge --admin,
-    gh issue create/comment/close, changing secrets, variables or rulesets, gh workflow
-    run, gh release, gh repo delete, and gh api calls that write. Merging a published
-    PR with gh pr merge is allowed.
+    gh issue create/comment/close/delete, changing secrets, variables or rulesets,
+    gh workflow run/enable/disable, gh run delete, gh release, gh repo
+    delete/archive/rename/edit, and gh api calls that write. Merging a published PR
+    with gh pr merge is allowed.
   - dotnet nuget push/delete.
   - a recursive delete of /, ~, a drive root, the repo root or its parent.
 
@@ -122,14 +123,55 @@ def lex(text: str, posix: bool, punctuation: str) -> list[str]:
     return list(lexer)
 
 
-def split_segments(command: str, posix: bool) -> list[list[str]]:
-    """Splits a command line into simple commands, each a list of tokens without redirections."""
+def without_quoted_text_blocks(command: str, posix: bool) -> str:
+    """Returns the command with continued lines joined and heredoc or here-string text removed."""
     text = command.replace("\r\n", "\n")
     if posix:
-        text = without_heredoc_bodies(text.replace("\\\n", " "))
-    else:
-        text = HERE_STRING.sub("''", text.replace("`\n", " "))
-    text = text.replace("\n", " ; ")
+        return without_heredoc_bodies(text.replace("\\\n", " "))
+    return HERE_STRING.sub("''", text.replace("`\n", " "))
+
+
+def closing_bracket(text: str, start: int) -> int:
+    """Returns the position of the `)` that closes the bracket opened before `start`, or the end of the text."""
+    depth = 1
+    for index in range(start, len(text)):
+        depth += {"(": 1, ")": -1}.get(text[index], 0)
+        if not depth:
+            return index
+    return len(text)
+
+
+def substitutions(text: str, posix: bool) -> list[str]:
+    """Returns the commands inside `$(...)` and, for Bash, backticks. Single-quoted text runs nothing."""
+    escape = "\\" if posix else "`"
+    found: list[str] = []
+    in_double_quotes = False
+    index = 0
+    while index < len(text):
+        character = text[index]
+        if character == escape:
+            index += 2
+            continue
+        if character == '"':
+            in_double_quotes = not in_double_quotes
+        elif character == "'" and not in_double_quotes:
+            index = max(index, text.find("'", index + 1))
+        elif text.startswith("$(", index):
+            end = closing_bracket(text, index + 2)
+            found.append(text[index + 2:end])
+            index = end
+        elif character == "`" and posix:
+            end = text.find("`", index + 1)
+            if end != -1:
+                found.append(text[index + 1:end])
+                index = end
+        index += 1
+    return found
+
+
+def split_segments(command: str, posix: bool) -> list[list[str]]:
+    """Splits a command line into simple commands, each a list of tokens without redirections."""
+    text = without_quoted_text_blocks(command, posix).replace("\n", " ; ")
     punctuation = BASH_PUNCTUATION if posix else POWERSHELL_PUNCTUATION
     try:
         tokens = lex(text, posix, punctuation)
@@ -159,12 +201,20 @@ def command_name(token: str) -> str:
 
 
 def strip_prefixes(tokens: list[str]) -> list[str]:
-    """Drops shell keywords, `VAR=value` assignments and wrappers such as sudo or timeout."""
+    """Drops shell keywords, assignments and wrappers such as sudo or timeout."""
     index = 0
     while index < len(tokens):
         token = tokens[index]
         if token in SHELL_KEYWORDS or re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", token):
             index += 1
+            continue
+        # PowerShell: `$name = command`, with or without spaces.
+        if token.startswith("$") and tokens[index + 1:index + 2] in (["="], ["+="]):
+            index += 2
+            continue
+        assignment = re.match(r"^\$[\w:]+\+?=(.+)$", token)
+        if assignment:
+            tokens = tokens[:index] + [assignment.group(1)] + tokens[index + 1:]
             continue
         wrapper = command_name(token)
         if wrapper not in WRAPPER_COMMANDS:
@@ -366,8 +416,8 @@ def check_gh(args: list[str]) -> str | None:
         return "gh pr merge --admin (skips the branch rules)"
     blocked = {
         ("pr", "comment"), ("pr", "review"), ("pr", "close"),
-        ("issue", "create"), ("issue", "comment"), ("issue", "close"),
-        ("workflow", "run"), ("workflow", "enable"), ("workflow", "disable"),
+        ("issue", "create"), ("issue", "comment"), ("issue", "close"), ("issue", "delete"),
+        ("workflow", "run"), ("workflow", "enable"), ("workflow", "disable"), ("run", "delete"),
         ("repo", "delete"), ("repo", "archive"), ("repo", "rename"), ("repo", "edit"),
     }
     if (group, action) in blocked:
@@ -437,6 +487,51 @@ def check_segment(tokens: list[str], repo_dir: str | None, command: str) -> tupl
     return None, repo_dir
 
 
+def nested_command(tokens: list[str], posix: bool) -> tuple[str, bool] | None:
+    """Returns (command, is Bash) when a simple command runs another one from its arguments."""
+    tokens = strip_prefixes(tokens)
+    if not tokens:
+        return None
+
+    name, args = command_name(tokens[0]), tokens[1:]
+    lowered = [arg.lower() for arg in args]
+    if name == "eval":
+        return " ".join(args), posix
+    if name in ("iex", "invoke-expression"):
+        return " ".join(arg for arg in args if arg.lower() != "-command"), False
+
+    if name in ("bash", "sh", "zsh", "dash"):
+        flags, is_bash = [arg for arg in lowered if re.match(r"^-[a-z]*c[a-z]*$", arg)], True
+    elif name in ("powershell", "pwsh"):
+        flags, is_bash = [arg for arg in lowered if arg in ("-c", "-command", "/c", "-commandwithargs")], False
+    elif name == "cmd":
+        flags, is_bash = [arg for arg in lowered if arg in ("/c", "//c", "/k")], False
+    else:
+        return None
+    if not flags:
+        return None
+
+    rest = args[lowered.index(flags[0]) + 1:]
+    # A shell takes one argument as the command; cmd and PowerShell take all that follow.
+    return " ".join(rest[:1] if is_bash else rest), is_bash
+
+
+def find_violations(command: str, posix: bool, repo_dir: str | None, full_command: str) -> list[str]:
+    """Checks each simple command, and the commands that run inside another one."""
+    violations = []
+    segment_dir = repo_dir
+    for tokens in split_segments(command, posix):
+        violation, segment_dir = check_segment(tokens, segment_dir, full_command)
+        if violation:
+            violations.append(violation)
+        nested = nested_command(tokens, posix)
+        if nested:
+            violations += find_violations(nested[0], nested[1], segment_dir, full_command)
+    for inner in substitutions(without_quoted_text_blocks(command, posix), posix):
+        violations += find_violations(inner, posix, repo_dir, full_command)
+    return violations
+
+
 def main() -> None:
     try:
         payload = json.load(sys.stdin)
@@ -452,17 +547,11 @@ def main() -> None:
         sys.exit(0)
 
     try:
-        segments = split_segments(command, posix=tool_name == "Bash")
+        found = find_violations(command, tool_name == "Bash", payload.get("cwd") or None, command)
     except ValueError:
         sys.exit(0)
 
-    repo_dir = payload.get("cwd") or None
-    violations = []
-    for tokens in segments:
-        violation, repo_dir = check_segment(tokens, repo_dir, command)
-        if violation:
-            violations.append(violation)
-
+    violations = list(dict.fromkeys(found))
     if not violations:
         sys.exit(0)
 

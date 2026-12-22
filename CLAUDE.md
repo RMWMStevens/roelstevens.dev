@@ -74,7 +74,7 @@ Everything in the repo is English: code, comments, commits, PRs, docs and site t
 | Hook | Runs before | Blocks |
 |---|---|---|
 | `check-hardcoded-secrets.py` | Write/Edit | passwords, keys, tokens, private keys and key hashes in files |
-| `check-dangerous-commands.py` | Bash/PowerShell | force push, push to main, `--no-verify`, `reset --hard`, `clean -f`, remote access, GitHub writes other than merging, deleting unpushed branches |
+| `check-dangerous-commands.py` | Bash/PowerShell | force push, push to main, `--no-verify`, `reset --hard`, `clean -f`, remote access, deleting unpushed branches, and GitHub writes: PR comments, reviews and closing, `--admin` merges, issue create, comment, close and delete, secrets, variables, rulesets, workflow runs, releases, repo changes and writing `gh api` calls |
 
 - The hooks only see the Write and Edit tools and shell commands. **Never route a write or a command around a hook.** When a hook blocks something by mistake, reword it or ask Roel.
 - `python .claude/hooks/tests/test_hooks.py` proves each hook still blocks what it should; CI runs it too.

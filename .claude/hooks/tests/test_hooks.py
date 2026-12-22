@@ -120,6 +120,38 @@ class HardcodedSecretsTests(HookTestCase):
     def test_private_key_in_file_without_extension_is_blocked(self):
         self.assertBlocks(write("deploy/id_ed25519", "-----BEGIN OPENSSH " + "PRIVATE KEY-----"))
 
+    def test_key_hash_in_the_shapes_of_this_repo_is_blocked(self):
+        digest = "ab" * 32
+        for file_path, content in (
+            ("tests/Foo.cs", 'builder.UseSetting("ApiKeys:0:Sha' + f'256", "{digest}");'),
+            ("tests/Foo.cs", '["ApiKeys:0:Sha' + f'256"] = "{digest}",'),
+            ("deploy/x.service", "Environment=ApiKeys__0__Sha" + f"256={digest}"),
+            ("deploy/app.env", "ApiKeys__0__Sha" + f"256={digest} # laptop"),
+        ):
+            with self.subTest(content=content):
+                self.assertBlocks(write(file_path, content))
+
+    def test_api_key_in_a_header_is_blocked(self):
+        key = "a1b2c3d4" * 4
+        for file_path, content in (
+            ("README.md", "X-Api-" + f"Key: {key}"),
+            ("deploy/check.sh", 'curl -H "X-Api-' + f'Key: {key}" https://example.test'),
+            ("src/Foo.cs", 'request.Headers.Add("X-Api-' + f'Key", "{key}");'),
+            ("src/Foo.cs", 'headers["X-Api-' + f'Key"] = "{key}";'),
+        ):
+            with self.subTest(content=content):
+                self.assertBlocks(write(file_path, content))
+
+    def test_header_with_a_placeholder_or_variable_is_allowed(self):
+        for file_path, content in (
+            ("README.md", "Send the key in the X-Api-Key: <api-key> header."),
+            ("deploy/check.sh", 'curl -H "X-Api-Key: $KEY" https://example.test'),
+            ("src/Foo.cs", "request.Headers.Add(ApiKeyDefaults.HeaderName, key);"),
+            ("src/Foo.cs", 'request.Headers.Add("X-Api-Key", generatedApiKeyValue);'),
+        ):
+            with self.subTest(content=content):
+                self.assertAllows(write(file_path, content))
+
     def test_workflow_permission_is_allowed(self):
         self.assertAllows(write(".github/workflows/ci.yml", "      id-token: write"))
 
@@ -251,6 +283,43 @@ class DangerousCommandsTests(HookTestCase):
         self.assertAllows(shell("git commit -F - <<'EOF'\nTitle\n\nssh is no longer needed\nEOF"))
         self.assertAllows(shell('git commit -m "$(cat <<\'EOF\'\nTitle\n\nssh is off\nEOF\n)"'))
         self.assertAllows(shell("git commit -m @'\nTitle\nssh is off\n'@", "PowerShell"))
+
+    def test_command_inside_another_is_blocked(self):
+        for command in (
+            'out="$(ssh deploy@example.test uptime)"',
+            'out="$(git push origin main)"',
+            'echo "`ssh deploy@example.test uptime`"',
+            "bash -c 'git push --force origin x'",
+            "eval 'ssh deploy@example.test'",
+        ):
+            with self.subTest(command=command):
+                self.assertBlocks(shell(command))
+        for command in (
+            "$r = git push origin main 2>&1",
+            "$r=git push -f",
+            "$x = ssh deploy@example.test uptime",
+            'Write-Output "$(ssh deploy@example.test uptime)"',
+            "cmd /c ssh deploy@example.test",
+            'powershell -NoProfile -Command "git push -f"',
+            "iex 'ssh deploy@example.test'",
+        ):
+            with self.subTest(command=command):
+                self.assertBlocks(shell(command, "PowerShell"))
+
+    def test_text_that_runs_nothing_is_allowed(self):
+        for command in (
+            "git commit -m 'Explain $(ssh) and `ssh`'",
+            'echo "\\$(ssh deploy@example.test)"',
+            'bash -c "dotnet test"',
+            'sha="$(git rev-parse HEAD)"',
+        ):
+            with self.subTest(command=command):
+                self.assertAllows(shell(command))
+        self.assertAllows(shell("$sha = git rev-parse HEAD", "PowerShell"))
+
+    def test_github_delete_is_blocked(self):
+        self.assertBlocks(shell("gh issue delete 3 --yes"))
+        self.assertBlocks(shell("gh run delete 5"))
 
     def test_published_pr_merge_and_github_reads_are_allowed(self):
         for command in (

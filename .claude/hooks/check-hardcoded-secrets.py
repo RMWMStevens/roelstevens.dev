@@ -4,8 +4,8 @@ Hook: check-hardcoded-secrets
 Triggered: PreToolUse (before Write or Edit)
 
 Blocks a write that puts a secret into a file: passwords, API keys, tokens, private
-keys, cloud access keys and connection strings with a password. See
-.claude/guardrails/security.md, rule 2.
+keys, key hashes, cloud access keys and connection strings with a password. See
+CLAUDE.md, Hard rules.
 
 Test files are scanned too: tests generate their keys at runtime, so a key literal
 in a test is a mistake as well. Comment lines are scanned too: a secret in a
@@ -47,7 +47,7 @@ ENV_STYLE_EXTENSIONS = (
 )
 
 ENV_ASSIGNMENT = re.compile(
-    r"(?i)^\s*(?:export\s+)?[A-Z0-9_]*" + SECRET_NAME + r"[A-Z0-9_]*\s*=\s*([^\s\"'#]{12,})\s*$"
+    r"(?i)^\s*(?:export\s+)?[A-Z0-9_]*" + SECRET_NAME + r"[A-Z0-9_]*\s*=\s*([^\s\"'#]{12,})\s*(?:#.*)?$"
 )
 
 PRIVATE_KEY_PATTERN = (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"), "private key block")
@@ -65,6 +65,11 @@ SECRET_PATTERNS = [
     (re.compile(r"(?i)\b[\w-]*?" + SECRET_NAME + r"\b[\"']?\s*[:=]\s*[\"']([^\"'\s]{8,})[\"']"),
      "secret assigned to a named value"),
     PRIVATE_KEY_PATTERN,
+    # A key hash in any shape, such as UseSetting("...:Sha256", "...") or a systemd Environment= line.
+    (re.compile(r"(?i)sha256\b.*?\b([0-9a-f]{64})\b"), "API key hash"),
+    # The header with its value, as text or as a name and value in code.
+    (re.compile(r"(?i)X-Api-Key:\s*([A-Za-z0-9+/_=-]{16,})"), "API key in a header"),
+    (re.compile(r"(?i)X-Api-Key[\"']\s*[\]=,:\s]+\s*[\"']([^\"'\s]{16,})[\"']"), "API key in a header"),
     (re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"), "GitHub token"),
     (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{22,}\b"), "GitHub fine-grained token"),
     (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "AWS access key"),
@@ -129,7 +134,7 @@ def main() -> None:
     if not violations:
         sys.exit(0)
 
-    print("🔴 GUARDRAIL VIOLATION: hardcoded secret (security.md rule 2)")
+    print("🔴 GUARDRAIL VIOLATION: hardcoded secret (CLAUDE.md, Hard rules)")
     print(f"File: {tool_input.get('file_path')}")
     print("")
     for violation in violations:
