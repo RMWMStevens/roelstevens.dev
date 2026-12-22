@@ -152,7 +152,8 @@ jobs:
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           # ssh names the server by IP address when a connection drops, so hide that too.
-          getent ahosts "$DEPLOY_HOST" | awk '{ print "::add-mask::" $1 }' | sort -u
+          addresses="$(getent ahosts "$DEPLOY_HOST")" || { echo "::error::DEPLOY_HOST does not resolve: check that secret in the production environment" >&2; exit 1; }
+          awk '{ print "::add-mask::" $1 }' <<< "$addresses" | sort -u
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
