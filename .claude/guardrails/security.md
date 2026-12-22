@@ -23,7 +23,7 @@ This site is public and runs on a server Roel owns. When security and convenienc
 ## Server and browser
 
 11. `SecurityHeadersMiddleware` sets a strict CSP, `nosniff`, `no-referrer`, frame blocking and HSTS. The site has **no JavaScript** and no inline styles or scripts, so the CSP stays strict.
-12. Kestrel listens on `127.0.0.1` only and hides its `Server` header. A request body is at most 1 MB unless an endpoint raises its own limit. Apache lets only Cloudflare in.
+12. Kestrel listens on `127.0.0.1` only and hides its `Server` header. A request body is at most 1 MiB unless an endpoint raises its own limit; a higher limit also needs the Apache file (`deploy/roelstevens-dev-ssl.conf`) changed and installed on the server. Apache lets only Cloudflare in.
 13. Invalid security config stops the app from starting.
 14. Every project runs in one process: no blocked threads, no unbounded memory, no background work without a limit.
 15. Log that a key was rejected, never the key itself.
