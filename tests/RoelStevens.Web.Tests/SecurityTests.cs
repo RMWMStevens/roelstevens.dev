@@ -67,11 +67,13 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    // In production Apache is the only proxy, and it calls the app from loopback.
+    // In production Apache is the only proxy, and it calls the app through a socket file, so the
+    // connection has no address (null here).
     [Theory]
+    [InlineData(null, "198.51.100.7")]
     [InlineData("127.0.0.1", "198.51.100.7")]
     [InlineData("203.0.113.5", "203.0.113.5")]
-    public async Task ForwardedFor_IsTakenFromLoopbackOnly(string remoteAddress, string expected)
+    public async Task ForwardedFor_IsTakenFromTheLocalProxyOnly(string? remoteAddress, string expected)
     {
         var context = await factory.Server.SendAsync(
             context =>
@@ -79,7 +81,7 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
                 context.Request.Path = WhoAmIPath;
                 context.Request.Headers[ApiKeyDefaults.HeaderName] = factory.HelloKey;
                 context.Request.Headers["X-Forwarded-For"] = "198.51.100.7";
-                context.Connection.RemoteIpAddress = IPAddress.Parse(remoteAddress);
+                context.Connection.RemoteIpAddress = remoteAddress is null ? null : IPAddress.Parse(remoteAddress);
             },
             Token);
 
@@ -155,18 +157,20 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
         Assert.Equal(SecurityHeadersMiddleware.StrictTransportSecurity, Assert.Single(response.Headers.GetValues("Strict-Transport-Security")));
     }
 
-    // In production Apache calls the app over http from loopback and sends X-Forwarded-Proto.
+    // In production Apache calls the app over http through the socket file and sends
+    // X-Forwarded-Proto.
     [Theory]
+    [InlineData(null, true)]
     [InlineData("127.0.0.1", true)]
     [InlineData("203.0.113.5", false)]
-    public async Task ForwardedHttps_HasStrictTransportSecurityOnlyFromLoopback(string remoteAddress, bool expected)
+    public async Task ForwardedHttps_HasStrictTransportSecurityOnlyFromTheLocalProxy(string? remoteAddress, bool expected)
     {
         var context = await factory.Server.SendAsync(
             context =>
             {
                 context.Request.Path = "/";
                 context.Request.Headers["X-Forwarded-Proto"] = "https";
-                context.Connection.RemoteIpAddress = IPAddress.Parse(remoteAddress);
+                context.Connection.RemoteIpAddress = remoteAddress is null ? null : IPAddress.Parse(remoteAddress);
             },
             Token);
 

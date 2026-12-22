@@ -223,7 +223,7 @@ journalctl -u roelstevens-dev -n 50                  # no errors
 stat -c '%a %U %G %n' /run/roelstevens-dev /run/roelstevens-dev/app.sock   # 750 and 770, roelstevens roelstevens
 sudo -u www-data curl -sS --unix-socket /run/roelstevens-dev/app.sock http://127.0.0.1/health   # Healthy <version>+<commit>
 ss -tlnp | grep -c ':5080'                           # 0: the app listens on no port
-systemctl show roelstevens-dev -p MemoryCurrent -p MemoryPeak   # well under 536870912 (512 MB)
+systemctl show roelstevens-dev -p MemoryCurrent -p MemoryPeak -p TasksCurrent   # memory well under 536870912 (512 MB), tasks under 256
 ```
 
 From your PC:

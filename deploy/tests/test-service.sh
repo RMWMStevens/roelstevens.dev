@@ -92,7 +92,7 @@ check "no swap" "$(property MemorySwapMax)" 0
 check "at most 256 tasks" "$(property TasksMax)" 256
 echo "tasks in use: $(property TasksCurrent)"
 
-# A crash: systemd starts the app again after RestartSec, also when the old socket file is left.
+# A crash: systemd starts the app again after RestartSec.
 sudo kill -KILL "$pid"
 new_pid=0
 for _ in {1..150}; do

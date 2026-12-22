@@ -8,4 +8,4 @@ xUnit v3 on Microsoft.Testing.Platform, with `WebApplicationFactory<Program>` fo
 4. Never skip or delete a test to get green. A test that passes only sometimes is broken: fix it or delete it.
 5. Generate API keys at runtime with `RandomNumberGenerator`; never write a key literal.
 6. No network and no external services: replace them with fakes behind their interface. Use `FakeTimeProvider` when time matters.
-7. The deploy script and the Apache file have their own tests in `deploy/tests/`. They need Linux.
+7. The deploy script, the Apache file and the service file have their own tests in `deploy/tests/`. They need Linux.

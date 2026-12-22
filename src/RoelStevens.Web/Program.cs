@@ -21,7 +21,8 @@ builder.Services.AddRazorComponents();
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 
-// Apache runs on the same server, and loopback proxies are trusted by default.
+// Apache calls the app through a socket file, so the connection has no address, and ASP.NET Core
+// then takes the forwarded headers. Only Apache and the app's own user can use the socket.
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 
