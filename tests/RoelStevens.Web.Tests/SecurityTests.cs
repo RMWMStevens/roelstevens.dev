@@ -194,7 +194,7 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
     [Theory]
     [InlineData("roelstevens.dev", HttpStatusCode.OK)]
     [InlineData("www.roelstevens.dev", HttpStatusCode.OK)]
-    [InlineData("127.0.0.1:5080", HttpStatusCode.OK)]
+    [InlineData("127.0.0.1", HttpStatusCode.OK)]
     [InlineData("evil.example", HttpStatusCode.BadRequest)]
     [InlineData("localhost", HttpStatusCode.BadRequest)]
     public async Task Production_OnlyAcceptsKnownHosts(string host, HttpStatusCode expected)
@@ -213,11 +213,17 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
     [InlineData("ApiKeys:0:Project", "no-such-project")]
     [InlineData("ApiKeys:0:Project", "Hello")]
     [InlineData("ApiKeys:0:Name", "Not A Valid Name")]
-    public void InvalidApiKeyConfig_StopsStartup(string key, string value)
+    public async Task InvalidApiKeyConfig_StopsStartup(string key, string value)
     {
-        using var broken = factory.WithWebHostBuilder(builder => builder.UseSetting(key, value));
+        var settings = new Dictionary<string, string?>
+        {
+            ["ApiKeys:0:Project"] = "hello",
+            ["ApiKeys:0:Name"] = "test-client",
+            ["ApiKeys:0:Sha256"] = TestKeys.HashOf(TestKeys.NewKey()),
+            [key] = value,
+        };
 
-        var exception = Assert.ThrowsAny<Exception>(() => broken.CreateClient());
+        var exception = await Assert.ThrowsAnyAsync<Exception>(() => ApiTestHost.StartAsync(settings, new HelloProject()));
 
         Assert.IsType<OptionsValidationException>(exception.GetBaseException(), exactMatch: false);
     }
@@ -226,11 +232,11 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
     [InlineData("0")]
     [InlineData("-1")]
     [InlineData("many")]
-    public void InvalidRateLimit_StopsStartup(string value)
+    public async Task InvalidRateLimit_StopsStartup(string value)
     {
-        using var broken = factory.WithWebHostBuilder(builder => builder.UseSetting("RateLimiting:PermitsPerMinute", value));
+        var settings = new Dictionary<string, string?> { ["RateLimiting:PermitsPerMinute"] = value };
 
-        var exception = Assert.ThrowsAny<Exception>(() => broken.CreateClient());
+        var exception = await Assert.ThrowsAnyAsync<Exception>(() => ApiTestHost.StartAsync(settings, new HelloProject()));
 
         Assert.Contains("PermitsPerMinute", exception.ToString(), StringComparison.Ordinal);
     }

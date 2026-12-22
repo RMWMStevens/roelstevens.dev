@@ -1,8 +1,7 @@
 version: 2
 
 updates:
-  # global.json pins one SDK. Its update changes only that file, so the lock files must be
-  # rebuilt with the new SDK before the locked restore passes.
+  # global.json pins one SDK, and its update changes only that file.
   - package-ecosystem: dotnet-sdk
     directory: /
     schedule:

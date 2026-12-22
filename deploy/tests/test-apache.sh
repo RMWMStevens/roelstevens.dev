@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
 # Runs Apache with deploy/roelstevens-dev-ssl.conf in a test website on port 8099, with a fake
-# app on port 5080, and checks the headers the app gets, the body limit, the ACME folder, and
-# that a client other than Cloudflare or the machine itself gets 403.
+# app on the socket file, and checks the headers the app gets, the body limit, the ACME folder,
+# and that a client other than Cloudflare or the machine itself gets 403. Who may use the socket
+# is tested by test-service.sh.
 # Needs Linux with apache2, python3 and sudo, as on the GitHub runner. It changes the machine's
 # Apache setup and restarts Apache, so it runs only in GitHub Actions:
 #
@@ -19,6 +20,7 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 deploy_dir="$(cd "${script_dir}/.." && pwd)"
 readonly SITE_ROOT=/var/www/roelstevens-dev-test
 readonly BASE=http://127.0.0.1:8099
+readonly SOCKET_DIR=/run/roelstevens-dev
 
 work="$(mktemp -d)"
 app_pid=""
@@ -26,6 +28,7 @@ app_pid=""
 cleanup() {
     if [[ -n "$app_pid" ]]; then kill "$app_pid" 2> /dev/null || true; fi
     sudo systemctl stop apache2 2> /dev/null || true
+    sudo rm -rf -- "$SOCKET_DIR"
     rm -rf -- "$work"
 }
 trap cleanup EXIT
@@ -47,8 +50,15 @@ sudo apache2ctl configtest
 sudo systemctl restart apache2
 
 # A fake app: echoes the headers it gets from Apache.
-python3 - << 'EOF' &
+sudo install -d -o "$(id -u)" -m 755 "$SOCKET_DIR"
+python3 - "${SOCKET_DIR}/app.sock" << 'EOF' &
 import http.server
+import os
+import socketserver
+import sys
+
+class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+    daemon_threads = True
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
@@ -68,11 +78,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-http.server.HTTPServer(("127.0.0.1", 5080), Handler).serve_forever()
+server = Server(sys.argv[1], Handler)
+# Open to all, so Apache's user gets in.
+os.chmod(sys.argv[1], 0o666)
+server.serve_forever()
 EOF
 app_pid=$!
 for _ in {1..50}; do
-    curl -s -o /dev/null http://127.0.0.1:5080/ && break
+    curl -s -o /dev/null -H 'Host: roelstevens.dev' -H 'X-Forwarded-Proto: https' \
+        --unix-socket "${SOCKET_DIR}/app.sock" http://localhost/ && break
     sleep 0.1
 done
 

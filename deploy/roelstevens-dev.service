@@ -20,7 +20,13 @@ TimeoutStopSec=30
 SyslogIdentifier=roelstevens-dev
 
 Environment=ASPNETCORE_ENVIRONMENT=Production
-Environment=ASPNETCORE_URLS=http://127.0.0.1:5080
+# A socket file, not a port: any user on the server may listen on a free port above 1023, and
+# would then get the visitors while the app is down. systemd makes /run/roelstevens-dev for this
+# service and removes it when the service stops. Only __USER__ and its group, which holds
+# Apache's user www-data, can get in.
+RuntimeDirectory=roelstevens-dev
+RuntimeDirectoryMode=0750
+Environment=ASPNETCORE_URLS=http://unix:/run/roelstevens-dev/app.sock
 # No debugger, profiler or dump attach on the production process.
 Environment=DOTNET_EnableDiagnostics=0
 Environment=DataProtection__KeysPath=/home/__USER__/app/data/keys
@@ -48,10 +54,15 @@ LockPersonality=true
 CapabilityBoundingSet=
 AmbientCapabilities=
 SystemCallArchitectures=native
-UMask=0077
-# The server also runs other sites, so the app may not use it all. systemd stops the app above
-# this, and Restart=always starts it again.
+# The group may write, because connecting to a socket needs write access.
+UMask=0007
+# The server also runs other sites, so the app may not use it all: at most 512 MB without swap,
+# 2 of the 4 cores, and 256 processes and threads. systemd stops the app above the memory limit,
+# and Restart=always starts it again.
 MemoryMax=512M
+MemorySwapMax=0
+CPUQuota=200%
+TasksMax=256
 # Left out on purpose: MemoryDenyWriteExecute=true breaks the .NET JIT compiler.
 
 [Install]
