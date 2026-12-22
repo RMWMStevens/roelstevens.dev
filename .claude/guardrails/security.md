@@ -26,7 +26,7 @@ This site is public and runs on a server Roel owns. When security and convenienc
 12. Kestrel listens on `127.0.0.1` only and hides its `Server` header. A request body is at most 1 MB unless an endpoint raises its own limit. Apache lets only Cloudflare in.
 13. Invalid security config stops the app from starting.
 14. Every project runs in one process: no blocked threads, no unbounded memory, no background work without a limit.
-15. Log a rejected API key, never the key itself.
+15. Log that a key was rejected, never the key itself.
 
 ## Supply chain and deploy
 
