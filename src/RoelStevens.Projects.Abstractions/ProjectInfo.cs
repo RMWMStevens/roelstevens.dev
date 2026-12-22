@@ -8,7 +8,7 @@ namespace RoelStevens.Projects;
 /// <param name="Description">One sentence about what the project does.</param>
 /// <param name="Example">
 /// The "Try it" request of the project's page. Every project with a public endpoint has one, and a
-/// project without has none.
+/// project without a public endpoint has none.
 /// </param>
 public sealed record ProjectInfo(string Slug, string Name, string Description, ApiExample? Example = null)
 {
