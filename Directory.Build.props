@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Deterministic>true</Deterministic>
+    <!-- The SDK adds "+<commit>" from git; /health shows the result. -->
+    <VersionPrefix>0.1.0</VersionPrefix>
   </PropertyGroup>
 
   <!-- Warnings are errors, and the security analyzers run at their strictest level. -->
@@ -25,9 +27,9 @@
     <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
   </PropertyGroup>
 
+  <!-- Locked restore is on the CI command, not here: Dependabot must be able to change lock files. -->
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
-    <RestoreLockedMode>true</RestoreLockedMode>
   </PropertyGroup>
 
 </Project>

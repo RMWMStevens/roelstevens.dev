@@ -22,7 +22,10 @@ public static class ProjectHostingExtensions
         var registry = new ProjectRegistry(modules);
         builder.Services.AddSingleton(registry);
         builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddOptions<RateLimitingOptions>().BindConfiguration(RateLimitingOptions.SectionName);
+        builder.Services.AddOptions<RateLimitingOptions>()
+            .BindConfiguration(RateLimitingOptions.SectionName)
+            .Validate(options => options.PermitsPerMinute >= 1, $"{RateLimitingOptions.SectionName}:{nameof(RateLimitingOptions.PermitsPerMinute)} must be 1 or higher.")
+            .ValidateOnStart();
         builder.Services.AddRateLimiter(ConfigureRateLimiter);
 
         var authorization = builder.Services.AddAuthorizationBuilder();
@@ -96,8 +99,8 @@ public static class ProjectHostingExtensions
         options.AddPolicy(ApiRateLimitPolicy, context =>
         {
             var permits = context.RequestServices.GetRequiredService<IOptions<RateLimitingOptions>>().Value.PermitsPerMinute;
-            var clientIp = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-            return RateLimitPartition.GetFixedWindowLimiter(clientIp, _ => new FixedWindowRateLimiterOptions
+            var client = RateLimitPartitionKey.For(context.Connection.RemoteIpAddress);
+            return RateLimitPartition.GetFixedWindowLimiter(client, _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = permits,
                 Window = TimeSpan.FromMinutes(1),

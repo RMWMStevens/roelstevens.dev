@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Diagnostics;
+
 namespace RoelStevens.Web.Hosting;
 
 public static class ErrorHandlingExtensions
@@ -21,6 +23,20 @@ public static class ErrorHandlingExtensions
         }
 
         app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+
+        // Blazor reads a POST to the error page as a form post and answers 400. So only GET and
+        // HEAD get the page, and other methods keep their bare status.
+        app.Use((context, next) =>
+        {
+            var method = context.Request.Method;
+            if (!HttpMethods.IsGet(method) && !HttpMethods.IsHead(method)
+                && context.Features.Get<IStatusCodePagesFeature>() is { } statusCodePages)
+            {
+                statusCodePages.Enabled = false;
+            }
+
+            return next(context);
+        });
 
         app.UseWhen(context => ApiPaths.IsApi(context.Request.Path), api =>
         {

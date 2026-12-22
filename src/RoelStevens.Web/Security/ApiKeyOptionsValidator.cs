@@ -22,7 +22,8 @@ internal sealed partial class ApiKeyOptionsValidator(ProjectRegistry registry) :
             var key = options.Keys[index];
             var prefix = $"{ApiKeyDefaults.SectionName}:{index}";
 
-            if (!registry.TryGet(key.Project, out _))
+            // The project policy compares the slug with its capitals, so "Hello" would give 403.
+            if (!registry.TryGet(key.Project, out var project) || !string.Equals(project.Slug, key.Project, StringComparison.Ordinal))
             {
                 failures.Add($"{prefix}:Project must be the slug of a registered project.");
             }

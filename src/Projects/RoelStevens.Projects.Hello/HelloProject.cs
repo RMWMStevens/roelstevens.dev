@@ -15,8 +15,7 @@ public sealed class HelloProject : IProjectModule
     public ProjectInfo Info { get; } = new(
         Slug: "hello",
         Name: "Hello API",
-        Description: "Sample project that shows how the APIs on this site are set up.",
-        SourceUrl: "https://github.com/RMWMStevens/roelstevens.dev/tree/main/src/Projects/RoelStevens.Projects.Hello");
+        Description: "Sample project that shows how the APIs on this site are set up.");
 
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {

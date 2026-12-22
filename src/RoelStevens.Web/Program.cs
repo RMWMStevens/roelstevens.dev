@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
 using RoelStevens.Projects.Hello;
 using RoelStevens.Web.Components;
@@ -49,8 +50,8 @@ app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponse.WriteAsync });
 app.MapProjects();
-app.MapRazorComponents<App>();
+app.MapRazorComponents<App>().AllowOnlyGetAndHead();
 
 app.Run();

@@ -437,7 +437,7 @@
       "roelstevens.projects.hello": {
         "type": "Project",
         "dependencies": {
-          "RoelStevens.Projects.Abstractions": "[1.0.0, )"
+          "RoelStevens.Projects.Abstractions": "[0.1.0, )"
         }
       },
       "roelstevens.web": {
@@ -445,8 +445,8 @@
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "[10.0.12, )",
           "Microsoft.Extensions.Hosting.Systemd": "[10.0.12, )",
-          "RoelStevens.Projects.Abstractions": "[1.0.0, )",
-          "RoelStevens.Projects.Hello": "[1.0.0, )"
+          "RoelStevens.Projects.Abstractions": "[0.1.0, )",
+          "RoelStevens.Projects.Hello": "[0.1.0, )"
         }
       },
       "Microsoft.AspNetCore.OpenApi": {

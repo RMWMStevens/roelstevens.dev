@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <!-- The site has no JavaScript, so no Blazor script files are served. -->
+    <RequiresAspNetWebAssets>false</RequiresAspNetWebAssets>
     <!-- No culture data needed, so the server does not need libicu. -->
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>

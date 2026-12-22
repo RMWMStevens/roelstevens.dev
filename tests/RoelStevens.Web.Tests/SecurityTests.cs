@@ -1,7 +1,8 @@
-using System.Reflection;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components.Endpoints;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.StaticAssets;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Options;
 using RoelStevens.Web.Hosting;
@@ -55,13 +56,35 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    [Fact]
-    public async Task ProtectedEndpoint_WithKeyInQueryString_Returns401()
+    [Theory]
+    [InlineData(ApiKeyDefaults.HeaderName)]
+    [InlineData("api-key")]
+    public async Task ProtectedEndpoint_WithKeyInQueryString_Returns401(string parameter)
     {
         var response = await factory.CreateClient().GetAsync(
-            new Uri($"{WhoAmIPath}?api-key={Uri.EscapeDataString(factory.HelloKey)}", UriKind.Relative), Token);
+            new Uri($"{WhoAmIPath}?{parameter}={Uri.EscapeDataString(factory.HelloKey)}", UriKind.Relative), Token);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    // In production Apache is the only proxy, and it calls the app from loopback.
+    [Theory]
+    [InlineData("127.0.0.1", "198.51.100.7")]
+    [InlineData("203.0.113.5", "203.0.113.5")]
+    public async Task ForwardedFor_IsTakenFromLoopbackOnly(string remoteAddress, string expected)
+    {
+        var context = await factory.Server.SendAsync(
+            context =>
+            {
+                context.Request.Path = WhoAmIPath;
+                context.Request.Headers[ApiKeyDefaults.HeaderName] = factory.HelloKey;
+                context.Request.Headers["X-Forwarded-For"] = "198.51.100.7";
+                context.Connection.RemoteIpAddress = IPAddress.Parse(remoteAddress);
+            },
+            Token);
+
+        var body = await JsonSerializer.DeserializeAsync<JsonElement>(context.Response.Body, cancellationToken: Token);
+        Assert.Equal(expected, body.GetProperty("clientIp").GetString());
     }
 
     [Fact]
@@ -188,6 +211,7 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
     [Theory]
     [InlineData("ApiKeys:0:Sha256", "not-a-hash")]
     [InlineData("ApiKeys:0:Project", "no-such-project")]
+    [InlineData("ApiKeys:0:Project", "Hello")]
     [InlineData("ApiKeys:0:Name", "Not A Valid Name")]
     public void InvalidApiKeyConfig_StopsStartup(string key, string value)
     {
@@ -198,22 +222,43 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
         Assert.IsType<OptionsValidationException>(exception.GetBaseException(), exactMatch: false);
     }
 
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-1")]
+    [InlineData("many")]
+    public void InvalidRateLimit_StopsStartup(string value)
+    {
+        using var broken = factory.WithWebHostBuilder(builder => builder.UseSetting("RateLimiting:PermitsPerMinute", value));
+
+        var exception = Assert.ThrowsAny<Exception>(() => broken.CreateClient());
+
+        Assert.Contains("PermitsPerMinute", exception.ToString(), StringComparison.Ordinal);
+    }
+
+    // Pages and static files are public. Everything else must be a project endpoint behind its
+    // key policy, or one of the host's own two endpoints.
     [Fact]
-    public void RouteHandlers_AreOnlyProjectEndpointsOrOpenApi()
+    public void Endpoints_OutsideProjectGroups_AreOnlyPagesFilesHealthAndOpenApi()
     {
         var registry = factory.Services.GetRequiredService<ProjectRegistry>();
-        var routeHandlers = RouteEndpoints().Where(endpoint => endpoint.Metadata.GetMetadata<MethodInfo>() is not null).ToList();
-        Assert.NotEmpty(routeHandlers);
+        var endpoints = RouteEndpoints()
+            .Where(endpoint => endpoint.Metadata.GetMetadata<ComponentTypeMetadata>() is null
+                && endpoint.Metadata.GetMetadata<StaticAssetDescriptor>() is null)
+            .ToList();
+        Assert.NotEmpty(endpoints);
 
-        foreach (var endpoint in routeHandlers)
+        foreach (var endpoint in endpoints)
         {
             var pattern = endpoint.RoutePattern.RawText ?? string.Empty;
-            if (pattern == "/openapi/{documentName}.json")
+            // The last two are the framework's own. Blazor adds the redirect, which only follows
+            // addresses the app encrypted itself. The catch-all is there when the app runs from
+            // a build folder, for static files that changed after the build.
+            if (pattern is "/openapi/{documentName}.json" or "/health" or "/_framework/opaque-redirect" or "{**path:file}")
                 continue;
 
             var project = registry.Projects.SingleOrDefault(project =>
                 pattern == project.ApiPath || pattern.StartsWith(project.ApiPath + "/", StringComparison.Ordinal));
-            Assert.True(project is not null, $"Route handler '{pattern}' is not inside a project group.");
+            Assert.True(project is not null, $"Endpoint '{pattern}' is not inside a project group.");
 
             var policies = endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().Select(data => data.Policy);
             Assert.Contains(ApiKeyDefaults.PolicyFor(project.Slug), policies);

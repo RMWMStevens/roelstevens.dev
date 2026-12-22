@@ -7,7 +7,7 @@ namespace RoelStevens.Web.Hosting;
 
 /// <summary>
 /// Adds the <c>X-Api-Key</c> security scheme to a project's OpenAPI document, and marks every
-/// operation that is not public as needing it.
+/// operation that is not public as needing it. Also lists the answers the host itself gives.
 /// </summary>
 internal sealed class ApiKeySecurityTransformer : IOpenApiDocumentTransformer, IOpenApiOperationTransformer
 {
@@ -33,8 +33,14 @@ internal sealed class ApiKeySecurityTransformer : IOpenApiDocumentTransformer, I
         ArgumentNullException.ThrowIfNull(operation);
         ArgumentNullException.ThrowIfNull(context);
 
+        operation.Responses ??= [];
+        operation.Responses.TryAdd("429", new OpenApiResponse { Description = "Too many requests." });
+
         if (context.Description.ActionDescriptor.EndpointMetadata.OfType<IAllowAnonymous>().Any())
             return Task.CompletedTask;
+
+        operation.Responses.TryAdd("401", new OpenApiResponse { Description = "The API key is missing or not valid." });
+        operation.Responses.TryAdd("403", new OpenApiResponse { Description = "The API key is for another project." });
 
         operation.Security ??= [];
         operation.Security.Add(new OpenApiSecurityRequirement

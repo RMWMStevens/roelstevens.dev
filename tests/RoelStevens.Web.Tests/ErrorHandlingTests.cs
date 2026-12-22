@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.ApiExplorer;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using RoelStevens.Web.Tests.Support;
 
@@ -25,5 +28,30 @@ public sealed class ErrorHandlingTests
         Assert.DoesNotContain(SecretDetail, body, StringComparison.Ordinal);
         Assert.DoesNotContain(nameof(InvalidOperationException), body, StringComparison.Ordinal);
         Assert.DoesNotContain(" at ", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Page_ThatThrows_ShowsErrorPageWithoutDetails()
+    {
+        await using var factory = new SiteFactory();
+        await using var broken = factory.WithWebHostBuilder(builder => builder
+            .UseEnvironment("Production")
+            .ConfigureTestServices(services => services.AddSingleton<IApiDescriptionGroupCollectionProvider, ThrowingApiDescriptions>()));
+        var client = broken.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("http://127.0.0.1") });
+
+        var response = await client.GetAsync(new Uri("/hello", UriKind.Relative), Token);
+        var body = await response.Content.ReadAsStringAsync(Token);
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("Something went wrong", body, StringComparison.Ordinal);
+        Assert.DoesNotContain(SecretDetail, body, StringComparison.Ordinal);
+        Assert.DoesNotContain(nameof(InvalidOperationException), body, StringComparison.Ordinal);
+    }
+
+    // The project page asks this service for its endpoint list.
+    private sealed class ThrowingApiDescriptions : IApiDescriptionGroupCollectionProvider
+    {
+        public ApiDescriptionGroupCollection ApiDescriptionGroups => throw new InvalidOperationException(SecretDetail);
     }
 }

@@ -95,6 +95,17 @@ h3 {
     list-style: none;
 }
 
+/* Links that stand alone are at least 44px high, so they are easy to tap. */
+.site-name,
+.link-list a,
+.card a,
+.facts a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+}
+
 .card-list {
     display: grid;
     gap: 1rem;
@@ -138,6 +149,7 @@ h3 {
 
 .facts {
     display: grid;
+    align-items: center;
     grid-template-columns: max-content 1fr;
     gap: 0.25rem 1rem;
 }
@@ -165,8 +177,30 @@ h3 {
         gap: 0;
     }
 
-    .endpoints th:last-child,
+    /* One block per endpoint, with the description on its own line. The column names are
+       hidden from sight only, so screen readers still read them. */
+    .endpoints thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .endpoints tr {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 0.75rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .endpoints td {
+        padding: 0;
+        border-bottom: 0;
+    }
+
     .endpoints td:last-child {
-        display: none;
+        flex-basis: 100%;
     }
 }

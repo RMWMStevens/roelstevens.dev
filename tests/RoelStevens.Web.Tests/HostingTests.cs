@@ -53,6 +53,8 @@ public sealed class HostingTests
     [InlineData("/hello/api/", true)]
     [InlineData("/hello/API/greetings/en", true)]
     [InlineData("/openapi/hello.json", true)]
+    [InlineData("/openapi", false)]
+    [InlineData("/openapi/", false)]
     [InlineData("/", false)]
     [InlineData("/hello", false)]
     [InlineData("/hello/apis", false)]
@@ -72,6 +74,18 @@ public sealed class HostingTests
     public void RouteTemplates_WithoutConstraints_KeepsOnlyParameterNames(string template, string expected)
     {
         Assert.Equal(expected, RouteTemplates.WithoutConstraints(template));
+    }
+
+    [Theory]
+    [InlineData("203.0.113.5", "203.0.113.5")]
+    [InlineData("::ffff:203.0.113.5", "203.0.113.5")]
+    [InlineData("2001:db8:1:2:3:4:5:6", "2001:db8:1:2::/64")]
+    [InlineData("2001:db8:1:2:ffff:ffff:ffff:ffff", "2001:db8:1:2::/64")]
+    [InlineData("2001:db8:1:3::1", "2001:db8:1:3::/64")]
+    [InlineData(null, "unknown")]
+    public void RateLimitPartitionKey_For_GroupsIpv6PerNetwork(string? address, string expected)
+    {
+        Assert.Equal(expected, RateLimitPartitionKey.For(address is null ? null : IPAddress.Parse(address)));
     }
 
     private static IProjectModule Project(string slug) => new TestProject(slug, _ => { });

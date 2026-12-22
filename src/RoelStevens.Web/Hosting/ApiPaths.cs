@@ -10,12 +10,15 @@ public static class ApiPaths
 
     /// <summary>
     /// Returns <see langword="true"/> for <c>/{slug}/api</c>, <c>/{slug}/api/...</c> and the
-    /// OpenAPI documents under <c>/openapi</c>.
+    /// OpenAPI documents under <c>/openapi/</c>. <c>/openapi</c> itself is a page.
     /// </summary>
     public static bool IsApi(PathString path)
     {
-        if (path.StartsWithSegments(OpenApiPrefix, StringComparison.OrdinalIgnoreCase))
+        if (path.StartsWithSegments(OpenApiPrefix, StringComparison.OrdinalIgnoreCase, out var document)
+            && document.Value is { Length: > 1 })
+        {
             return true;
+        }
 
         var value = path.Value;
         if (string.IsNullOrEmpty(value))
