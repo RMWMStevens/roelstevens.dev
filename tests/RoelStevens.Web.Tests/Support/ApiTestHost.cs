@@ -17,10 +17,9 @@ internal static class ApiTestHost
 {
     public static async Task<WebApplication> StartAsync(
         IReadOnlyDictionary<string, string?> settings,
-        string environment,
         params IProjectModule[] projects)
     {
-        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = environment });
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Production" });
         builder.WebHost.UseTestServer();
 
         // Only the given settings: the site's appsettings files must not leak into these hosts.

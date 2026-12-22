@@ -87,15 +87,16 @@ The domain user can now run exactly `sudo /usr/bin/systemctl restart roelstevens
 Test the script on the server, and install it only when every test passes. The test uses a temporary folder and fake `sudo` and `curl`, so it changes nothing:
 
 ```bash
-bash tests/test-deploy.sh
-install -o root -g root -m 0755 roelstevens-dev-deploy.sh /usr/local/bin/roelstevens-dev-deploy
+bash tests/test-deploy.sh && install -o root -g root -m 0755 roelstevens-dev-deploy.sh /usr/local/bin/roelstevens-dev-deploy
 ```
 
 On your own PC, create a key pair that is only for GitHub Actions. Press Enter twice when it asks for a passphrase: a job cannot type one.
 
+```powershell
+ssh-keygen -t ed25519 -f "$env:USERPROFILE/roelstevens-dev-deploy" -C github-deploy
 ```
-ssh-keygen -t ed25519 -f roelstevens-dev-deploy -C github-deploy
-```
+
+The key lands in your user folder, outside any repo.
 
 On the server, with the contents of `roelstevens-dev-deploy.pub` in place of `<public key>`:
 
@@ -107,9 +108,9 @@ chmod 600 /home/roelstevens/.ssh/authorized_keys
 
 Check from your PC that the key can do nothing else. Both commands must print `deploy: only 'deploy <release-id>' is allowed`:
 
-```
-ssh -i roelstevens-dev-deploy roelstevens@<server name>
-ssh -i roelstevens-dev-deploy roelstevens@<server name> ls
+```powershell
+ssh -i "$env:USERPROFILE/roelstevens-dev-deploy" roelstevens@<server name>
+ssh -i "$env:USERPROFILE/roelstevens-dev-deploy" roelstevens@<server name> ls
 ```
 
 The script is root-owned, so neither CI nor the app can change it. When `deploy/roelstevens-dev-deploy.sh` changes in the repo, test and install it again.
@@ -143,11 +144,12 @@ The workflow `cloudflare-ips.yml` compares the ranges in the file with Cloudflar
 
 ## 8. API keys
 
-Do this after the first deploy. Create a key on your PC (PowerShell 7):
+Do this after the first deploy. Create a key on your PC (Windows PowerShell 5.1 or newer):
 
 ```powershell
-$key  = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-$hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($key))).ToLowerInvariant()
+$bytes = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$key  = [Convert]::ToBase64String($bytes)
+$hash = -join ([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($key)) | ForEach-Object { $_.ToString("x2") })
 "Key:  $key"; "Hash: $hash"
 ```
 
@@ -165,7 +167,7 @@ sudoedit /etc/roelstevens-dev/app.env     # add a block as in app.env.example
 systemctl restart roelstevens-dev
 ```
 
-Use it in the `X-Api-Key` header on `https://roelstevens.dev/hello/api/whoami`. To revoke a key, remove its block, renumber the rest from 0 without gaps, and restart. An invalid entry stops the app from starting, so check `systemctl status roelstevens-dev` after every change.
+Use it in the `X-Api-Key` header on `https://roelstevens.dev/hello/api/whoami`. To revoke a key, remove its block and restart. An invalid entry stops the app from starting, so check `systemctl status roelstevens-dev` after every change.
 
 ## 9. GitHub
 
@@ -175,7 +177,7 @@ Use it in the `X-Api-Key` header on `https://roelstevens.dev/hello/api/whoami`. 
 
      | Secret | Value |
      |---|---|
-     | `DEPLOY_SSH_KEY` | contents of the private key file `roelstevens-dev-deploy` |
+     | `DEPLOY_SSH_KEY` | contents of the private key file `roelstevens-dev-deploy` in your user folder |
      | `DEPLOY_KNOWN_HOSTS` | output of `ssh-keyscan` (see below) |
 
    - Variables:

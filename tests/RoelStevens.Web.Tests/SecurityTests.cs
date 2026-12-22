@@ -108,7 +108,7 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
             ["ApiKeys:0:Sha256"] = TestKeys.HashOf(otherKey),
         };
         var other = new TestProject("other", api => api.MapGet("/ping", () => "pong"));
-        await using var app = await ApiTestHost.StartAsync(settings, "Production", new HelloProject(), other);
+        await using var app = await ApiTestHost.StartAsync(settings, new HelloProject(), other);
         var client = app.GetTestClient();
 
         using var helloRequest = new HttpRequestMessage(HttpMethod.Get, WhoAmIPath);

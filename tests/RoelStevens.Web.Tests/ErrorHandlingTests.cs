@@ -18,7 +18,7 @@ public sealed class ErrorHandlingTests
         var failing = new TestProject("failing", api => api
             .MapGet("/boom", string () => throw new InvalidOperationException(SecretDetail))
             .AllowAnonymous());
-        await using var app = await ApiTestHost.StartAsync(new Dictionary<string, string?>(), "Production", failing);
+        await using var app = await ApiTestHost.StartAsync(new Dictionary<string, string?>(), failing);
 
         var response = await app.GetTestClient().GetAsync(new Uri("/failing/api/boom", UriKind.Relative), Token);
         var body = await response.Content.ReadAsStringAsync(Token);
