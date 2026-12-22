@@ -60,7 +60,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    do_POST = do_GET
+    # Reads the body first: an answer to a half-read request can reach Apache as a broken connection.
+    def do_POST(self):
+        self.rfile.read(int(self.headers["Content-Length"] or 0))
+        self.do_GET()
 
     def log_message(self, *args):
         pass
@@ -105,9 +108,22 @@ check "Apache adds the client address after a sent X-Forwarded-For" "$(cat "${wo
 request /.well-known/acme-challenge/test
 check "an ACME file is served by Apache" "$(cat "${work}/body")" acme-test
 
+head -c 1048576 /dev/zero > "${work}/largest"
+request /echo --data-binary "@${work}/largest"
+check "a body of exactly 1 MiB reaches the app" "$status" 200
+
+# The fake app answers every request with 200, so a 413 comes from Apache. curl sends a body this
+# large with "Expect: 100-continue" (it waits for Apache's go-ahead); 'Expect:' sends it without.
 head -c 1048577 /dev/zero > "${work}/too-large"
-request /echo --data-binary "@${work}/too-large"
-check "a body over 1 MiB gives 413" "$status" 413
+for expect in 'Expect: 100-continue' 'Expect:'; do
+    request /echo -H "$expect" --data-binary "@${work}/too-large"
+    check "a body over 1 MiB gives 413 (${expect})" "$status" 413
+    check "a body over 1 MiB gives a plain error that names no server (${expect})" "$(cat "${work}/body")" "Request body too large"
+done
+
+# Who may connect is checked before the size.
+request /echo --interface 127.0.0.2 --data-binary "@${work}/too-large"
+check "from another address: a body over 1 MiB gives 403" "$status" 403
 
 # A client that is not Cloudflare or the machine itself gets 403 on every path, with a plain
 # text body that names no server. Linux answers every 127.x address on its loopback, and the
