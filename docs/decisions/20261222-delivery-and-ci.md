@@ -1,6 +1,6 @@
 # Delivery and CI
 
-Source: the base of the site; only Roel's decisions are here. Records 1 to 3 are from a note line, the others from the autopilot questions. CI is GitHub building and testing the code.
+Source: the base of the site; only Roel's decisions are here. Records 1 to 3, 10 and 11 are from a note line, the others from the autopilot questions. CI is GitHub building and testing the code.
 
 ## 1. May Claude merge here?
 
@@ -47,6 +47,8 @@ Source: the base of the site; only Roel's decisions are here. Records 1 to 3 are
 
 **Why:** few minutes, and a public site is tested before it deploys. **Undo:** easy.
 
+**Replaced by** [record 11](#11-which-checks-does-ci-run) (2026-12-22): CI runs the tests only while the repo is public, then also on pull requests.
+
 ## 6. How does the .NET SDK stay in step with the package list?
 
 **Decision:** pin one exact SDK, as rsipe.com does, and Dependabot opens a pull request for each new one (chosen by Roel, 2026-12-22; it replaces the choice of 2026-12-07 to leave it unpinned).
@@ -80,3 +82,26 @@ Source: the base of the site; only Roel's decisions are here. Records 1 to 3 are
 **Alternatives:** not recorded, to fill in with Roel.
 
 **Why:** the review found nothing wrong with the choice. **Undo:** an upgrade, planned as its own change.
+
+## 10. Who may see and reuse the code?
+
+**Decision:** the repo goes public, with a copyright notice, no open licence and no outside code merged (Roel, 2026-12-22, from a note line).
+
+**Alternatives**
+- **Public, all rights reserved (chosen):** others may view and fork on GitHub, not reuse.
+- Public with an open licence (MIT, Apache-2.0 or AGPL-3.0): others may reuse the code.
+- Stay private: build minutes cost money.
+
+**Why:** only for the free build minutes. **Undo:** private again is one setting, but copies others made stay.
+
+## 11. Which checks does CI run?
+
+**Decision:** every check and test, on pull requests and the main branch, while the repo is public; when private, no tests and nothing on a pull request (Roel, 2026-12-22, from a note line).
+
+**Alternatives**
+- **Full when public, fast when private (chosen):** tests run by themselves only when free; a private repo deploys without CI tests.
+- Tests on the main branch also when private: tested before each deploy, for more minutes.
+
+**Why:** build minutes are free in a public repo. **Undo:** easy: change the workflow.
+
+**Replaces** [record 5](#5-when-does-ci-run).

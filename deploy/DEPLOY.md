@@ -1,6 +1,6 @@
 # Deploying roelstevens.dev
 
-The one-time setup of the VPS (Ubuntu with Virtualmin and Apache), and how to change it later. **Nothing is deployed until these steps are done and the GitHub variable `DEPLOY_ENABLED` is `true`.** Until then, CI only builds and tests.
+The one-time setup of the VPS (Ubuntu with Virtualmin and Apache), and how to change it later. **Nothing is deployed until these steps are done and the GitHub variable `DEPLOY_ENABLED` is `true`.** Until then, CI only checks and builds, and tests while the repo is public.
 
 ```
 Browser ──HTTPS──▶ Cloudflare ──HTTPS──▶ Apache ──HTTP 127.0.0.1:5080──▶ Kestrel (systemd: roelstevens-dev)
@@ -25,7 +25,7 @@ On the server:
 
 A release holds no .NET of its own. The server runs it with Ubuntu's ASP.NET Core 10 runtime, so security fixes arrive with the server's updates.
 
-SSH to `<server name>`, which points straight at the server. `roelstevens.dev` goes through Cloudflare, which does not pass SSH. Copy the folder `deploy/` to the server first, and run the server commands below as root in that folder.
+SSH to `<server name>`: the DNS name that points straight at the server, which this repo does not give. `roelstevens.dev` goes through Cloudflare, which does not pass SSH. Copy the folder `deploy/` to the server first, and run the server commands below as root in that folder.
 
 ---
 
@@ -179,18 +179,18 @@ Use it in the `X-Api-Key` header on `https://roelstevens.dev/hello/api/whoami`. 
      |---|---|
      | `DEPLOY_SSH_KEY` | contents of the private key file `roelstevens-dev-deploy` in your user folder |
      | `DEPLOY_KNOWN_HOSTS` | output of `ssh-keyscan` (see below) |
+     | `DEPLOY_HOST` | `<server name>`; a secret, so a public log does not show it |
 
    - Variables:
 
      | Variable | Value |
      |---|---|
-     | `DEPLOY_HOST` | `<server name>` |
      | `DEPLOY_PORT` | `22` |
      | `DEPLOY_USER` | `roelstevens` |
 
 2. Pin the server's host key. On your PC run `ssh-keyscan -t ed25519 <server name>`. On the server run `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Store the `ssh-keyscan` line as `DEPLOY_KNOWN_HOSTS` only when both show the same fingerprint.
 3. Delete the private key file from your PC. You can always create a new pair.
-4. **Settings → Rules → Rulesets**, a branch ruleset for `main`: require a pull request, block force pushes, and restrict deletions. No required status check: CI does not run on pull requests.
+4. **Settings → Rules → Rulesets**, a branch ruleset for `main`: require a pull request, block force pushes, and restrict deletions. No required status check: a pull request that changes only docs, and every pull request while the repo is private, gets no check.
 5. **Settings → Advanced Security**: turn on Dependabot alerts and security updates.
 6. Last: **Settings → Secrets and variables → Actions → Variables**, add the repository variable `DEPLOY_ENABLED` with the value `true`.
 

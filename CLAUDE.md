@@ -29,7 +29,7 @@ python .claude/hooks/tests/test_hooks.py
 dotnet run --project src/RoelStevens.Web   # http://localhost:5080
 ```
 
-The SDK version is fixed in `global.json`. CI does not run on pull requests, so run these before a merge.
+The SDK version is fixed in `global.json`. CI runs the tests only while the repo is public, so run these before a merge.
 
 ## Add a project
 
@@ -77,5 +77,5 @@ Everything in the repo is English: code, comments, commits, PRs, docs and site t
 | `check-dangerous-commands.py` | Bash/PowerShell | force push, push to main, `--no-verify`, `reset --hard`, `clean -f`, remote access, deleting unpushed branches, and GitHub writes: PR comments, reviews and closing, `--admin` merges, issue create, comment, close and delete, secrets, variables, rulesets, workflow runs, releases, repo changes and writing `gh api` calls |
 
 - The hooks only see the Write and Edit tools and shell commands. **Never route a write or a command around a hook.** When a hook blocks something by mistake, reword it or ask Roel.
-- `python .claude/hooks/tests/test_hooks.py` proves each hook still blocks what it should; CI runs it too.
+- `python .claude/hooks/tests/test_hooks.py` proves each hook still blocks what it should; CI runs it too while the repo is public.
 - Permissions in `settings.json` ask before edits to `.github/`, `deploy/`, `.claude/`, `CLAUDE.md` and the `Directory.*.props` files. They deny force pushes and reading key and env files.
