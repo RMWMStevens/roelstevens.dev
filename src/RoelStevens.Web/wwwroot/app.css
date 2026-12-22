@@ -379,7 +379,7 @@ a.app:focus-visible,
     font-size: 0.9375rem;
 }
 
-/* The first entry of a list is the current one. A list without a current entry needs no accent. */
+/* Every list starts with its current entry, so the first period has the accent. */
 .timeline > li:first-child .period {
     color: var(--accent);
     font-weight: 600;
@@ -443,7 +443,7 @@ dd a {
     padding-inline: 0.5rem;
 }
 
-/* The card cuts off what is outside it, so the outline goes inside the link. */
+/* The label is right above the link, so the outline goes inside the link. */
 dd a:focus-visible {
     outline-offset: -3px;
 }

@@ -42,7 +42,7 @@ The SDK version is fixed in `global.json`. CI runs on a push to `main` and by ha
 
 See [CLAUDE.md](CLAUDE.md#add-a-project), or run `/new-project` in Claude Code.
 
-A project with a public endpoint also sets `Example` in its `ProjectInfo`: one request and its answer, shown on the project's page. A project without has none. The tests send each example and compare the answer.
+A project with a public endpoint also sets `Example` in its `ProjectInfo`: one request and its answer, shown on the project's page. A project without a public endpoint sets none. The tests send each example and compare the answer.
 
 ## Layout
 
