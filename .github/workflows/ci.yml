@@ -2,8 +2,9 @@ name: CI
 
 # Runs on a push to main, on a pull request into main, and when started by hand. Actions minutes
 # are free only in a public repo, so there every check and test runs. A private repo pays for them:
-# a pull request runs no job, and the other runs skip the tests, which then run on the PC before a
-# merge (README.md). A run by hand works on any branch:
+# a pull request runs no job, and the other runs skip the tests. Run the site and hook tests on the
+# PC before a merge (README.md). The tests in deploy/tests/ need Linux, and the Apache one runs only
+# in GitHub Actions. A run by hand works on any branch:
 #
 #   gh workflow run ci.yml --ref <branch>
 #
@@ -39,9 +40,9 @@ env:
   RUN_TESTS: ${{ !github.event.repository.private }}
 
 jobs:
-  # Builds, checks and tests the commit, and the server files in deploy/. On main, with deploys
-  # switched on, it also packs the release. Has no access to any secret. One job, because GitHub
-  # rounds each job up to a whole minute.
+  # Builds and checks the commit and the server files in deploy/, and tests them while the repo is
+  # public. On main, with deploys switched on, it also packs the release. Has no access to any
+  # secret. One job, because GitHub rounds each job up to a whole minute.
   build:
     name: build
     if: github.event_name != 'pull_request' || !github.event.repository.private
@@ -150,6 +151,8 @@ jobs:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
+          # ssh names the server by IP address when a connection drops, so hide that too.
+          getent ahosts "$DEPLOY_HOST" | awk '{ print "::add-mask::" $1 }' | sort -u
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
