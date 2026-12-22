@@ -168,6 +168,56 @@ test_unhealthy_release_rolls_back() {
     expect "the release before is live again" equals "$(live)" "$RELEASE_1"
     expect "restart and health check on the new release, then on the one before" contains "$(calls)" \
         "restart ${RELEASE_2}|health ${RELEASE_2}|restart ${RELEASE_1}|health ${RELEASE_1}"
+    expect "the failed release is removed" equals "$(releases)" "$RELEASE_1"
+}
+
+# As when the GitHub job stops halfway: SSH closes, and every write of the script fails.
+test_rolls_back_when_nobody_reads_the_output() {
+    make_release good healthy
+    make_release sick
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+
+    # A pipe whose only reader is closed before the script starts.
+    local pipe="${server}/closed-pipe"
+    mkfifo "$pipe"
+    exec 7<> "$pipe"
+    exec 8> "$pipe"
+    exec 7<&-
+    set +e
+    HOME="$home" PATH="${server}/bin:${PATH}" FAKE_LOG="$log" SSH_ORIGINAL_COMMAND="deploy ${RELEASE_2}" \
+        bash "$DEPLOY_SCRIPT" < "${work}/sick.tar.gz" >&8 2>&8
+    code=$?
+    set -e
+    exec 8>&-
+
+    expect "exit code 1" equals "$code" 1
+    expect "the release before is live again" equals "$(live)" "$RELEASE_1"
+    expect "the release before was restarted" contains "$(calls)" "health ${RELEASE_2}|restart ${RELEASE_1}|health ${RELEASE_1}"
+}
+
+test_refuses_a_second_deploy_at_the_same_time() {
+    make_release good healthy
+
+    # Holds the lock as a running deploy does.
+    exec 8> "${home}/app/deploy.lock"
+    flock 8
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    exec 8>&-
+
+    expect "exit code 1" equals "$code" 1
+    expect "'another deploy' in the output" contains "$out" "another deploy is running"
+    expect "nothing ran" equals "$(calls)" ""
+    expect "nothing unpacked" equals "$(releases)" ""
+}
+
+test_removes_a_left_over_upload_folder() {
+    make_release good healthy
+    mkdir "${home}/app/releases/.incoming.abc123"
+    touch "${home}/app/releases/.incoming.abc123/app.tar.gz"
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+
+    expect "exit code 0" equals "$code" 0
+    expect "only the new release is left" equals "$(releases)" "$RELEASE_1"
 }
 
 test_rollback_to_an_unhealthy_release_says_so() {
@@ -272,6 +322,9 @@ test_never_deletes_the_live_release() {
 run_test test_sudoers_fits_the_script
 run_test test_good_release_goes_live
 run_test test_unhealthy_release_rolls_back
+run_test test_rolls_back_when_nobody_reads_the_output
+run_test test_refuses_a_second_deploy_at_the_same_time
+run_test test_removes_a_left_over_upload_folder
 run_test test_rollback_to_an_unhealthy_release_says_so
 run_test test_unhealthy_first_release_has_nothing_to_roll_back_to
 run_test test_refuses_other_commands

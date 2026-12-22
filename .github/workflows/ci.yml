@@ -1,9 +1,19 @@
 name: CI
 
+# Runs on a push to main and when started by hand, never on a pull request: the checks run on the
+# PC before a merge (README.md), and each run costs Actions minutes. A run by hand works on any
+# branch and builds everything:
+#
+#   gh workflow run ci.yml --ref <branch>
+#
+# A push that changes only files in docs/ or Markdown files starts no run: none of them is a
+# build input.
 on:
-  pull_request:
   push:
     branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
   workflow_dispatch:
 
 permissions:
@@ -11,7 +21,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A newer run on a branch cancels the older one. A run on main is never cancelled: it would
+  # skip its deploy.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   DOTNET_NOLOGO: "true"
@@ -19,25 +31,47 @@ env:
   RUNTIME_ID: linux-x64
 
 jobs:
-  # Builds, checks and tests every change. Has no access to any secret.
+  # Builds, checks and tests the commit, and the server files in deploy/. On main, with deploys
+  # switched on, it also packs the release. Has no access to any secret. One job, because GitHub
+  # rounds each job up to a whole minute.
   build:
     name: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # Keeps the .git folder: the SDK adds the commit to the version that /health shows.
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # The newest 10.0 SDK, so the self-contained publish includes the newest runtime patch.
+      # First, because these take seconds and need no .NET.
+      - name: Check shell scripts
+        run: shellcheck deploy/*.sh deploy/tests/*.sh
+
+      - name: Test the deploy script
+        run: bash deploy/tests/test-deploy.sh
+
+      - name: Test the Apache directives
+        run: bash deploy/tests/test-apache.sh
+
+      - name: Test the Cloudflare range check
+        run: bash deploy/tests/test-check-cloudflare-ips.sh
+
+      - name: Test Claude Code hooks
+        run: python3 .claude/hooks/tests/test_hooks.py
+
+      # Exactly the SDK in global.json. A new SDK comes in a Dependabot PR that changes it.
       - name: Set up .NET
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
-          dotnet-version: 10.0.x
+          global-json-file: global.json
 
       - name: Restore (locked)
-        run: dotnet restore RoelStevens.slnx --locked-mode
+        run: |
+          dotnet restore RoelStevens.slnx --locked-mode && exit 0
+          echo "::error::Locked restore failed with .NET SDK $(dotnet --version). When the log shows NU1004 (a lock file is out of date): run 'dotnet restore RoelStevens.slnx --force-evaluate' with that SDK, and commit the changed packages.lock.json files."
+          exit 1
 
       - name: Check formatting
         run: dotnet format RoelStevens.slnx --verify-no-changes --no-restore
@@ -48,49 +82,37 @@ jobs:
       - name: Test
         run: dotnet test RoelStevens.slnx -c Release --no-build
 
-      - name: Test Claude Code hooks
-        run: python3 .claude/hooks/tests/test_hooks.py
-
+      # The server has the ASP.NET Core runtime, so the release brings none of its own.
       - name: Publish
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
         run: |
-          dotnet publish src/RoelStevens.Web -c Release -r "$RUNTIME_ID" --self-contained -o out
+          dotnet publish src/RoelStevens.Web -c Release -r "$RUNTIME_ID" --no-self-contained -p:RestoreLockedMode=true -o out
+          for file in libhostfxr.so libcoreclr.so; do
+            if [[ -e "out/${file}" ]]; then
+              echo "::error::out/${file} found: the release holds a .NET runtime" >&2
+              exit 1
+            fi
+          done
           # A tarball keeps the executable bit, which an artifact zip loses.
           tar -czf app.tar.gz -C out .
 
       - name: Upload release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: app
           path: app.tar.gz
-          retention-days: 7
+          compression-level: 0
+          retention-days: 1
           if-no-files-found: error
 
-  # Runs shellcheck on the deploy script and tests it against fake releases. Has no access to
-  # any secret.
-  deploy-script:
-    name: deploy-script
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Check shell scripts
-        run: shellcheck deploy/*.sh deploy/tests/*.sh
-
-      - name: Test the deploy script
-        run: bash deploy/tests/test-deploy.sh
-
-  # Ships main to the VPS. Runs only when the repository variable DEPLOY_ENABLED is "true",
-  # and only with the secrets of the "production" environment.
+  # Ships main to the VPS. Runs only when the repository variable DEPLOY_ENABLED is "true", and
+  # only with the secrets of the "production" environment. Host, port and user are variables: as
+  # secrets, GitHub would hide the user name everywhere in the log, also inside roelstevens.dev.
   deploy:
     name: deploy
-    needs: [build, deploy-script]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    needs: [build]
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -107,9 +129,9 @@ jobs:
 
       - name: Configure SSH
         env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
@@ -135,8 +157,12 @@ jobs:
           release="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
           ssh vps "deploy ${release}" < app.tar.gz
 
+      # Through Cloudflare and Apache; the version must be this commit's.
       - name: Check production health
-        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://roelstevens.dev/health
+        run: |
+          health="$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://roelstevens.dev/health)"
+          echo "roelstevens.dev says: ${health}"
+          [[ "$health" == *"+${GITHUB_SHA::7}" ]] || { echo "expected a version ending in +${GITHUB_SHA::7}" >&2; exit 1; }
 
       - name: Remove SSH files
         if: always()

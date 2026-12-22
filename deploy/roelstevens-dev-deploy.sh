@@ -15,16 +15,25 @@
 set -euo pipefail
 umask 077
 
+# When the GitHub job stops, nobody reads the output any more. A write then fails instead of
+# ending the script, so the rollback still runs.
+trap '' PIPE
+
 readonly APP_DIR="${HOME}/app"
 readonly RELEASES_DIR="${APP_DIR}/releases"
 readonly CURRENT_LINK="${APP_DIR}/current"
+readonly LOCK_FILE="${APP_DIR}/deploy.lock"
 readonly SERVICE="roelstevens-dev"
 readonly HEALTH_URL="http://127.0.0.1:5080/health"
 readonly KEEP_RELEASES=3
 readonly MAX_UPLOAD_BYTES=$((300 * 1024 * 1024))
 
+say() {
+    echo "deploy: $*" >&2 || true
+}
+
 fail() {
-    echo "deploy: $*" >&2
+    say "$@"
     exit 1
 }
 
@@ -52,6 +61,11 @@ new_dir="${RELEASES_DIR}/${release}"
 
 # 2. Receive and unpack the tarball in a temporary folder.
 mkdir -p "$RELEASES_DIR"
+# One deploy at a time. The lock ends with the script.
+exec 9> "$LOCK_FILE"
+flock -n 9 || fail "another deploy is running"
+# A deploy that was killed leaves its upload folder behind.
+rm -rf -- "${RELEASES_DIR:?}"/.incoming.*
 incoming="$(mktemp -d "${RELEASES_DIR}/.incoming.XXXXXX")"
 trap 'rm -rf -- "$incoming"' EXIT
 
@@ -74,15 +88,17 @@ previous="$(readlink -e "$CURRENT_LINK" || true)"
 activate "$new_dir"
 
 if ! { restart_service && healthy; }; then
-    echo "deploy: ${release} did not pass the health check" >&2
+    say "${release} did not pass the health check"
+    # The first release stays: there is nothing to go back to, and `current` points at it.
     [[ -n "$previous" ]] || exit 1
     activate "$previous"
+    rm -rf -- "${new_dir:?}"
     if ! { restart_service && healthy; }; then
         fail "rolled back to $(basename "$previous"), but it is not healthy either"
     fi
     fail "rolled back to $(basename "$previous")"
 fi
-echo "deploy: ${release} is live"
+say "${release} is live"
 
 # 4. Keep the newest releases. Never delete the live one: the new release.
 find "$RELEASES_DIR" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' -printf '%f\n' \
