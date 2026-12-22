@@ -10,7 +10,7 @@ name: CI
 # build input.
 on:
   push:
-    branches: [main, feature/base]
+    branches: [main]
     paths-ignore:
       - "docs/**"
       - "**.md"
@@ -44,14 +44,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
-
-      - name: TEMPORARY the deploy tests fail on the old script
-        run: |
-          cp deploy/roelstevens-dev-deploy.sh /tmp/new-deploy.sh
-          git show cdfc8a1:deploy/roelstevens-dev-deploy.sh > deploy/roelstevens-dev-deploy.sh
-          if bash deploy/tests/test-deploy.sh; then echo "::error::the tests pass on the old script"; exit 1; fi
-          cp /tmp/new-deploy.sh deploy/roelstevens-dev-deploy.sh
 
       # First, because these take seconds and need no .NET.
       - name: Check shell scripts
