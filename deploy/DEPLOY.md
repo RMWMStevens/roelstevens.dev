@@ -116,6 +116,8 @@ The script is root-owned, so neither CI nor the app can change it. When `deploy/
 
 ## 7. Apache
 
+**Do this right before the first deploy.** From this step on Apache serves the app instead of the files in `public_html`, so the site answers 503 until the app runs.
+
 ```bash
 a2enmod proxy proxy_http headers
 install -o root -g root -m 0644 roelstevens-dev-ssl.conf /etc/apache2/roelstevens-dev-ssl.conf
