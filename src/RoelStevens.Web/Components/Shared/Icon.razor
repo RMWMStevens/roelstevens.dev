@@ -1,0 +1,60 @@
+<svg class="@($"icon {Class}".TrimEnd())" width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true">
+    @switch (Name)
+    {
+        case IconName.Arrow:
+            <path d="M7 17 17 7M9 7h8v8" />
+            break;
+        case IconName.Back:
+            <path d="M20 12H4M11 5l-7 7 7 7" />
+            break;
+        case IconName.Calendar:
+            <path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4M8 14.5h3" />
+            break;
+        case IconName.Clipboard:
+            <path d="M6 5h12v16H6zM9 3h6v4H9zM12 11v6M9 14h6" />
+            break;
+        case IconName.Code:
+            <path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />
+            break;
+        case IconName.Contrast:
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" />
+            break;
+        case IconName.Globe:
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M3.5 12h17M12 3.5c5 5.5 5 11.5 0 17M12 3.5c-5 5.5-5 11.5 0 17" />
+            break;
+        case IconName.Key:
+            <circle cx="8" cy="15" r="4" />
+            <path d="m11 12 8-8M16 7l3 3" />
+            break;
+        case IconName.Person:
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7" />
+            break;
+        case IconName.Pot:
+            <path d="M3 11h13v4a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM16 12l6-3M7 8V5M12 8V5" />
+            break;
+        case IconName.Screen:
+            <path d="M3 5h18v12H3zM9 21h6M12 17v4" />
+            <path d="M12 5v12h9V5z" fill="currentColor" stroke="none" />
+            break;
+        case IconName.Target:
+            <circle cx="12" cy="12" r="7" />
+            <path d="M12 2v6M12 16v6M2 12h6M16 12h6" />
+            break;
+        default:
+            throw new InvalidOperationException($"No drawing for the icon {Name}.");
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired]
+    public IconName Name { get; set; }
+
+    [Parameter]
+    public int Size { get; set; } = 24;
+
+    [Parameter]
+    public string? Class { get; set; }
+}

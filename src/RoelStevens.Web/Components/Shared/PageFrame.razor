@@ -1,0 +1,46 @@
+@* The top band and the main part of every page. Without a title it shows the home page's band. *@
+<a class="skip" href="#content">Skip to content</a>
+<header class="@(Title is null ? "band" : "band small")">
+    <div class="inner">
+        @if (Title is null)
+        {
+            <div class="home">
+                <img class="brand" src="/@Assets["logo.svg"]" alt="" width="126" height="124" />
+                <div>
+                    <h1>@Profile.Name</h1>
+                    <p class="role">@Profile.Role</p>
+                </div>
+                <ul class="links">
+                    @foreach (var link in Profile.Links)
+                    {
+                        <li><a href="@link.Url" rel="noopener noreferrer"><Icon Name="link.Icon" Size="20" />@link.Label</a></li>
+                    }
+                </ul>
+            </div>
+        }
+        else
+        {
+            <div class="bar">
+                <a class="own" href="/">
+                    <img class="brand" src="/@Assets["logo.svg"]" alt="" width="126" height="124" />
+                    <span class="name">@Profile.Name</span>
+                </a>
+                <a class="back" href="/"><Icon Name="IconName.Back" Size="20" />Home</a>
+            </div>
+            <h1>@Title</h1>
+        }
+    </div>
+    <span class="water" aria-hidden="true"></span>
+</header>
+
+<main id="content" class="inner">
+    @ChildContent
+</main>
+
+@code {
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter, EditorRequired]
+    public RenderFragment? ChildContent { get; set; }
+}

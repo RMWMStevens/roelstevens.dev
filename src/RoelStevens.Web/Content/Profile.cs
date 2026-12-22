@@ -13,18 +13,32 @@ public static class Profile
 
     public const string Role = ".NET developer";
 
-    public const string Tagline = "Roel Stevens, .NET developer. Portfolio and home of small side-project APIs.";
+    public const string Tagline = "Roel Stevens, .NET developer. Portfolio and home of my own apps.";
 
     public static IReadOnlyList<string> Introduction { get; } =
     [
         "I'm a .NET developer at Salta Group in the Netherlands. I build integrations and back-end services in C# on Microsoft Azure, and I care about clear architecture and automated releases.",
-        "This site is also the home of my side projects. Each project gets its own small API under roelstevens.dev/{project}/api.",
+        "In my own time I make apps that I want to use myself.",
     ];
 
     public static IReadOnlyList<ExternalLink> Links { get; } =
     [
-        new("GitHub", "https://github.com/RMWMStevens"),
-        new("LinkedIn", "https://www.linkedin.com/in/rmwmstevens/"),
+        new("GitHub", IconName.Code, "https://github.com/RMWMStevens"),
+        new("LinkedIn", IconName.Person, "https://www.linkedin.com/in/rmwmstevens/"),
+    ];
+
+    public static IReadOnlyList<OwnApp> Apps { get; } =
+    [
+        new(
+            Name: "RSipe",
+            Description: "A recipe app for family and friends, with a cooking mode, a week plan and a shopping list.",
+            Icon: IconName.Pot,
+            Url: "https://rsipe.com/"),
+        new(
+            Name: "RSVP",
+            Description: "An Android widget that shows my calendar on the home screen, in several looks.",
+            Icon: IconName.Calendar,
+            Url: null),
     ];
 
     public static IReadOnlyList<TimelineEntry> Experience { get; } =
@@ -77,21 +91,25 @@ public static class Profile
             Name: "TN.HealthPortal",
             Description: "A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so vets and analysts speak the same language. Built around a multi-layered architecture and design patterns.",
             Technologies: "C# · Entity Framework · Blazor",
+            Icon: IconName.Clipboard,
             Url: "https://github.com/RMWMStevens/TN.HealthPortal"),
         new(
             Name: "ScreenDimmer",
             Description: "A tray app that dims secondary screens and uses very little memory.",
             Technologies: "C#",
+            Icon: IconName.Screen,
             Url: "https://github.com/RMWMStevens/ScreenDimmer"),
         new(
             Name: "NativeBlack",
             Description: "A dark theme that keeps the default text colours but makes the backgrounds close to pure black.",
             Technologies: "Theme",
+            Icon: IconName.Contrast,
             Url: "https://github.com/RMWMStevens/NativeBlack"),
         new(
             Name: "Battleships v2",
             Description: "A new version of my school Battleships game, rebuilt within the original limits, with an opponent that aims smartly after a hit.",
             Technologies: "C# · WinForms",
+            Icon: IconName.Target,
             Url: "https://github.com/RMWMStevens/A12-battleships-v2"),
     ];
 }
