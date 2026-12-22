@@ -71,9 +71,9 @@ dotnet test -c Release
 
 All must pass with zero warnings. Report any failure as it is.
 
-## 6. Stop
+## 6. Hand over
 
-Do not commit or push. Tell Roel:
+Commit on a `feature/<short-name>` branch, push it, open a draft PR and review it, as Roel's rules say. Tell Roel:
 - which files you created or changed;
 - the URLs: `/<slug>`, `/<slug>/api/...` and `/openapi/<slug>.json`;
 - which endpoints are public and which need an API key.

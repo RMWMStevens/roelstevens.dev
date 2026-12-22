@@ -36,6 +36,8 @@ dotnet test -c Release
 python .claude/hooks/tests/test_hooks.py
 ```
 
+The SDK version is fixed in `global.json`. CI runs on a push to `main` and by hand, not on pull requests: run these before you merge. The deploy script and the Apache file have their own tests in `deploy/tests/`, which need Linux.
+
 ## Add a project
 
 See [CLAUDE.md](CLAUDE.md#add-a-project), or run `/new-project` in Claude Code.
@@ -48,9 +50,10 @@ src/RoelStevens.Projects.Abstractions/  IProjectModule, the contract every proje
 src/Projects/                           one class library per project
 tests/RoelStevens.Web.Tests/            integration tests
 deploy/                                 systemd unit, Apache config, deploy script, DEPLOY.md
+docs/decisions/                         why the site is built this way
 .claude/                                Claude Code guardrails, hooks and commands
 ```
 
 ## Deploy
 
-GitHub Actions builds and tests every change. Deploying to the VPS stays off until the server is set up; see [deploy/DEPLOY.md](deploy/DEPLOY.md).
+A merge to `main` deploys to the VPS. That stays off until the server is set up; see [deploy/DEPLOY.md](deploy/DEPLOY.md).

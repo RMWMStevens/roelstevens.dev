@@ -33,7 +33,7 @@ sys.stdout = sys.stderr
 SCANNED_EXTENSIONS = (
     ".cs", ".razor", ".json", ".yml", ".yaml", ".sh", ".bash", ".conf", ".service",
     ".ps1", ".psm1", ".py", ".env", ".config", ".xml", ".props", ".targets", ".md",
-    ".example", ".txt", ".ini",
+    ".example", ".txt", ".ini", ".csproj",
 )
 
 SECRET_NAME = (
@@ -50,11 +50,21 @@ ENV_ASSIGNMENT = re.compile(
     r"(?i)^\s*(?:export\s+)?[A-Z0-9_]*" + SECRET_NAME + r"[A-Z0-9_]*\s*=\s*([^\s\"'#]{12,})\s*$"
 )
 
+PRIVATE_KEY_PATTERN = (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"), "private key block")
+
+YAML_EXTENSIONS = (".yml", ".yaml")
+YAML_ASSIGNMENT = re.compile(
+    r"(?i)^\s*(?:-\s*)?[\w.-]*" + SECRET_NAME + r"\s*:\s*([^\s\"'#{\[|>&*]{8,})\s*(?:#.*)?$"
+)
+
+XML_EXTENSIONS = (".xml", ".config", ".props", ".targets", ".csproj")
+XML_ELEMENT = re.compile(r"(?i)<[\w.-]*" + SECRET_NAME + r">\s*([^<\s]{8,})\s*</")
+
 SECRET_PATTERNS = [
-    # C#, JSON, YAML: name = "value" or "name": "value".
-    (re.compile(r"(?i)\b" + SECRET_NAME + r"\b[\"']?\s*[:=]\s*[\"']([^\"'\s]{8,})[\"']"),
+    # C#, JSON, YAML: name = "value" or "name": "value", also with a prefix such as dbPassword.
+    (re.compile(r"(?i)\b[\w-]*?" + SECRET_NAME + r"\b[\"']?\s*[:=]\s*[\"']([^\"'\s]{8,})[\"']"),
      "secret assigned to a named value"),
-    (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"), "private key block"),
+    PRIVATE_KEY_PATTERN,
     (re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"), "GitHub token"),
     (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{22,}\b"), "GitHub fine-grained token"),
     (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "AWS access key"),
@@ -85,9 +95,14 @@ def new_text(tool_input: dict) -> str:
 
 
 def find_violations(content: str, file_path: str) -> list[str]:
-    patterns = list(SECRET_PATTERNS)
+    # A private key often sits in a file without an extension, such as id_ed25519.
+    patterns = list(SECRET_PATTERNS) if file_path.endswith(SCANNED_EXTENSIONS) else [PRIVATE_KEY_PATTERN]
     if file_path.endswith(ENV_STYLE_EXTENSIONS):
         patterns.append((ENV_ASSIGNMENT, "secret in an environment assignment"))
+    if file_path.endswith(YAML_EXTENSIONS):
+        patterns.append((YAML_ASSIGNMENT, "secret in a YAML value"))
+    if file_path.endswith(XML_EXTENSIONS):
+        patterns.append((XML_ELEMENT, "secret in an XML element"))
 
     violations = []
     for line_number, line in enumerate(content.split("\n"), 1):
@@ -110,9 +125,6 @@ def main() -> None:
 
     tool_input = data.get("tool_input") or {}
     file_path = (tool_input.get("file_path") or "").lower()
-    if not file_path.endswith(SCANNED_EXTENSIONS):
-        sys.exit(0)
-
     violations = find_violations(new_text(tool_input), file_path)
     if not violations:
         sys.exit(0)

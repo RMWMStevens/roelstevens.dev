@@ -13,15 +13,17 @@ Blocks shell commands that can lose work, reach production, or skip a safety che
     so a lost commit can be restored with `git branch <name> <sha>`.
   - remote access: ssh, scp, sftp, rsync and PowerShell remoting. Claude never
     connects to the VPS; Roel runs those commands himself.
-  - GitHub actions on Roel's behalf: gh pr merge/comment/review, gh issue
-    create/comment, gh secret/variable, gh workflow run, gh release, gh repo delete,
-    and gh api calls that write.
+  - GitHub actions on Roel's behalf: gh pr comment/review/close, gh pr merge --admin,
+    gh issue create/comment/close, changing secrets, variables or rulesets, gh workflow
+    run, gh release, gh repo delete, and gh api calls that write. Merging a published
+    PR with gh pr merge is allowed.
   - dotnet nuget push/delete.
   - a recursive delete of /, ~, a drive root, the repo root or its parent.
 
-It fails open: a command it cannot parse is allowed, because a guard that blocks
-commands it does not understand gets switched off. The permission rules in
-.claude/settings.json are the second layer.
+A command with quotes that don't match is read again without its quotes. It fails open
+on anything else it cannot parse, because a guard that blocks commands it does not
+understand gets switched off. The permission rules in .claude/settings.json and the
+branch rules on GitHub are the other layers.
 
 Exit 0 = pass
 Exit 2 = block
@@ -29,6 +31,7 @@ Exit 2 = block
 
 import json
 import os
+import posixpath
 import re
 import shlex
 import subprocess
@@ -45,8 +48,23 @@ sys.stdout = sys.stderr
 
 LOG_RELATIVE_PATH = os.path.join(".claude", "logs", "branch-removals.log")
 PROTECTED_BRANCHES = {"main", "master"}
-SEPARATOR_TOKENS = {";", "&", "&&", "|", "||", "|&", ";;"}
-WRAPPER_COMMANDS = {"sudo", "command", "env", "time", "nohup", "exec", "xargs"}
+BASH_PUNCTUATION = ";&|()<>"
+# PowerShell script blocks need no spaces inside their braces.
+POWERSHELL_PUNCTUATION = BASH_PUNCTUATION + "{}"
+SHELL_KEYWORDS = {"!", "{", "if", "then", "elif", "else", "do", "while", "until"}
+WRAPPER_COMMANDS = {"sudo", "command", "env", "time", "nohup", "exec", "xargs", "timeout", "nice"}
+# Wrapper options whose value is the next token.
+WRAPPER_VALUE_OPTIONS = {
+    "sudo": {"-u", "-g", "-h", "-p", "-C", "-r", "-t", "-U"},
+    "env": {"-u", "-C"},
+    "xargs": {"-n", "-I", "-P", "-d", "-L", "-s"},
+    "timeout": {"-s", "-k", "--signal", "--kill-after"},
+    "nice": {"-n"},
+}
+HEREDOC = re.compile(r"(?<!<)<<-?[ \t]*\\?(['\"]?)([A-Za-z_]\w*)\1")
+# A heredoc fed to a shell holds commands, any other holds text.
+HEREDOC_SHELL = re.compile(r"(?:^|[\s|;&(/])(?:bash|sh|zsh|dash|pwsh)\b")
+HERE_STRING = re.compile(r"@(['\"])[ \t]*\n.*?\n\1@", re.DOTALL)
 REMOTE_ACCESS_COMMANDS = {"ssh", "scp", "sftp", "rsync", "plink", "pscp", "psftp", "putty", "mosh", "winscp"}
 POWERSHELL_REMOTING = {"enter-pssession", "new-pssession"}
 POWERSHELL_REMOTE_PARAMETERS = {"-computername", "-hostname", "-session", "-tosession", "-fromsession", "-cn"}
@@ -79,18 +97,56 @@ def normalize(path: str) -> str:
     return path.lower()
 
 
-def split_segments(command: str, posix: bool) -> list[list[str]]:
-    """Splits a command line into simple commands, each a list of tokens."""
-    text = command.replace("\r\n", "\n").replace("\n", " ; ")
-    lexer = shlex.shlex(text, posix=posix, punctuation_chars=";&|")
+def without_heredoc_bodies(command: str) -> str:
+    """Returns the command without the text of heredocs, such as a commit message."""
+    lines = command.split("\n")
+    kept = []
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        kept.append(line)
+        index += 1
+        if HEREDOC_SHELL.search(line):
+            continue
+        for marker in HEREDOC.finditer(line):
+            end = next((i for i in range(index, len(lines)) if lines[i].strip() == marker.group(2)), None)
+            if end is not None:
+                index = end + 1
+    return "\n".join(kept)
+
+
+def lex(text: str, posix: bool, punctuation: str) -> list[str]:
+    lexer = shlex.shlex(text, posix=posix, punctuation_chars=punctuation)
     lexer.whitespace_split = True
     lexer.commenters = ""
-    tokens = list(lexer)
+    return list(lexer)
+
+
+def split_segments(command: str, posix: bool) -> list[list[str]]:
+    """Splits a command line into simple commands, each a list of tokens without redirections."""
+    text = command.replace("\r\n", "\n")
+    if posix:
+        text = without_heredoc_bodies(text.replace("\\\n", " "))
+    else:
+        text = HERE_STRING.sub("''", text.replace("`\n", " "))
+    text = text.replace("\n", " ; ")
+    punctuation = BASH_PUNCTUATION if posix else POWERSHELL_PUNCTUATION
+    try:
+        tokens = lex(text, posix, punctuation)
+    except ValueError:
+        tokens = lex(text.replace("'", " ").replace('"', " "), posix, punctuation)
 
     segments: list[list[str]] = [[]]
+    skip_redirect_target = False
     for token in tokens:
-        if token in SEPARATOR_TOKENS:
-            segments.append([])
+        if token and set(token) <= set(punctuation):
+            skip_redirect_target = bool(set(token) & set("<>")) and not set(token) & set(";(){}")
+            if not skip_redirect_target:
+                segments.append([])
+            elif segments[-1] and segments[-1][-1].isdigit():
+                segments[-1].pop()
+        elif skip_redirect_target:
+            skip_redirect_target = False
         else:
             segments[-1].append(token if posix else token.strip("\"'"))
     return [segment for segment in segments if segment]
@@ -103,14 +159,24 @@ def command_name(token: str) -> str:
 
 
 def strip_prefixes(tokens: list[str]) -> list[str]:
-    """Drops `VAR=value` assignments and wrappers such as sudo or env."""
+    """Drops shell keywords, `VAR=value` assignments and wrappers such as sudo or timeout."""
     index = 0
     while index < len(tokens):
         token = tokens[index]
-        if re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", token) or command_name(token) in WRAPPER_COMMANDS:
+        if token in SHELL_KEYWORDS or re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", token):
             index += 1
             continue
-        break
+        wrapper = command_name(token)
+        if wrapper not in WRAPPER_COMMANDS:
+            break
+        index += 1
+        while index < len(tokens) and tokens[index].startswith("-"):
+            # `command -v name` only looks the name up.
+            if wrapper == "command" and tokens[index] in ("-v", "-V"):
+                return []
+            index += 2 if tokens[index] in WRAPPER_VALUE_OPTIONS.get(wrapper, set()) else 1
+        if wrapper == "timeout":
+            index += 1
     return tokens[index:]
 
 
@@ -145,7 +211,7 @@ def check_push(args: list[str], repo_dir: str | None) -> str | None:
         if refspec.startswith(":"):
             return "delete a remote branch (:refspec)"
         destination = refspec.split(":")[-1].removeprefix("refs/heads/")
-        if destination == "HEAD":
+        if destination in ("HEAD", "@"):
             destination = branch or ""
         if destination in PROTECTED_BRANCHES:
             return f"push to {destination}"
@@ -202,7 +268,10 @@ def check_git(tokens: list[str], repo_dir: str | None, command: str) -> str | No
     index = 1
     while index < len(tokens):
         token = tokens[index]
-        if token in ("-C", "-c", "--git-dir", "--work-tree", "--namespace"):
+        value = tokens[index + 1] if token in ("-c", "--config-env") and index + 1 < len(tokens) else token
+        if value.lower().removeprefix("--config-env=").startswith("core.hookspath"):
+            return "changing core.hooksPath"
+        if token in ("-C", "-c", "--config-env", "--git-dir", "--work-tree", "--namespace"):
             if token == "-C" and index + 1 < len(tokens):
                 repo_dir = to_native_path(tokens[index + 1])
             index += 2
@@ -247,9 +316,9 @@ def check_git(tokens: list[str], repo_dir: str | None, command: str) -> str | No
     if subcommand == "config" and "core.hookspath" in lowered:
         return "changing core.hooksPath"
     if subcommand == "branch" and any(arg in ("-D", "-d", "--delete") for arg in args):
-        for arg in args:
-            if not arg.startswith("-"):
-                return check_removal("branch", arg, repo_dir, command)
+        # Every branch is checked, so every removal is logged.
+        problems = [check_removal("branch", arg, repo_dir, command) for arg in args if not arg.startswith("-")]
+        return next((problem for problem in problems if problem), None)
     if subcommand == "worktree" and args[:1] == ["remove"]:
         for arg in args[1:]:
             if not arg.startswith("-"):
@@ -257,32 +326,58 @@ def check_git(tokens: list[str], repo_dir: str | None, command: str) -> str | No
     return None
 
 
+def without_repo_option(args: list[str]) -> list[str]:
+    """Drops `-R owner/repo`, which can stand before the action."""
+    kept = []
+    skip = False
+    for arg in args:
+        if skip:
+            skip = False
+        elif arg in ("-R", "--repo"):
+            skip = True
+        elif not arg.startswith(("-R", "--repo=")):
+            kept.append(arg)
+    return kept
+
+
+def check_gh_api(args: list[str]) -> str | None:
+    lowered = [arg.lower() for arg in args]
+    for index, arg in enumerate(args):
+        if arg.startswith(("-f", "-F", "--field", "--raw-field", "--input")):
+            return "gh api call that writes"
+        method = None
+        if lowered[index] in ("-x", "--method") and index + 1 < len(args):
+            method = lowered[index + 1]
+        elif lowered[index].startswith("--method="):
+            method = lowered[index].removeprefix("--method=")
+        elif lowered[index].startswith("-x"):
+            method = lowered[index][2:].lstrip("=")
+        if method and method != "get":
+            return "gh api call that writes"
+    return None
+
+
 def check_gh(args: list[str]) -> str | None:
+    args = without_repo_option(args)
     if len(args) < 1:
         return None
     group, action = args[0], (args[1] if len(args) > 1 else "")
+    if (group, action) == ("pr", "merge") and any(arg.startswith("--admin") for arg in args):
+        return "gh pr merge --admin (skips the branch rules)"
     blocked = {
-        ("pr", "merge"), ("pr", "comment"), ("pr", "review"), ("pr", "close"),
+        ("pr", "comment"), ("pr", "review"), ("pr", "close"),
         ("issue", "create"), ("issue", "comment"), ("issue", "close"),
         ("workflow", "run"), ("workflow", "enable"), ("workflow", "disable"),
         ("repo", "delete"), ("repo", "archive"), ("repo", "rename"), ("repo", "edit"),
     }
     if (group, action) in blocked:
         return f"gh {group} {action} (acts on GitHub on Roel's behalf)"
-    if group in ("secret", "variable", "ruleset"):
-        return f"gh {group} (changes repository security settings)"
+    if group in ("secret", "variable", "ruleset") and action not in ("list", "view", "get", "check"):
+        return f"gh {group} {action} (changes repository security settings)"
     if group == "release" and action not in ("list", "view", "download"):
         return f"gh release {action}"
     if group == "api":
-        lowered = [arg.lower() for arg in args]
-        writes = any(arg in ("-f", "-F", "--field", "--raw-field", "--input") for arg in args)
-        for index, arg in enumerate(lowered):
-            if arg in ("-x", "--method") and index + 1 < len(lowered) and lowered[index + 1] != "get":
-                writes = True
-            if arg.startswith("--method=") and arg != "--method=get":
-                writes = True
-        if writes:
-            return "gh api call that writes"
+        return check_gh_api(args[1:])
     return None
 
 
@@ -295,16 +390,21 @@ def check_recursive_delete(name: str, args: list[str], repo_dir: str | None) -> 
     if not recursive:
         return None
 
-    project_dir = normalize(repo_dir or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
-    parent_dir = normalize(os.path.dirname(project_dir)) if project_dir else ""
-    home_dir = normalize(os.path.expanduser("~"))
+    working_dir = normalize(repo_dir or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
+    # The working directory can be a subfolder, so the repo roots are looked up as well.
+    roots = [working_dir, os.environ.get("CLAUDE_PROJECT_DIR"),
+             git(["rev-parse", "--show-toplevel"], cwd=repo_dir)]
     dangerous = {"/", "/*", "~", "~/*", "$home", "${home}", "$env:userprofile", "..", ".", "*", "./*", "../*",
-                 project_dir, parent_dir, home_dir}
+                 normalize(os.path.expanduser("~"))}
+    for root in roots:
+        if root:
+            dangerous.update({normalize(root), normalize(os.path.dirname(normalize(root)))})
     for arg in args:
         if arg.startswith("-"):
             continue
         target = normalize(arg)
-        if target in dangerous or re.match(r"^[a-z]:/?\*?$", target):
+        resolved = target if re.match(r"^([a-z]:|/|~|\$)", target) else posixpath.normpath(f"{working_dir}/{target}")
+        if target in dangerous or resolved in dangerous or re.match(r"^[a-z]:/?\*?$", target):
             return f"recursive delete of '{arg}'"
     return None
 

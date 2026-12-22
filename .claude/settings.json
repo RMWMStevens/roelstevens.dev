@@ -22,6 +22,7 @@
       "Bash(git add*)",
       "Bash(git commit*)",
       "Bash(git switch -c*)",
+      "Bash(git push*)",
       "Bash(python .claude/hooks/tests/*)",
       "PowerShell(dotnet build*)",
       "PowerShell(dotnet test*)",
@@ -43,6 +44,7 @@
       "PowerShell(git add*)",
       "PowerShell(git commit*)",
       "PowerShell(git switch -c*)",
+      "PowerShell(git push*)",
       "PowerShell(python .claude/hooks/tests/*)"
     ],
     "ask": [
@@ -51,9 +53,7 @@
       "Edit(/.claude/**)",
       "Edit(/CLAUDE.md)",
       "Edit(/Directory.Packages.props)",
-      "Edit(/Directory.Build.props)",
-      "Bash(git push*)",
-      "PowerShell(git push*)"
+      "Edit(/Directory.Build.props)"
     ],
     "deny": [
       "Read(**/.env*)",
@@ -63,10 +63,12 @@
       "Read(**/*.pfx)",
       "Read(**/*.p12)",
       "Read(~/.ssh/**)",
-      "Bash(git push --force*)",
-      "Bash(git push -f*)",
-      "PowerShell(git push --force*)",
-      "PowerShell(git push -f*)"
+      "Bash(git *push*--force*)",
+      "Bash(git *push* -f*)",
+      "Bash(git *push* +*)",
+      "PowerShell(git *push*--force*)",
+      "PowerShell(git *push* -f*)",
+      "PowerShell(git *push* +*)"
     ]
   },
   "hooks": {
@@ -77,14 +79,6 @@
           {
             "type": "command",
             "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-hardcoded-secrets.py\""
-          },
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-pii-in-logs.py\""
-          },
-          {
-            "type": "command",
-            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-comment-rules.py\""
           }
         ]
       },
