@@ -34,7 +34,9 @@ cleanup() {
 trap cleanup EXIT
 
 # The server as steps 2 to 4 of DEPLOY.md make it, with Apache's user in the group of the app.
-sudo useradd --create-home "$APP_USER"
+# An empty home folder: the runner's /etc/skel is large, and copying it takes long.
+sudo useradd --no-create-home --home-dir "/home/${APP_USER}" "$APP_USER"
+sudo install -d -o "$APP_USER" -g "$APP_USER" -m 750 "/home/${APP_USER}"
 sudo usermod -aG "$APP_USER" www-data
 sudo -u "$APP_USER" mkdir -m 700 "$APP" "${APP}/current" "${APP}/data" "${APP}/data/keys"
 sudo cp -r "${build_dir}/." "${APP}/current/"
