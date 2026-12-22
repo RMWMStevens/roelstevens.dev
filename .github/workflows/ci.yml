@@ -1,0 +1,169 @@
+name: CI
+
+# Runs on a push to main and when started by hand, never on a pull request: the checks run on the
+# PC before a merge (README.md), and each run costs Actions minutes. A run by hand works on any
+# branch and builds everything:
+#
+#   gh workflow run ci.yml --ref <branch>
+#
+# A push that changes only files in docs/ or Markdown files starts no run: none of them is a
+# build input.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A newer run on a branch cancels the older one. A run on main is never cancelled: it would
+  # skip its deploy.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  RUNTIME_ID: linux-x64
+
+jobs:
+  # Builds, checks and tests the commit, and the server files in deploy/. On main, with deploys
+  # switched on, it also packs the release. Has no access to any secret. One job, because GitHub
+  # rounds each job up to a whole minute.
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Keeps the .git folder: the SDK adds the commit to the version that /health shows.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # First, because these take seconds and need no .NET.
+      - name: Check shell scripts
+        run: shellcheck deploy/*.sh deploy/tests/*.sh
+
+      - name: Test the deploy script
+        run: bash deploy/tests/test-deploy.sh
+
+      - name: Test the Apache directives
+        run: bash deploy/tests/test-apache.sh
+
+      - name: Test the Cloudflare range check
+        run: bash deploy/tests/test-check-cloudflare-ips.sh
+
+      - name: Test Claude Code hooks
+        run: python3 .claude/hooks/tests/test_hooks.py
+
+      # Exactly the SDK in global.json. A new SDK comes in a Dependabot PR that changes it.
+      - name: Set up .NET
+        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore (locked)
+        run: |
+          dotnet restore RoelStevens.slnx --locked-mode && exit 0
+          echo "::error::Locked restore failed with .NET SDK $(dotnet --version). When the log shows NU1004 (a lock file is out of date): run 'dotnet restore RoelStevens.slnx --force-evaluate' with that SDK, and commit the changed packages.lock.json files."
+          exit 1
+
+      - name: Check formatting
+        run: dotnet format RoelStevens.slnx --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build RoelStevens.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test RoelStevens.slnx -c Release --no-build
+
+      # The server has the ASP.NET Core runtime, so the release brings none of its own.
+      - name: Publish
+        if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+        run: |
+          dotnet publish src/RoelStevens.Web -c Release -r "$RUNTIME_ID" --no-self-contained -p:RestoreLockedMode=true -o out
+          for file in libhostfxr.so libcoreclr.so; do
+            if [[ -e "out/${file}" ]]; then
+              echo "::error::out/${file} found: the release holds a .NET runtime" >&2
+              exit 1
+            fi
+          done
+          # A tarball keeps the executable bit, which an artifact zip loses.
+          tar -czf app.tar.gz -C out .
+
+      - name: Upload release
+        if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: app
+          path: app.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  # Ships main to the VPS. Runs only when the repository variable DEPLOY_ENABLED is "true", and
+  # only with the secrets of the "production" environment. Host, port and user are variables: as
+  # secrets, GitHub would hide the user name everywhere in the log, also inside roelstevens.dev.
+  deploy:
+    name: deploy
+    needs: [build]
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://roelstevens.dev
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - name: Download release
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: app
+
+      - name: Configure SSH
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<EOF
+          Host vps
+            HostName $DEPLOY_HOST
+            Port ${DEPLOY_PORT:-22}
+            User $DEPLOY_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            BatchMode yes
+          EOF
+          chmod 600 ~/.ssh/config
+
+      # The deploy key can only run the deploy script on the server (see deploy/DEPLOY.md).
+      - name: Deploy
+        run: |
+          release="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          ssh vps "deploy ${release}" < app.tar.gz
+
+      # Through Cloudflare and Apache; the version must be this commit's.
+      - name: Check production health
+        run: |
+          health="$(curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://roelstevens.dev/health)"
+          echo "roelstevens.dev says: ${health}"
+          [[ "$health" == *"+${GITHUB_SHA::7}" ]] || { echo "expected a version ending in +${GITHUB_SHA::7}" >&2; exit 1; }
+
+      - name: Remove SSH files
+        if: always()
+        run: rm -rf ~/.ssh

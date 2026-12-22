@@ -1,0 +1,22 @@
+@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>Error · @Profile.Name</PageTitle>
+
+<h1>Something went wrong</h1>
+<p>The page could not be shown. Please try again later.</p>
+
+@if (!string.IsNullOrEmpty(_requestId))
+{
+    <p class="muted">Request ID: <code>@_requestId</code></p>
+}
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? _requestId;
+
+    protected override void OnInitialized() =>
+        _requestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

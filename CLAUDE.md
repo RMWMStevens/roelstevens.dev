@@ -1,0 +1,81 @@
+# roelstevens.dev
+
+Roel's portfolio site on his own VPS. Its main job is hosting the APIs of small side projects at `https://roelstevens.dev/{slug}/api`. The site itself is plain: Blazor static server-side rendering, one style sheet, **no JavaScript**.
+
+**Security comes first.** The site is public and runs on a server Roel owns. When security and convenience conflict, security wins, and you ask Roel before you trade any of it away.
+
+This file holds only what is special to this repo. The general way of working comes from Roel's own rules (RS.AI), loaded in every chat on his PC.
+
+## Layout
+
+```
+src/RoelStevens.Web/                    host: pages (Components/), API hosting (Hosting/), auth and headers (Security/), site text (Content/Profile.cs)
+src/RoelStevens.Projects.Abstractions/  IProjectModule + ProjectInfo: the contract every project implements
+src/Projects/RoelStevens.Projects.*/    one class library per project; Hello is the sample
+tests/RoelStevens.Web.Tests/            xUnit v3 integration tests (WebApplicationFactory)
+deploy/                                 systemd unit, Apache file, deploy script, sudoers rule, DEPLOY.md
+docs/decisions/                         why the site is built this way
+.claude/                                guardrails, hooks, commands
+```
+
+## Commands
+
+```bash
+dotnet restore --locked-mode
+dotnet format --verify-no-changes
+dotnet build -c Release                # warnings are errors
+dotnet test -c Release
+python .claude/hooks/tests/test_hooks.py
+dotnet run --project src/RoelStevens.Web   # http://localhost:5080
+```
+
+The SDK version is fixed in `global.json`. CI does not run on pull requests, so run these before a merge.
+
+## Add a project
+
+`/new-project <Name> <slug> "<description>"` does these steps:
+
+1. `dotnet new classlib -o src/Projects/RoelStevens.Projects.<Name>`, `dotnet sln RoelStevens.slnx add ...`, and a reference from `src/RoelStevens.Web`. Remove `TargetFramework`, `Nullable` and `ImplicitUsings` from the new csproj; the `Directory.Build.props` files set them and add the ASP.NET Core and Abstractions references.
+2. Implement `IProjectModule`, with Hello as the example. The slug is lowercase letters, digits and single hyphens, and not reserved (`api`, `error`, `health`, `not-found`, `openapi`).
+3. Add one line to `builder.AddProjects(...)` in `Program.cs`.
+4. Add tests in `tests/RoelStevens.Web.Tests/Projects/<Name>/`. Every public endpoint must also be added to `ApprovedPublicEndpoints` in `SecurityTests.cs`.
+
+How the host treats each project:
+- It maps the project's group at `/{slug}/api`. The group requires an API key for that project (policy `project:{slug}`) and has a rate limit.
+- An endpoint is public only when it calls `.AllowAnonymous()`.
+- The project's config lives under `Projects:<slug>`, and its data under `~/app/data/<slug>` on the server.
+- A project never changes host-wide settings.
+
+## Git and GitHub
+
+- One branch per change (`feature/<short-name>`). Pushing a branch needs no question. Never push to `main` and never force-push.
+- A merge to `main` deploys to production once the variable `DEPLOY_ENABLED` is `true`. A published PR may be merged with `gh pr merge`, never with `--admin`, as Roel's rules say.
+- Don't comment on or review a PR, make releases, or change secrets, variables or rulesets. Reading them is fine.
+
+## Hard rules
+
+- **Never connect to the VPS or production.** No `ssh`, `scp`, `sftp`, `rsync` or remoting; the hook blocks them. When something must happen on the server, give Roel the exact commands and let Roel run them.
+- **No secrets in the repo, and never read secret files.** Production secrets live only in `/etc/roelstevens-dev/app.env` on the VPS and in the GitHub `production` environment.
+- **Never weaken a security control to make something work.**
+- **Ask before adding a NuGet package, a GitHub Action or JavaScript**, and before any change to `.github/workflows/`.
+- **Never put personal data on the site** beyond Roel's name, work history, GitHub and LinkedIn.
+- For a change to endpoints, auth, `deploy/`, `.github/` or `.claude/`, also run `/security-review`.
+
+Everything in the repo is English: code, comments, commits, PRs, docs and site text.
+
+## Guardrails
+
+@.claude/guardrails/security.md
+@.claude/guardrails/architecture.md
+@.claude/guardrails/testing.md
+
+## Hooks (`.claude/settings.json`)
+
+| Hook | Runs before | Blocks |
+|---|---|---|
+| `check-hardcoded-secrets.py` | Write/Edit | passwords, keys, tokens, private keys and key hashes in files |
+| `check-dangerous-commands.py` | Bash/PowerShell | force push, push to main, `--no-verify`, `reset --hard`, `clean -f`, remote access, deleting unpushed branches, and GitHub writes: PR comments, reviews and closing, `--admin` merges, issue create, comment, close and delete, secrets, variables, rulesets, workflow runs, releases, repo changes and writing `gh api` calls |
+
+- The hooks only see the Write and Edit tools and shell commands. **Never route a write or a command around a hook.** When a hook blocks something by mistake, reword it or ask Roel.
+- `python .claude/hooks/tests/test_hooks.py` proves each hook still blocks what it should; CI runs it too.
+- Permissions in `settings.json` ask before edits to `.github/`, `deploy/`, `.claude/`, `CLAUDE.md` and the `Directory.*.props` files. They deny force pushes and reading key and env files.

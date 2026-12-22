@@ -427,3 +427,11 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# Claude Code: personal settings and hook logs
+.claude/settings.local.json
+.claude/logs/
+
+# Local publish output and release tarballs
+out/
+*.tar.gz

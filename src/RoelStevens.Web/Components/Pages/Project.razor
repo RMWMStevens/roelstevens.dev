@@ -1,0 +1,83 @@
+@page "/{Slug:nonfile}"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Http.Metadata
+@using Microsoft.AspNetCore.Mvc.ApiExplorer
+@using RoelStevens.Web.Security
+@inject ProjectRegistry Registry
+@inject IApiDescriptionGroupCollectionProvider ApiDescriptions
+@inject NavigationManager Navigation
+
+@if (_project is not null)
+{
+    <PageTitle>@_project.Name · @Profile.Name</PageTitle>
+
+    <h1>@_project.Name</h1>
+    <p>@_project.Description</p>
+
+    <dl class="facts">
+        <dt>Base URL</dt>
+        <dd><code>@_baseUrl</code></dd>
+        <dt>OpenAPI</dt>
+        <dd><a href="@OpenApiPath">@OpenApiPath</a></dd>
+    </dl>
+
+    <h2>Endpoints</h2>
+    @if (_endpoints.Count == 0)
+    {
+        <p class="muted">This project has no endpoints yet.</p>
+    }
+    else
+    {
+        <table class="endpoints">
+            <thead>
+                <tr><th>Method</th><th>Path</th><th>Access</th><th>Summary</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var endpoint in _endpoints)
+                {
+                    <tr>
+                        <td><code>@endpoint.Method</code></td>
+                        <td><code>@endpoint.Path</code></td>
+                        <td>@(endpoint.IsPublic ? "Public" : "API key")</td>
+                        <td>@endpoint.Summary</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p class="muted">Endpoints marked "API key" need a key in the <code>@ApiKeyDefaults.HeaderName</code> header.</p>
+    }
+}
+
+@code {
+    [Parameter]
+    public string Slug { get; set; } = string.Empty;
+
+    private ProjectInfo? _project;
+    private string _baseUrl = string.Empty;
+    private IReadOnlyList<(string Method, string Path, bool IsPublic, string? Summary)> _endpoints = [];
+
+    private string OpenApiPath => $"{ApiPaths.OpenApiPrefix}/{_project?.Slug}.json";
+
+    protected override void OnInitialized()
+    {
+        if (!Registry.TryGet(Slug, out var project))
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        _project = project;
+        _baseUrl = Navigation.BaseUri.TrimEnd('/') + project.ApiPath;
+        _endpoints = ApiDescriptions.ApiDescriptionGroups.Items
+            .Where(group => group.GroupName == project.Slug)
+            .SelectMany(group => group.Items)
+            .Select(description => (
+                Method: description.HttpMethod ?? string.Empty,
+                Path: "/" + RouteTemplates.WithoutConstraints(description.RelativePath ?? string.Empty),
+                IsPublic: description.ActionDescriptor.EndpointMetadata.OfType<IAllowAnonymous>().Any(),
+                Summary: description.ActionDescriptor.EndpointMetadata.OfType<IEndpointSummaryMetadata>().LastOrDefault()?.Summary))
+            .OrderBy(endpoint => endpoint.Path, StringComparer.Ordinal)
+            .ThenBy(endpoint => endpoint.Method, StringComparer.Ordinal)
+            .ToList();
+    }
+}

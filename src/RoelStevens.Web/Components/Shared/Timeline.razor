@@ -1,0 +1,21 @@
+<ol class="timeline">
+    @foreach (var entry in Entries)
+    {
+        <li>
+            <span class="period">@entry.Period</span>
+            <div>
+                <h3>@entry.Title <span class="muted">· @entry.Organisation</span></h3>
+                <p>@entry.Description</p>
+                @if (entry.Skills.Count > 0)
+                {
+                    <p class="muted">@string.Join(" · ", entry.Skills)</p>
+                }
+            </div>
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<TimelineEntry> Entries { get; set; } = [];
+}

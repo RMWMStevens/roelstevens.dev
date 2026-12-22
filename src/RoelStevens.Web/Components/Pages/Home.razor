@@ -1,0 +1,51 @@
+@page "/"
+@inject ProjectRegistry Registry
+
+<PageTitle>@Profile.Name · @Profile.Role</PageTitle>
+
+<section class="intro">
+    <h1>Hi, I'm @Profile.Name.</h1>
+    @foreach (var paragraph in Profile.Introduction)
+    {
+        <p>@paragraph</p>
+    }
+</section>
+
+<section>
+    <h2>Projects</h2>
+    <p class="muted">Each project has its own API under <code>roelstevens.dev/{project}/api</code>.</p>
+    <ul class="card-list">
+        @foreach (var project in Registry.Projects)
+        {
+            <li class="card">
+                <a href="@project.Slug"><strong>@project.Name</strong></a>
+                <p>@project.Description</p>
+                <code>@project.ApiPath</code>
+            </li>
+        }
+    </ul>
+</section>
+
+<section>
+    <h2>Experience</h2>
+    <Timeline Entries="Profile.Experience" />
+</section>
+
+<section>
+    <h2>Education</h2>
+    <Timeline Entries="Profile.Education" />
+</section>
+
+<section>
+    <h2>Selected work</h2>
+    <ul class="card-list">
+        @foreach (var work in Profile.SelectedWork)
+        {
+            <li class="card">
+                <a href="@work.Url" rel="noopener noreferrer"><strong>@work.Name</strong></a>
+                <p>@work.Description</p>
+                <span class="muted">@work.Technologies</span>
+            </li>
+        }
+    </ul>
+</section>

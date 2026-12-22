@@ -1,0 +1,82 @@
+# Delivery and CI
+
+Source: the base of the site; only Roel's decisions are here. Records 1 to 3 are from a note line, the others from the autopilot questions. CI is GitHub building and testing the code.
+
+## 1. May Claude merge here?
+
+**Decision:** yes, published pull requests, without asking (chosen by Roel, 2026-12-22).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the same rules for every project Claude runs for Roel. **Undo:** easy.
+
+## 2. How does a merge reach the server?
+
+**Decision:** by itself, on a merge to the main branch (chosen by Roel, 2026-12-22).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** Roel's wish. **Undo:** one GitHub setting.
+
+## 3. What if GitHub starts no jobs because of billing?
+
+**Decision:** merge, and ignore those CI errors for now (chosen by Roel, 2026-12-22).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** Roel could not fix the billing at that moment. **Undo:** easy.
+
+## 4. When does the site go live for the first time?
+
+**Decision:** with the new look and the right text (recommendation accepted under Roel's auto mode, 2026-12-22).
+
+**Alternatives**
+- **With the new look (chosen):** visitors never see the plain version.
+- Right after the first pull request: proves the deploy early, shows the plain version.
+
+**Why:** visitors never see the plain version. **Undo:** easy.
+
+## 5. When does CI run?
+
+**Decision:** on the main branch and by hand, with the tests (recommendation accepted under Roel's auto mode, 2026-12-22).
+
+**Alternatives**
+- **Main and by hand (chosen):** no run on a pull request; the tests run on Roel's PC before a merge.
+- As rsipe.com, without tests on main: saves under a minute a merge.
+- On every pull request too: a second check, for 1 or 2 billed minutes a push.
+
+**Why:** few minutes, and a public site is tested before it deploys. **Undo:** easy.
+
+## 6. How does the .NET SDK stay in step with the package list?
+
+**Decision:** pin one exact SDK, as rsipe.com does, and Dependabot opens a pull request for each new one (chosen by Roel, 2026-12-22; it replaces the choice of 2026-12-07 to leave it unpinned).
+
+**Alternatives**
+- **Pin it (chosen):** one more small pull request now and then.
+- No pin: each .NET update breaks every pull request.
+
+**Why:** builds do not break by themselves. **Undo:** easy.
+
+## 7. Are package versions fixed?
+
+**Decision:** yes, and a known security leak stops the build (recommendation accepted under Roel's auto mode, 2026-12-22; a choice Claude made in September).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the review found nothing wrong with the choice. **Undo:** easy.
+
+## 8. What can GitHub's key do on the server?
+
+**Decision:** only run the deploy script, which switches back by itself when a release is unhealthy (recommendation accepted under Roel's auto mode, 2026-12-22; a choice Claude made in September).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the review found nothing wrong with the choice. **Undo:** a new key setup.
+
+## 9. Which .NET version does the site use?
+
+**Decision:** version 10, until Roel plans an upgrade (recommendation accepted under Roel's auto mode, 2026-12-22; a choice Claude made in September).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** the review found nothing wrong with the choice. **Undo:** an upgrade, planned as its own change.

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build*)",
+      "Bash(dotnet test*)",
+      "Bash(dotnet restore*)",
+      "Bash(dotnet run*)",
+      "Bash(dotnet format*)",
+      "Bash(dotnet new*)",
+      "Bash(dotnet sln*)",
+      "Bash(dotnet add*)",
+      "Bash(dotnet list*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git branch*)",
+      "Bash(git rev-parse*)",
+      "Bash(git fetch*)",
+      "Bash(git remote -v)",
+      "Bash(git add*)",
+      "Bash(git commit*)",
+      "Bash(git switch -c*)",
+      "Bash(git push*)",
+      "Bash(python .claude/hooks/tests/*)",
+      "PowerShell(dotnet build*)",
+      "PowerShell(dotnet test*)",
+      "PowerShell(dotnet restore*)",
+      "PowerShell(dotnet run*)",
+      "PowerShell(dotnet format*)",
+      "PowerShell(dotnet new*)",
+      "PowerShell(dotnet sln*)",
+      "PowerShell(dotnet add*)",
+      "PowerShell(dotnet list*)",
+      "PowerShell(git status*)",
+      "PowerShell(git diff*)",
+      "PowerShell(git log*)",
+      "PowerShell(git show*)",
+      "PowerShell(git branch*)",
+      "PowerShell(git rev-parse*)",
+      "PowerShell(git fetch*)",
+      "PowerShell(git remote -v)",
+      "PowerShell(git add*)",
+      "PowerShell(git commit*)",
+      "PowerShell(git switch -c*)",
+      "PowerShell(git push*)",
+      "PowerShell(python .claude/hooks/tests/*)"
+    ],
+    "ask": [
+      "Edit(/.github/**)",
+      "Edit(/deploy/**)",
+      "Edit(/.claude/**)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/Directory.Packages.props)",
+      "Edit(/Directory.Build.props)"
+    ],
+    "deny": [
+      "Read(**/.env*)",
+      "Read(**/*.env)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/*.pfx)",
+      "Read(**/*.p12)",
+      "Read(~/.ssh/**)",
+      "Bash(git *push*--force*)",
+      "Bash(git *push* -f*)",
+      "Bash(git *push* +*)",
+      "PowerShell(git *push*--force*)",
+      "PowerShell(git *push* -f*)",
+      "PowerShell(git *push* +*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-hardcoded-secrets.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-dangerous-commands.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+version: 2
+
+updates:
+  # global.json pins one SDK. Its update changes only that file, so the lock files must be
+  # rebuilt with the new SDK before the locked restore passes.
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # .NET 10 (LTS) stays; a new major version comes with a planned .NET upgrade.
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      microsoft:
+        patterns:
+          - "Microsoft.*"
+          - "System.*"
+      tests:
+        patterns:
+          - "xunit*"
+
+  # Actions are pinned to a commit SHA; Dependabot updates the SHA and the version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
