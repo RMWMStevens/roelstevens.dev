@@ -24,9 +24,13 @@ readonly RELEASES_DIR="${APP_DIR}/releases"
 readonly CURRENT_LINK="${APP_DIR}/current"
 readonly LOCK_FILE="${APP_DIR}/deploy.lock"
 readonly SERVICE="roelstevens-dev"
-readonly HEALTH_URL="http://127.0.0.1:5080/health"
+readonly SOCKET="/run/roelstevens-dev/app.sock"
+# curl takes the Host header from this, and AllowedHosts holds 127.0.0.1.
+readonly HEALTH_URL="http://127.0.0.1/health"
 readonly KEEP_RELEASES=3
-readonly MAX_UPLOAD_BYTES=$((300 * 1024 * 1024))
+# For the packed upload and for the unpacked release.
+readonly MAX_RELEASE_BYTES=$((100 * 1024 * 1024))
+readonly UPLOAD_TIMEOUT_SECONDS=300
 
 say() {
     echo "deploy: $*" >&2 || true
@@ -43,7 +47,10 @@ activate() {
 }
 
 healthy() {
-    curl -fsS --max-time 5 --retry 10 --retry-connrefused --retry-delay 2 "$HEALTH_URL" > /dev/null
+    # --retry-all-errors: while the app restarts the socket file is missing, and curl does not
+    # retry that by itself.
+    curl -fsS --max-time 5 --retry 10 --retry-all-errors --retry-delay 2 \
+        --unix-socket "$SOCKET" "$HEALTH_URL" > /dev/null
 }
 
 restart_service() {
@@ -70,10 +77,19 @@ incoming="$(mktemp -d "${RELEASES_DIR}/.incoming.XXXXXX")"
 trap 'rm -rf -- "$incoming"' EXIT
 
 # Read one byte more than the limit, so an oversized upload is rejected instead of cut off.
-head -c $((MAX_UPLOAD_BYTES + 1)) > "${incoming}/app.tar.gz"
+# The time limit frees the lock when a connection stays open and sends nothing.
+status=0
+timeout "$UPLOAD_TIMEOUT_SECONDS" head -c $((MAX_RELEASE_BYTES + 1)) > "${incoming}/app.tar.gz" || status=$?
+(( status != 124 )) || fail "the upload did not finish within ${UPLOAD_TIMEOUT_SECONDS} seconds"
+(( status == 0 )) || fail "receiving the upload failed"
 size="$(stat -c %s "${incoming}/app.tar.gz")"
 (( size > 0 )) || fail "the upload is empty"
-(( size <= MAX_UPLOAD_BYTES )) || fail "the upload is larger than ${MAX_UPLOAD_BYTES} bytes"
+(( size <= MAX_RELEASE_BYTES )) || fail "the upload is larger than ${MAX_RELEASE_BYTES} bytes"
+
+# Count the unpacked bytes before anything is written. head stops gzip at the limit, which gzip
+# reports as an error; tar below refuses a broken archive.
+unpacked="$(gzip -dc "${incoming}/app.tar.gz" 2> /dev/null | head -c $((MAX_RELEASE_BYTES + 1)) | wc -c)" || true
+(( unpacked <= MAX_RELEASE_BYTES )) || fail "the release unpacks to more than ${MAX_RELEASE_BYTES} bytes"
 
 mkdir "${incoming}/files"
 tar -xzf "${incoming}/app.tar.gz" -C "${incoming}/files" --no-same-owner
@@ -92,10 +108,11 @@ if ! { restart_service && healthy; }; then
     # The first release stays: there is nothing to go back to, and `current` points at it.
     [[ -n "$previous" ]] || exit 1
     activate "$previous"
+    status=0
+    { restart_service && healthy; } || status=$?
+    # Only after the restart: until then the failed app may still run from this folder.
     rm -rf -- "${new_dir:?}"
-    if ! { restart_service && healthy; }; then
-        fail "rolled back to $(basename "$previous"), but it is not healthy either"
-    fi
+    (( status == 0 )) || fail "rolled back to $(basename "$previous"), but it is not healthy either"
     fail "rolled back to $(basename "$previous")"
 fi
 say "${release} is live"

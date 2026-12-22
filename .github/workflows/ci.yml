@@ -3,13 +3,13 @@ name: CI
 # Runs on a push to main, on a pull request into main, and when started by hand. Actions minutes
 # are free only in a public repo, so there every check and test runs. A private repo pays for them:
 # a pull request runs no job, and the other runs skip the tests. Run the site and hook tests on the
-# PC before a merge (README.md). The tests in deploy/tests/ need Linux, and the Apache one runs only
-# in GitHub Actions. A run by hand works on any branch:
+# PC before a merge (README.md). The tests in deploy/tests/ need Linux, and the Apache and service
+# ones run only in GitHub Actions. A run by hand works on any branch:
 #
 #   gh workflow run ci.yml --ref <branch>
 #
-# A push or pull request that changes only files in docs/ or Markdown files starts no run: none of
-# them is a build input.
+# A push or pull request that changes only files in docs/ or Markdown files starts no run. The one
+# Markdown file in a release is THIRD-PARTY-NOTICES.md; the next run tests and ships it.
 on:
   push:
     branches: [main]
@@ -96,6 +96,11 @@ jobs:
       - name: Test
         if: env.RUN_TESTS == 'true'
         run: dotnet test RoelStevens.slnx -c Release --no-build
+
+      # The real service file with the built app: socket rights, limits, restart after a crash.
+      - name: Test the service file
+        if: env.RUN_TESTS == 'true'
+        run: bash deploy/tests/test-service.sh
 
       # The server has the ASP.NET Core runtime, so the release brings none of its own.
       - name: Publish

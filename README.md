@@ -36,7 +36,7 @@ dotnet test -c Release
 python .claude/hooks/tests/test_hooks.py
 ```
 
-The SDK version is fixed in `global.json`. CI runs on a push to `main` and by hand, and while the repo is public also on pull requests into `main`. A change to only `docs/` or Markdown files starts no run. The tests run only while the repo is public, so run these before you merge. The deploy script and the Apache file have their own tests in `deploy/tests/`, which need Linux; the Apache one runs only in GitHub Actions.
+The SDK version is fixed in `global.json`. CI runs on a push to `main` and by hand, and while the repo is public also on pull requests into `main`. A change to only `docs/` or Markdown files starts no run. The tests run only while the repo is public, so run these before you merge. The deploy script, the Apache file and the service file have their own tests in `deploy/tests/`, which need Linux; the Apache and service ones run only in GitHub Actions.
 
 ## Add a project
 

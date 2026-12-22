@@ -37,25 +37,28 @@ new_server() {
     mkdir -p "${home}/app/releases" "${server}/bin"
     : > "$log"
 
-    # Records each restart with the release that is live at that moment.
+    # Records each restart with the release that is live at that moment, and in "<log>.releases"
+    # the release folders that exist then.
     cat > "${server}/bin/sudo" << 'EOF'
 #!/usr/bin/env bash
 [[ "$*" == "-n /usr/bin/systemctl restart roelstevens-dev" ]] || { echo "fake sudo: unexpected: $*" >&2; exit 1; }
 echo "restart $(basename "$(readlink -e "${HOME}/app/current")")" >> "$FAKE_LOG"
+find "${HOME}/app/releases" -mindepth 1 -maxdepth 1 -name '[0-9]*' -printf '%f\n' | sort | paste -sd ' ' - >> "${FAKE_LOG}.releases"
 EOF
 
     # Healthy when the live release holds a file named "healthy".
     cat > "${server}/bin/curl" << 'EOF'
 #!/usr/bin/env bash
 url="${*: -1}"
-[[ "$url" == "http://127.0.0.1:5080/health" ]] || { echo "fake curl: unexpected url: $url" >&2; exit 2; }
+[[ "$url" == "http://127.0.0.1/health" ]] || { echo "fake curl: unexpected url: $url" >&2; exit 2; }
+[[ " $* " == *" --unix-socket /run/roelstevens-dev/app.sock "* ]] || { echo "fake curl: not on the socket: $*" >&2; exit 2; }
 echo "health $(basename "$(readlink -e "${HOME}/app/current")")" >> "$FAKE_LOG"
 [[ -f "${HOME}/app/current/healthy" ]] || exit 22
 EOF
     chmod 755 "${server}/bin/sudo" "${server}/bin/curl"
 }
 
-# make_release <name> [healthy] [no-app] [symlink]
+# make_release <name> [healthy] [no-app] [symlink] [huge]
 # Writes the tarball "${work}/<name>.tar.gz".
 make_release() {
     local name="$1"
@@ -72,6 +75,8 @@ make_release() {
             healthy) touch "${dir}/healthy" ;;
             no-app) rm "${dir}/RoelStevens.Web" ;;
             symlink) ln -s /etc/passwd "${dir}/passwd" ;;
+            # Zeros: over the limit unpacked, and about 100 KB packed.
+            huge) truncate -s $((101 * 1024 * 1024)) "${dir}/zeros" ;;
             *) echo "make_release: unknown option ${option}" >&2; exit 2 ;;
         esac
     done
@@ -169,6 +174,8 @@ test_unhealthy_release_rolls_back() {
     expect "restart and health check on the new release, then on the one before" contains "$(calls)" \
         "restart ${RELEASE_2}|health ${RELEASE_2}|restart ${RELEASE_1}|health ${RELEASE_1}"
     expect "the failed release is removed" equals "$(releases)" "$RELEASE_1"
+    expect "it is still there when the release before restarts" equals "$(tail -n 1 "${log}.releases")" \
+        "${RELEASE_1} ${RELEASE_2}"
 }
 
 # As when the GitHub job stops halfway: SSH closes, and every write of the script fails.
@@ -231,6 +238,58 @@ test_rollback_to_an_unhealthy_release_says_so() {
     expect "'not healthy either' in the output" contains "$out" \
         "deploy: rolled back to ${RELEASE_1}, but it is not healthy either"
     expect "the release before is live again" equals "$(live)" "$RELEASE_1"
+    expect "the failed release is removed" equals "$(releases)" "$RELEASE_1"
+    expect "it is still there when the release before restarts" equals "$(tail -n 1 "${log}.releases")" \
+        "${RELEASE_1} ${RELEASE_2}"
+}
+
+# A fake timeout checks the time limit and shortens it, so the script itself has no setting.
+test_refuses_a_slow_upload() {
+    cat > "${server}/bin/timeout" << 'EOF'
+#!/usr/bin/env bash
+[[ "$1" == 300 ]] || { echo "fake timeout: unexpected limit: $1" >&2; exit 2; }
+exec /usr/bin/timeout 1 "${@:2}"
+EOF
+    chmod 755 "${server}/bin/timeout"
+    # An upload that never ends: the test holds the pipe open and sends nothing.
+    local pipe="${server}/slow-upload"
+    mkfifo "$pipe"
+    exec 7<> "$pipe"
+    deploy "deploy ${RELEASE_1}" "$pipe"
+    exec 7<&-
+
+    expect "exit code 1" equals "$code" 1
+    expect "the time limit is named" contains "$out" "the upload did not finish within 300 seconds"
+    expect "nothing ran" equals "$(calls)" ""
+    expect "nothing unpacked" equals "$(releases)" ""
+    expect "the lock is free again" flock -n "${home}/app/deploy.lock" true
+}
+
+test_refuses_an_oversized_upload() {
+    make_release good healthy
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    : > "$log"
+    deploy "deploy ${RELEASE_2}" <(head -c $((100 * 1024 * 1024 + 1)) /dev/zero)
+
+    expect "exit code 1" equals "$code" 1
+    expect "the limit is named" contains "$out" "the upload is larger than 104857600 bytes"
+    expect "nothing ran" equals "$(calls)" ""
+    expect "nothing left on disk" equals "$(releases)" "$RELEASE_1"
+    expect "the live release stays" equals "$(live)" "$RELEASE_1"
+}
+
+test_refuses_a_release_that_unpacks_too_large() {
+    make_release good healthy
+    make_release huge healthy huge
+    deploy "deploy ${RELEASE_1}" "${work}/good.tar.gz"
+    : > "$log"
+    deploy "deploy ${RELEASE_2}" "${work}/huge.tar.gz"
+
+    expect "exit code 1" equals "$code" 1
+    expect "the limit is named" contains "$out" "the release unpacks to more than 104857600 bytes"
+    expect "nothing ran" equals "$(calls)" ""
+    expect "nothing left on disk" equals "$(releases)" "$RELEASE_1"
+    expect "the live release stays" equals "$(live)" "$RELEASE_1"
 }
 
 test_unhealthy_first_release_has_nothing_to_roll_back_to() {
@@ -332,6 +391,9 @@ run_test test_refuses_a_release_with_a_symlink
 run_test test_refuses_a_release_without_the_app
 run_test test_refuses_an_existing_release
 run_test test_refuses_an_empty_upload
+run_test test_refuses_a_slow_upload
+run_test test_refuses_an_oversized_upload
+run_test test_refuses_a_release_that_unpacks_too_large
 run_test test_keeps_the_newest_three_releases
 run_test test_never_deletes_the_live_release
 

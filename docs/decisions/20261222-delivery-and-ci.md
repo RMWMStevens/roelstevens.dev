@@ -105,3 +105,13 @@ Source: the base of the site; only Roel's decisions are here. Records 1 to 3, 10
 **Why:** build minutes are free in a public repo. **Undo:** easy: change the workflow.
 
 **Replaces** [record 5](#5-when-does-ci-run).
+
+## 12. How is the service file tested?
+
+**Decision:** in CI, on GitHub's own Ubuntu machine, with the real app (recommendation accepted under Roel's auto mode, 2026-12-23).
+
+**Alternatives**
+- **In CI (chosen):** each run proves the rights, the limits and the restart, and takes a bit longer.
+- Only by hand on the server: no CI time, but the first proof is the go-live itself.
+
+**Why:** a mistake shows before it reaches the server. **Undo:** easy, remove the step.

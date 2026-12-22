@@ -67,11 +67,13 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    // In production Apache is the only proxy, and it calls the app from loopback.
+    // In production Apache is the only proxy, and it calls the app through a socket file, so the
+    // connection has no address (null here).
     [Theory]
+    [InlineData(null, "198.51.100.7")]
     [InlineData("127.0.0.1", "198.51.100.7")]
     [InlineData("203.0.113.5", "203.0.113.5")]
-    public async Task ForwardedFor_IsTakenFromLoopbackOnly(string remoteAddress, string expected)
+    public async Task ForwardedFor_IsTakenFromTheLocalProxyOnly(string? remoteAddress, string expected)
     {
         var context = await factory.Server.SendAsync(
             context =>
@@ -79,7 +81,7 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
                 context.Request.Path = WhoAmIPath;
                 context.Request.Headers[ApiKeyDefaults.HeaderName] = factory.HelloKey;
                 context.Request.Headers["X-Forwarded-For"] = "198.51.100.7";
-                context.Connection.RemoteIpAddress = IPAddress.Parse(remoteAddress);
+                context.Connection.RemoteIpAddress = remoteAddress is null ? null : IPAddress.Parse(remoteAddress);
             },
             Token);
 
@@ -155,18 +157,20 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
         Assert.Equal(SecurityHeadersMiddleware.StrictTransportSecurity, Assert.Single(response.Headers.GetValues("Strict-Transport-Security")));
     }
 
-    // In production Apache calls the app over http from loopback and sends X-Forwarded-Proto.
+    // In production Apache calls the app over http through the socket file and sends
+    // X-Forwarded-Proto.
     [Theory]
+    [InlineData(null, true)]
     [InlineData("127.0.0.1", true)]
     [InlineData("203.0.113.5", false)]
-    public async Task ForwardedHttps_HasStrictTransportSecurityOnlyFromLoopback(string remoteAddress, bool expected)
+    public async Task ForwardedHttps_HasStrictTransportSecurityOnlyFromTheLocalProxy(string? remoteAddress, bool expected)
     {
         var context = await factory.Server.SendAsync(
             context =>
             {
                 context.Request.Path = "/";
                 context.Request.Headers["X-Forwarded-Proto"] = "https";
-                context.Connection.RemoteIpAddress = IPAddress.Parse(remoteAddress);
+                context.Connection.RemoteIpAddress = remoteAddress is null ? null : IPAddress.Parse(remoteAddress);
             },
             Token);
 
@@ -194,7 +198,7 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
     [Theory]
     [InlineData("roelstevens.dev", HttpStatusCode.OK)]
     [InlineData("www.roelstevens.dev", HttpStatusCode.OK)]
-    [InlineData("127.0.0.1:5080", HttpStatusCode.OK)]
+    [InlineData("127.0.0.1", HttpStatusCode.OK)]
     [InlineData("evil.example", HttpStatusCode.BadRequest)]
     [InlineData("localhost", HttpStatusCode.BadRequest)]
     public async Task Production_OnlyAcceptsKnownHosts(string host, HttpStatusCode expected)
@@ -213,11 +217,17 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
     [InlineData("ApiKeys:0:Project", "no-such-project")]
     [InlineData("ApiKeys:0:Project", "Hello")]
     [InlineData("ApiKeys:0:Name", "Not A Valid Name")]
-    public void InvalidApiKeyConfig_StopsStartup(string key, string value)
+    public async Task InvalidApiKeyConfig_StopsStartup(string key, string value)
     {
-        using var broken = factory.WithWebHostBuilder(builder => builder.UseSetting(key, value));
+        var settings = new Dictionary<string, string?>
+        {
+            ["ApiKeys:0:Project"] = "hello",
+            ["ApiKeys:0:Name"] = "test-client",
+            ["ApiKeys:0:Sha256"] = TestKeys.HashOf(TestKeys.NewKey()),
+            [key] = value,
+        };
 
-        var exception = Assert.ThrowsAny<Exception>(() => broken.CreateClient());
+        var exception = await Assert.ThrowsAnyAsync<Exception>(() => ApiTestHost.StartAsync(settings, new HelloProject()));
 
         Assert.IsType<OptionsValidationException>(exception.GetBaseException(), exactMatch: false);
     }
@@ -226,11 +236,11 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
     [InlineData("0")]
     [InlineData("-1")]
     [InlineData("many")]
-    public void InvalidRateLimit_StopsStartup(string value)
+    public async Task InvalidRateLimit_StopsStartup(string value)
     {
-        using var broken = factory.WithWebHostBuilder(builder => builder.UseSetting("RateLimiting:PermitsPerMinute", value));
+        var settings = new Dictionary<string, string?> { ["RateLimiting:PermitsPerMinute"] = value };
 
-        var exception = Assert.ThrowsAny<Exception>(() => broken.CreateClient());
+        var exception = await Assert.ThrowsAnyAsync<Exception>(() => ApiTestHost.StartAsync(settings, new HelloProject()));
 
         Assert.Contains("PermitsPerMinute", exception.ToString(), StringComparison.Ordinal);
     }

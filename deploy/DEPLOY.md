@@ -3,7 +3,7 @@
 The one-time setup of the VPS (Ubuntu with Virtualmin and Apache), and how to change it later. **Nothing is deployed until these steps are done and the GitHub variable `DEPLOY_ENABLED` is `true`.** Until then, CI only checks and builds, and tests while the repo is public.
 
 ```
-Browser ──HTTPS──▶ Cloudflare ──HTTPS──▶ Apache ──HTTP 127.0.0.1:5080──▶ Kestrel (systemd: roelstevens-dev)
+Browser ──HTTPS──▶ Cloudflare ──HTTPS──▶ Apache ──HTTP over a socket file──▶ Kestrel (systemd: roelstevens-dev)
 
 GitHub Actions ──SSH, forced command──▶ /usr/local/bin/roelstevens-dev-deploy ──▶ ~/app/releases/<id>, ~/app/current
 ```
@@ -21,7 +21,10 @@ On the server:
 /etc/sudoers.d/roelstevens-dev
 /etc/apache2/roelstevens-dev-ssl.conf
 /usr/local/bin/roelstevens-dev-deploy
+/run/roelstevens-dev/app.sock      the app listens here; systemd makes the folder when the service starts
 ```
+
+The app listens on no port: any user on the server may take a free port above 1023, and would get the visitors while the app is down. Only `roelstevens` and its group, which holds Apache's user `www-data`, can use the socket.
 
 A release holds no .NET of its own. The server runs it with Ubuntu's ASP.NET Core 10 runtime, so security fixes arrive with the server's updates.
 
@@ -33,8 +36,10 @@ SSH to `<server name>`: the DNS name that points straight at the server, which t
 
 ```bash
 dotnet --list-runtimes | grep "Microsoft.AspNetCore.App 10"   # else: apt install aspnetcore-runtime-10.0
-ss -tlnp | grep ':5080' || echo "port 5080 is free"
+id -nG www-data | tr ' ' '\n' | grep -x roelstevens          # once the website of step 1 exists
 ```
+
+Virtualmin puts `www-data` in the group of each website's user. Without that, Apache cannot reach the app: stop here.
 
 ## 1. Website, TLS and Cloudflare
 
@@ -72,6 +77,14 @@ systemctl enable roelstevens-dev
 
 Don't start it: there is no release yet. The first deploy starts it.
 
+Check what systemd read. It prints `RuntimeDirectory=roelstevens-dev`, `CPUQuotaPerSecUSec=2s`, `MemorySwapMax=0` and `TasksMax=256`:
+
+```bash
+systemctl show roelstevens-dev -p RuntimeDirectory -p CPUQuotaPerSecUSec -p MemorySwapMax -p TasksMax
+```
+
+When `roelstevens-dev.service` changes in the repo, run the first three commands of this step again (`enable` changes nothing then), and restart the app when it runs.
+
 ## 5. sudoers rule
 
 ```bash
@@ -89,6 +102,8 @@ Test the script on the server, and install it only when every test passes. The t
 ```bash
 bash tests/test-deploy.sh && install -o root -g root -m 0755 roelstevens-dev-deploy.sh /usr/local/bin/roelstevens-dev-deploy
 ```
+
+The script refuses a release over 100 MiB, packed or unpacked, and an upload that takes more than 5 minutes.
 
 On your own PC, create a key pair that is only for GitHub Actions. Press Enter twice when it asks for a passphrase: a job cannot type one.
 
@@ -205,8 +220,10 @@ On the server:
 ```bash
 systemctl status roelstevens-dev                     # active (running)
 journalctl -u roelstevens-dev -n 50                  # no errors
-ss -tlnp | grep 5080                                 # only 127.0.0.1:5080
-systemctl show roelstevens-dev -p MemoryCurrent -p MemoryPeak   # well under 536870912 (512 MB)
+stat -c '%a %U %G %n' /run/roelstevens-dev /run/roelstevens-dev/app.sock   # 750 and 770, roelstevens roelstevens
+sudo -u www-data curl -sS --unix-socket /run/roelstevens-dev/app.sock http://127.0.0.1/health   # Healthy <version>+<commit>
+ss -tlnp | grep -c ':5080'                           # 0: the app listens on no port
+systemctl show roelstevens-dev -p MemoryCurrent -p MemoryPeak -p TasksCurrent   # memory well under 536870912 (512 MB), tasks under 256
 ```
 
 From your PC:
