@@ -1,15 +1,21 @@
 name: CI
 
-# Runs on a push to main and when started by hand, never on a pull request: the checks run on the
-# PC before a merge (README.md), and each run costs Actions minutes. A run by hand works on any
-# branch and builds everything:
+# Runs on a push to main, on a pull request into main, and when started by hand. Actions minutes
+# are free only in a public repo, so there every check and test runs. A private repo pays for them:
+# a pull request runs no job, and the other runs skip the tests, which then run on the PC before a
+# merge (README.md). A run by hand works on any branch:
 #
 #   gh workflow run ci.yml --ref <branch>
 #
-# A push that changes only files in docs/ or Markdown files starts no run: none of them is a
-# build input.
+# A push or pull request that changes only files in docs/ or Markdown files starts no run: none of
+# them is a build input.
 on:
   push:
+    branches: [main]
+    paths-ignore:
+      - "docs/**"
+      - "**.md"
+  pull_request:
     branches: [main]
     paths-ignore:
       - "docs/**"
@@ -29,6 +35,8 @@ env:
   DOTNET_NOLOGO: "true"
   DOTNET_CLI_TELEMETRY_OPTOUT: "true"
   RUNTIME_ID: linux-x64
+  # False in a private repo. An unknown visibility counts as public, so the tests run.
+  RUN_TESTS: ${{ !github.event.repository.private }}
 
 jobs:
   # Builds, checks and tests the commit, and the server files in deploy/. On main, with deploys
@@ -36,6 +44,7 @@ jobs:
   # rounds each job up to a whole minute.
   build:
     name: build
+    if: github.event_name != 'pull_request' || !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -50,15 +59,19 @@ jobs:
         run: shellcheck deploy/*.sh deploy/tests/*.sh
 
       - name: Test the deploy script
+        if: env.RUN_TESTS == 'true'
         run: bash deploy/tests/test-deploy.sh
 
       - name: Test the Apache directives
+        if: env.RUN_TESTS == 'true'
         run: bash deploy/tests/test-apache.sh
 
       - name: Test the Cloudflare range check
+        if: env.RUN_TESTS == 'true'
         run: bash deploy/tests/test-check-cloudflare-ips.sh
 
       - name: Test Claude Code hooks
+        if: env.RUN_TESTS == 'true'
         run: python3 .claude/hooks/tests/test_hooks.py
 
       # Exactly the SDK in global.json. A new SDK comes in a Dependabot PR that changes it.
@@ -80,6 +93,7 @@ jobs:
         run: dotnet build RoelStevens.slnx -c Release --no-restore
 
       - name: Test
+        if: env.RUN_TESTS == 'true'
         run: dotnet test RoelStevens.slnx -c Release --no-build
 
       # The server has the ASP.NET Core runtime, so the release brings none of its own.
@@ -107,7 +121,8 @@ jobs:
           if-no-files-found: error
 
   # Ships main to the VPS. Runs only when the repository variable DEPLOY_ENABLED is "true", and
-  # only with the secrets of the "production" environment. Host, port and user are variables: as
+  # only with the secrets of the "production" environment. The host is a secret, so a public log
+  # does not show the name that points straight at the server. Port and user are variables: as
   # secrets, GitHub would hide the user name everywhere in the log, also inside roelstevens.dev.
   deploy:
     name: deploy
@@ -129,7 +144,7 @@ jobs:
 
       - name: Configure SSH
         env:
-          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
           DEPLOY_USER: ${{ vars.DEPLOY_USER }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}

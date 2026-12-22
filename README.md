@@ -36,7 +36,7 @@ dotnet test -c Release
 python .claude/hooks/tests/test_hooks.py
 ```
 
-The SDK version is fixed in `global.json`. CI runs on a push to `main` and by hand, not on pull requests: run these before you merge. The deploy script and the Apache file have their own tests in `deploy/tests/`, which need Linux.
+The SDK version is fixed in `global.json`. CI follows the repo's visibility. Public: every check and test runs on each pull request into `main` and each push to `main`. Private: a pull request runs nothing, and a push to `main` or a run by hand checks the scripts and the formatting and builds, without tests: run these before you merge. The deploy script and the Apache file have their own tests in `deploy/tests/`, which need Linux.
 
 ## Add a project
 
@@ -59,3 +59,7 @@ docs/decisions/                         why the site is built this way
 ## Deploy
 
 A merge to `main` deploys to the VPS. That stays off until the server is set up; see [deploy/DEPLOY.md](deploy/DEPLOY.md).
+
+## Licence
+
+All rights reserved: see [`LICENSE`](LICENSE). Code from others is not merged.
