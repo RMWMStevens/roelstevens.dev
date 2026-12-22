@@ -1,0 +1,24 @@
+# Claude and review
+
+Source: the base of the site; only Roel's decisions are here, from the autopilot questions.
+
+## 1. Review the first version of the site, or start over?
+
+**Decision:** review it, fix the points, and merge it as the base; the new look follows on its own (chosen by Roel, 2026-12-22).
+
+**Alternatives**
+- **Review it (chosen):** keeps the work, and the new look comes later.
+- Start over from the decisions: about the same code again.
+
+**Why:** the base is sound. **Undo:** not after the merge.
+
+## 2. Which of the repo's own Claude rules and checks stay?
+
+**Decision:** only what Roel's general rules lack: the site's security, structure and test rules, and the checks that block secrets and dangerous commands (recommendation accepted under Roel's auto mode, 2026-12-22).
+
+**Alternatives**
+- **Keep only what is unique (chosen):** one copy of each rule; a PC without Roel's general rules has less.
+- Remove them all: nothing then blocks a push to the main branch or a login on the server.
+- Keep all and fix the gaps: two copies that drift apart.
+
+**Why:** no two copies of a rule, and the site keeps its own protection. **Undo:** easy, the history has them.
