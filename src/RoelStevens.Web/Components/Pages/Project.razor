@@ -11,41 +11,56 @@
 {
     <PageTitle>@_project.Name · @Profile.Name</PageTitle>
 
-    <h1>@_project.Name</h1>
-    <p>@_project.Description</p>
+    <PageFrame Title="@_project.Name">
+        <p class="intro">@_project.Description</p>
 
-    <dl class="facts">
-        <dt>Base URL</dt>
-        <dd><code>@_baseUrl</code></dd>
-        <dt>OpenAPI</dt>
-        <dd><a href="@OpenApiPath">@OpenApiPath</a></dd>
-    </dl>
+        <dl class="panel facts">
+            <div>
+                <dt>Base URL</dt>
+                <dd><code>@_baseUrl</code></dd>
+            </div>
+            <div>
+                <dt>OpenAPI</dt>
+                <dd><a href="@OpenApiPath">@OpenApiPath</a></dd>
+            </div>
+        </dl>
 
-    <h2>Endpoints</h2>
-    @if (_endpoints.Count == 0)
-    {
-        <p class="muted">This project has no endpoints yet.</p>
-    }
-    else
-    {
-        <table class="endpoints">
-            <thead>
-                <tr><th>Method</th><th>Path</th><th>Access</th><th>Summary</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var endpoint in _endpoints)
-                {
-                    <tr>
-                        <td><code>@endpoint.Method</code></td>
-                        <td><code>@endpoint.Path</code></td>
-                        <td>@(endpoint.IsPublic ? "Public" : "API key")</td>
-                        <td>@endpoint.Summary</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-        <p class="muted">Endpoints marked "API key" need a key in the <code>@ApiKeyDefaults.HeaderName</code> header.</p>
-    }
+        <section>
+            <h2>Endpoints</h2>
+            @if (_endpoints.Count == 0)
+            {
+                <p class="muted">This project has no endpoints yet.</p>
+            }
+            else
+            {
+                <div class="panel">
+                    <ul class="endpoints">
+                        @foreach (var endpoint in _endpoints)
+                        {
+                            <li>
+                                <span class="method">@endpoint.Method</span>
+                                <code>@endpoint.Path</code>
+                                <span class="access">
+                                    <Icon Name="@(endpoint.IsPublic ? IconName.Globe : IconName.Key)" Size="18" />
+                                    @(endpoint.IsPublic ? "Public" : "API key")
+                                </span>
+                                <p>@endpoint.Summary</p>
+                            </li>
+                        }
+                    </ul>
+                    <p class="note">Endpoints marked "API key" need a key in the <code>@ApiKeyDefaults.HeaderName</code> header.</p>
+                </div>
+            }
+        </section>
+
+        @if (_project.Example is { } example)
+        {
+            <section>
+                <h2>Try it</h2>
+                <pre class="console"><code><b>curl "@(_baseUrl + example.Path)"</b>@example.Response</code></pre>
+            </section>
+        }
+    </PageFrame>
 }
 
 @code {

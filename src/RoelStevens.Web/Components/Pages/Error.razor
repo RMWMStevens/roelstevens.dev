@@ -3,13 +3,14 @@
 
 <PageTitle>Error · @Profile.Name</PageTitle>
 
-<h1>Something went wrong</h1>
-<p>The page could not be shown. Please try again later.</p>
+<PageFrame Title="Something went wrong">
+    <p class="intro">The page could not be shown. Please try again later.</p>
 
-@if (!string.IsNullOrEmpty(_requestId))
-{
-    <p class="muted">Request ID: <code>@_requestId</code></p>
-}
+    @if (!string.IsNullOrEmpty(_requestId))
+    {
+        <p class="muted">Request ID: <code>@_requestId</code></p>
+    }
+</PageFrame>
 
 @code {
     [CascadingParameter]

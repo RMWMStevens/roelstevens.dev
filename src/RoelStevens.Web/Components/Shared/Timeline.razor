@@ -1,14 +1,20 @@
-<ol class="timeline">
+<ol class="panel timeline">
     @foreach (var entry in Entries)
     {
         <li>
             <span class="period">@entry.Period</span>
             <div>
-                <h3>@entry.Title <span class="muted">· @entry.Organisation</span></h3>
+                <h3>@entry.Title</h3>
+                <p class="at">@entry.Organisation</p>
                 <p>@entry.Description</p>
                 @if (entry.Skills.Count > 0)
                 {
-                    <p class="muted">@string.Join(" · ", entry.Skills)</p>
+                    <ul class="skills">
+                        @foreach (var skill in entry.Skills)
+                        {
+                            <li>@skill</li>
+                        }
+                    </ul>
                 }
             </div>
         </li>

@@ -1,5 +1,10 @@
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.TestHost;
+using RoelStevens.Web.Content;
 using RoelStevens.Web.Hosting;
 using RoelStevens.Web.Tests.Support;
+using HelloProject = RoelStevens.Projects.Hello.HelloProject;
 
 namespace RoelStevens.Web.Tests;
 
@@ -91,28 +96,132 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(expected, string.Join(',', responses.EnumerateObject().Select(response => response.Name).Order(StringComparer.Ordinal)));
     }
 
+    // The APIs are only for when they are needed, so the home page does not show them.
     [Fact]
-    public async Task Home_ListsEveryProject()
+    public async Task Home_ShowsNoHostedProject()
     {
         var html = await GetHtmlAsync("/");
 
         Assert.NotEmpty(Registry.Projects);
         foreach (var project in Registry.Projects)
         {
-            Assert.Contains(project.Name, html, StringComparison.Ordinal);
-            Assert.Contains($"href=\"{project.Slug}\"", html, StringComparison.Ordinal);
+            Assert.DoesNotContain(project.Name, html, StringComparison.Ordinal);
+            Assert.DoesNotContain(project.ApiPath, html, StringComparison.Ordinal);
+            Assert.DoesNotContain($"href=\"{project.Slug}\"", html, StringComparison.Ordinal);
+            Assert.DoesNotContain($"href=\"/{project.Slug}\"", html, StringComparison.Ordinal);
         }
+    }
+
+    [Fact]
+    public async Task Home_CardsAndRows_HaveAnArrowExactlyWhenTheyAreLinks()
+    {
+        var html = await GetHtmlAsync("/");
+
+        var cards = Regex.Matches(html, """<(?<tag>a|div) class="(?:app|row)"[^>]*>.*?</\k<tag>>""", RegexOptions.Singleline);
+
+        Assert.Equal(Profile.Apps.Count + Profile.SelectedWork.Count, cards.Count);
+        Assert.All(cards, card => Assert.Equal(
+            card.Groups["tag"].Value == "a",
+            card.Value.Contains("class=\"icon arrow\"", StringComparison.Ordinal)));
+        Assert.Contains(cards, card => card.Value.Contains("href=\"https://rsipe.com/\"", StringComparison.Ordinal));
+        Assert.Contains(cards, card => card.Groups["tag"].Value == "div" && card.Value.Contains("RSVP", StringComparison.Ordinal));
     }
 
     [Theory]
     [InlineData("/")]
     [InlineData("/hello")]
     [InlineData("/not-found")]
-    public async Task Pages_ContainNoScripts(string path)
+    public async Task Pages_ContainNoScriptsOrInlineStyles(string path)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
 
         Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(" style=", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // Every address of a file on a page starts at the root, so it also works on /a/b/c.
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/a/b/c")]
+    public async Task Pages_LinkOnlyFilesThatAreServed(string path)
+    {
+        var html = await GetHtmlAsync(path, allowNotFound: true);
+        var client = factory.CreateClient();
+
+        var files = Regex.Matches(html, "(?:src|href)=\"(?<file>[^\"]+\\.(?:css|svg))\"")
+            .Select(match => match.Groups["file"].Value)
+            .Distinct()
+            .ToList();
+
+        Assert.All(files, file => Assert.StartsWith("/", file, StringComparison.Ordinal));
+        var types = new List<string?>();
+        foreach (var file in files)
+        {
+            var response = await client.GetAsync(new Uri(file, UriKind.Relative), Token);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            types.Add(response.Content.Headers.ContentType?.MediaType);
+        }
+
+        Assert.Equal(["image/svg+xml", "text/css"], types.Distinct().Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task Font_OfTheStyleSheet_IsServed()
+    {
+        var response = await factory.CreateClient().GetAsync(new Uri("/chakra-petch-600.woff2", UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("font/woff2", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task Example_OfEveryProject_AnswersAsShown()
+    {
+        var client = factory.CreateClient();
+        var examples = Registry.Projects.Where(project => project.Example is not null).ToList();
+        Assert.NotEmpty(examples);
+
+        foreach (var project in examples)
+        {
+            var response = await client.GetAsync(new Uri(project.ApiPath + project.Example!.Path, UriKind.Relative), Token);
+
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var actual = await response.Content.ReadFromJsonAsync<JsonElement>(Token);
+            var shown = JsonSerializer.Deserialize<JsonElement>(project.Example.Response);
+            Assert.True(JsonElement.DeepEquals(shown, actual), $"Example of '{project.Slug}' answers {actual}");
+
+            var page = WebUtility.HtmlDecode(await GetHtmlAsync($"/{project.Slug}"));
+            Assert.Contains($"{project.ApiPath}{project.Example.Path}\"", page, StringComparison.Ordinal);
+            Assert.Contains(project.Example.Response, page, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void Example_IsSetForExactlyTheProjectsWithAPublicEndpoint()
+    {
+        using var client = factory.CreateClient();
+        var publicRoutes = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
+            .Where(endpoint => endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)
+            .Select(endpoint => endpoint.RoutePattern.RawText ?? string.Empty)
+            .ToList();
+
+        Assert.All(Registry.Projects, project => Assert.True(
+            publicRoutes.Any(route => route == project.ApiPath || route.StartsWith(project.ApiPath + "/", StringComparison.Ordinal)) == project.Example is not null,
+            $"Project '{project.Slug}' needs ProjectInfo.Example exactly when it has a public endpoint."));
+    }
+
+    [Fact]
+    public async Task ProjectPage_WithoutExample_HasNoTryIt()
+    {
+        var quiet = new TestProject("quiet", api => api.MapGet("/ping", () => "pong"));
+        await using var withQuiet = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(
+            services => services.AddSingleton(new ProjectRegistry([new HelloProject(), quiet]))));
+
+        var response = await withQuiet.CreateClient().GetAsync(new Uri("/quiet", UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.DoesNotContain("Try it", await response.Content.ReadAsStringAsync(Token), StringComparison.Ordinal);
     }
 
     [Theory]

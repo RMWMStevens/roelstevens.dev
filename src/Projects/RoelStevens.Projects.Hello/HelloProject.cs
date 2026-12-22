@@ -15,7 +15,15 @@ public sealed class HelloProject : IProjectModule
     public ProjectInfo Info { get; } = new(
         Slug: "hello",
         Name: "Hello API",
-        Description: "Sample project that shows how the APIs on this site are set up.");
+        Description: "Sample project that shows how the APIs on this site are set up.",
+        Example: new ApiExample(
+            Path: "/greetings/nl?name=Sam",
+            Response: """
+                {
+                  "language": "nl",
+                  "message": "Hallo, Sam!"
+                }
+                """));
 
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
