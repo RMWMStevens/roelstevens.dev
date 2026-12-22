@@ -142,9 +142,9 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     // Every address of a file on a page starts at the root, so it also works on /a/b/c.
     [Theory]
-    [InlineData("/", "text/css,image/svg+xml")]
-    [InlineData("/a/b/c", "text/css,image/svg+xml")]
-    public async Task Pages_LinkOnlyFilesThatAreServed(string path, string expectedTypes)
+    [InlineData("/")]
+    [InlineData("/a/b/c")]
+    public async Task Pages_LinkOnlyFilesThatAreServed(string path)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
         var client = factory.CreateClient();
@@ -163,7 +163,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             types.Add(response.Content.Headers.ContentType?.MediaType);
         }
 
-        Assert.Equal(expectedTypes.Split(',').Order(StringComparer.Ordinal), types.Distinct().Order(StringComparer.Ordinal));
+        Assert.Equal(["image/svg+xml", "text/css"], types.Distinct().Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -207,7 +207,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             .ToList();
 
         Assert.All(Registry.Projects, project => Assert.True(
-            publicRoutes.Any(route => route.StartsWith(project.ApiPath + "/", StringComparison.Ordinal)) == project.Example is not null,
+            publicRoutes.Any(route => route == project.ApiPath || route.StartsWith(project.ApiPath + "/", StringComparison.Ordinal)) == project.Example is not null,
             $"Project '{project.Slug}' needs ProjectInfo.Example exactly when it has a public endpoint."));
     }
 

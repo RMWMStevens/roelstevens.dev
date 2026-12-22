@@ -31,11 +31,6 @@
     box-sizing: border-box;
 }
 
-html {
-    scroll-behavior: smooth;
-    scroll-padding-top: 1.5rem;
-}
-
 body {
     margin: 0;
     background: var(--bg);
@@ -219,7 +214,7 @@ dl {
     line-height: 1.2;
 }
 
-/* The water below the sky, with four flat lines that are further apart nearer by. */
+/* The water below the sky: four lines, with more space between them towards the bottom. */
 .water {
     display: block;
     height: 2.75rem;
@@ -384,6 +379,7 @@ a.app:focus-visible,
     font-size: 0.9375rem;
 }
 
+/* The first entry of a list is the current one. A list without a current entry needs no accent. */
 .timeline > li:first-child .period {
     color: var(--accent);
     font-weight: 600;
@@ -425,6 +421,9 @@ dt {
 }
 
 dd {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     margin: 0;
     font-weight: 600;
 }
@@ -433,13 +432,20 @@ dd code {
     font-weight: 400;
 }
 
-/* At least 44px high to tap, without making the card higher. */
+/* At least 44px high to tap. */
 dd a {
     display: inline-flex;
     align-items: center;
     min-width: 44px;
     min-height: 44px;
-    margin-block: -0.625rem;
+    /* Room between the text and its outline, with the text still under its label. */
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+}
+
+/* The card cuts off what is outside it, so the outline goes inside the link. */
+dd a:focus-visible {
+    outline-offset: -3px;
 }
 
 .endpoints li {
@@ -488,7 +494,6 @@ dd a {
 .console {
     margin: 0;
     padding: 1.125rem 1.25rem;
-    overflow-x: auto;
     border-radius: 12px;
     background: var(--console);
     white-space: pre-wrap;
@@ -582,10 +587,8 @@ dd a {
     .endpoints p {
         grid-column: 1 / -1;
     }
-}
 
-@media (prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
+    .note {
+        padding-inline: 1rem;
     }
 }
