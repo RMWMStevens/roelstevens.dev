@@ -302,9 +302,26 @@ class DangerousCommandsTests(HookTestCase):
             "cmd /c ssh deploy@example.test",
             'powershell -NoProfile -Command "git push -f"',
             "iex 'ssh deploy@example.test'",
+            "[string]$r = git push origin main",
+            'powershell "git push -f"',
+            'pwsh -Com "git push -f"',
+            '$m = @"\n$(ssh deploy@example.test)\n"@',
         ):
             with self.subTest(command=command):
                 self.assertBlocks(shell(command, "PowerShell"))
+
+    def test_command_inside_another_runs_in_the_folder_of_the_line(self):
+        with tempfile.TemporaryDirectory() as on_main, tempfile.TemporaryDirectory() as on_feature:
+            self._init_repo(on_main)
+            self._init_repo(on_feature)
+            subprocess.run(["git", "switch", "-q", "-c", "feature/x"], cwd=on_feature, check=True)
+            to_feature = f'cd "{on_feature.replace(os.sep, "/")}" && echo "$(git push)"'
+            to_main = f'cd "{on_main.replace(os.sep, "/")}" && echo "$(git push)"'
+            self.assertAllows(shell(to_feature, cwd=on_main), cwd=on_main)
+            self.assertBlocks(shell(to_main, cwd=on_feature), cwd=on_feature)
+
+    def test_unreadable_inner_command_keeps_the_outer_block(self):
+        self.assertBlocks(shell("ssh deploy@example.test; bash -c 'echo \\'"))
 
     def test_text_that_runs_nothing_is_allowed(self):
         for command in (
@@ -312,14 +329,23 @@ class DangerousCommandsTests(HookTestCase):
             'echo "\\$(ssh deploy@example.test)"',
             'bash -c "dotnet test"',
             'sha="$(git rev-parse HEAD)"',
+            "# check the `ssh` config",
+            "ls # see `gh release create` in docs",
         ):
             with self.subTest(command=command):
                 self.assertAllows(shell(command))
-        self.assertAllows(shell("$sha = git rev-parse HEAD", "PowerShell"))
+        for command in (
+            "$sha = git rev-parse HEAD",
+            "$tool = 'ssh'",
+            "$tool='C:/Windows/System32/OpenSSH/ssh.exe'",
+        ):
+            with self.subTest(command=command):
+                self.assertAllows(shell(command, "PowerShell"))
 
-    def test_github_delete_is_blocked(self):
-        self.assertBlocks(shell("gh issue delete 3 --yes"))
-        self.assertBlocks(shell("gh run delete 5"))
+    def test_github_delete_and_rerun_are_blocked(self):
+        for command in ("gh issue delete 3 --yes", "gh run delete 5", "gh run rerun 5", "gh run cancel 5"):
+            with self.subTest(command=command):
+                self.assertBlocks(shell(command))
 
     def test_published_pr_merge_and_github_reads_are_allowed(self):
         for command in (
