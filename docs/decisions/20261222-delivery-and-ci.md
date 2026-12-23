@@ -1,6 +1,6 @@
 # Delivery and CI
 
-Source: the base of the site; only Roel's decisions are here. Records 1 to 3, 10 and 11 are from a note line, the others from the autopilot questions. CI is GitHub building and testing the code.
+Source: the base of the site; only Roel's decisions are here. Records 1 to 3, 10, 11 and 13 are from a note line, the others from the autopilot questions. CI is GitHub building and testing the code.
 
 ## 1. May Claude merge here?
 
@@ -115,3 +115,14 @@ Source: the base of the site; only Roel's decisions are here. Records 1 to 3, 10
 - Only by hand on the server: no CI time, but the first proof is the go-live itself.
 
 **Why:** a mistake shows before it reaches the server. **Undo:** easy, remove the step.
+
+## 13. Does a pull request that changes only docs run the build check?
+
+**Decision:** yes, every pull request runs the build check, with no path filter on pull requests (Roel, 2026-12-23).
+
+**Alternatives**
+- **No path filter on a pull request (chosen):** a docs-only pull request runs the full build job; the minutes are free while the repo is public.
+- Keep the path filter: a docs-only pull request gets no check and waits forever, because main requires the build check.
+- Drop the filter on pushes too: more runs on main, which the free minutes do not need.
+
+**Why:** main requires the `build` check (ruleset 30301318), so a pull request without it cannot merge. **Undo:** easy, restore the filter.
