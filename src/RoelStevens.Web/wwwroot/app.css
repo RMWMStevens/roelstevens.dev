@@ -591,7 +591,7 @@ dd a:focus-visible {
         margin-bottom: 0;
     }
 
-    .home .links {
+    .home .tools {
         grid-column: 1 / -1;
         margin-top: 1rem;
     }
@@ -739,15 +739,6 @@ dd a:focus-visible {
 }
 
 @media (max-width: 40rem) {
-    .home .tools {
-        grid-column: 1 / -1;
-        margin-top: 1rem;
-    }
-
-    .home .tools .links {
-        margin-top: 0;
-    }
-
     .language .long {
         display: none;
     }
