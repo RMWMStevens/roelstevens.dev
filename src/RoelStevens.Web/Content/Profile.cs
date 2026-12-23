@@ -88,6 +88,12 @@ public static class Profile
     public static IReadOnlyList<SelectedWork> SelectedWork { get; } =
     [
         new(
+            Name: "WindowsInstallAutomation",
+            Description: "A script that turns a fresh Windows install into a PC I want to use. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
+            Technologies: "PowerShell",
+            Icon: IconName.Code,
+            Url: "https://github.com/RMWMStevens/WindowsInstallAutomation"),
+        new(
             Name: "TN.HealthPortal",
             Description: "A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so vets and analysts speak the same language. Built around a multi-layered architecture and design patterns.",
             Technologies: "C# · Entity Framework · Blazor",
