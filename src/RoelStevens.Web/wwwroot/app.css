@@ -168,7 +168,8 @@ dl {
 }
 
 .links a,
-.back {
+.back,
+.language {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -183,7 +184,8 @@ dl {
 }
 
 .links a:hover,
-.back:hover {
+.back:hover,
+.language:hover {
     background: var(--soft-hover);
 }
 
@@ -688,26 +690,12 @@ dd a:focus-visible {
     gap: 0.5rem;
 }
 
-/* Looks like the links next to it. */
 .language {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 44px;
     margin-left: auto;
-    padding: 0 1rem;
     border: 0;
-    border-radius: 10px;
-    background: var(--panel);
-    color: var(--text);
-    font: inherit;
-    font-size: 0.9375rem;
-    font-weight: 600;
+    font-family: inherit;
+    line-height: inherit;
     cursor: pointer;
-}
-
-.language:hover {
-    background: var(--soft-hover);
 }
 
 .language .short {
