@@ -7,8 +7,8 @@ namespace RoelStevens.Web.Security;
 /// </summary>
 /// <remarks>
 /// Only the home page sends a script, one file of the site's own (the nerd version), so its
-/// policy also allows scripts from the site itself. Every other page sends no JavaScript and no
-/// inline styles. JSON responses allow nothing at all.
+/// policy also allows scripts from the site itself. Every other page sends no JavaScript, and no
+/// page sends inline styles or scripts. JSON responses allow nothing at all.
 /// </remarks>
 public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
