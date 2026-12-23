@@ -160,7 +160,8 @@ dl {
     font-size: 1.125rem;
 }
 
-.links {
+.links,
+.tools {
     display: flex;
     flex-wrap: wrap;
     align-self: start;
@@ -168,7 +169,8 @@ dl {
 }
 
 .links a,
-.back {
+.back,
+.language {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -183,7 +185,8 @@ dl {
 }
 
 .links a:hover,
-.back:hover {
+.back:hover,
+.language:hover {
     background: var(--soft-hover);
 }
 
@@ -589,7 +592,7 @@ dd a:focus-visible {
         margin-bottom: 0;
     }
 
-    .home .links {
+    .home .tools {
         grid-column: 1 / -1;
         margin-top: 1rem;
     }
@@ -678,5 +681,63 @@ dd a:focus-visible {
 
     .note {
         padding-inline: 1rem;
+    }
+}
+
+.language {
+    margin-left: auto;
+    border: 0;
+    font-family: inherit;
+    line-height: inherit;
+    cursor: pointer;
+}
+
+.language .short {
+    display: none;
+}
+
+/* A thin edge keeps the blue of the flag apart from the button. */
+.flag {
+    flex: none;
+    border-radius: 2px;
+    outline: 1px solid var(--muted);
+}
+
+.soon {
+    margin: auto;
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--muted);
+    border-radius: 10px;
+    background: var(--tile);
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* A browser without popovers cannot show and hide the message, so it gets no button. */
+@supports not selector(:popover-open) {
+    .language,
+    .soon {
+        display: none;
+    }
+}
+
+/* Right below the button, or above it when there is no room below. A browser that cannot do this
+   shows it in the middle of the screen. */
+@supports (position-area: bottom span-left) {
+    .soon {
+        inset: auto;
+        margin: 0.5rem 0;
+        position-area: bottom span-left;
+        position-try-fallbacks: flip-block;
+    }
+}
+
+@media (max-width: 40rem) {
+    .language .long {
+        display: none;
+    }
+
+    .language .short {
+        display: inline;
     }
 }
