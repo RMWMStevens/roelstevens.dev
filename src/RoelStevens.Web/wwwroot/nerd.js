@@ -146,8 +146,7 @@ function hit(event) {
 /* ---------- The void: how the page turns black ---------- */
 
 // A line of light runs along the water of the header, from the logo outwards; the page opens there, up and down.
-async function openVoid(stage, x, pageWidth, skipped) {
-    const line = document.querySelector('.water').getBoundingClientRect().top;
+async function openVoid(stage, x, pageWidth, line, skipped) {
     const half = (top, bottom) => cut({ polygon: [[0, top], [pageWidth, top], [pageWidth, bottom], [0, bottom]], left: 0, top, right: pageWidth, bottom }, copyOfPage(pageWidth), stage);
     const upper = half(0, line), lower = half(line, innerHeight);
     const light = element('div', 'light', stage);
@@ -331,8 +330,10 @@ function openNerdVersion() {
     stage.setAttribute('aria-hidden', 'true');
 
     const { left, width } = brand.getBoundingClientRect(), middle = left + width / 2;
-    // Before the lock below removes the page's scrollbar: the copies must stay as wide as the page was.
+    // Before the lock below removes the page's scrollbar: the copies must keep the page's width,
+    // and the cut line its place, so the void opens where the copies draw the water.
     const pageWidth = document.documentElement.clientWidth;
+    const line = document.querySelector('.water').getBoundingClientRect().top;
     let closed = false, hurry = false, done = false, wake = () => {};
     // Waits, but not after a click or a key: that shows the rest at once.
     const wait = time => hurry || closed ? null : new Promise(go => { wake = go; setTimeout(go, time); });
@@ -381,7 +382,7 @@ function openNerdVersion() {
 
     async function show() {
         if (!calm.matches) {
-            await openVoid(stage, middle, pageWidth, () => hurry || closed);
+            await openVoid(stage, middle, pageWidth, line, () => hurry || closed);
         }
         if (closed) return;
         stage.replaceChildren();
