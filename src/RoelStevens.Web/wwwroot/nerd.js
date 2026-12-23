@@ -401,16 +401,20 @@ function openNerdVersion() {
         let cols = fit(), lines = pageLines(cols);
         const add = (text, className) => { const span = element('span', className, null, text); cursor.before(span); return span; };
         // The logo and the name take about 1.6 seconds, the rest goes faster and faster.
-        let row = 0, budget = 0, speed = 14;
+        let row = 0, budget = 0, speed = 14, last = 0;
         while (row < lines.length && !closed) {
             if (hurry) budget = Infinity;
             for (; row < lines.length && budget > 0; row++) {
                 for (const [text, className] of lines[row]) { if (text) add(text, className); budget -= text.length; }
                 add('\n', '');
             }
-            if (row < lines.length) await new Promise(requestAnimationFrame);
-            speed = Math.min(60, speed + 0.12);
-            budget += speed;
+            if (row < lines.length) {
+                // The speed counts per second, not per frame: a 120 Hz screen draws at the same speed.
+                const now = await new Promise(requestAnimationFrame), factor = last ? (now - last) / (1000 / 60) : 1;
+                last = now;
+                speed = Math.min(60, speed + 0.12 * factor);
+                budget += speed * factor;
+            }
         }
         // Blinks a few times and then stands still: nothing keeps moving next to text.
         cursor.className = 'cursor last';
