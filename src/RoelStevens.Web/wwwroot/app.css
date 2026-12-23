@@ -308,6 +308,10 @@ section {
     background: var(--soft);
 }
 
+.contact .links a:hover {
+    background: var(--soft-hover);
+}
+
 /* My own apps: the title next to the icon, and a line in the sunset colours on top. */
 .apps {
     display: grid;
