@@ -66,7 +66,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
     }
 
-    // The site has no JavaScript, so Blazor's own script files are not served either.
+    // Blazor runs without its own script files; the home page's nerd version is a static file of its own.
     [Theory]
     [InlineData("/_framework/blazor.web.js")]
     [InlineData("/_framework/blazor.server.js")]
@@ -325,7 +325,6 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     }
 
     [Theory]
-    [InlineData("/")]
     [InlineData("/hello")]
     [InlineData("/not-found")]
     public async Task Pages_ContainNoScriptsOrInlineStyles(string path)
@@ -337,16 +336,54 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.DoesNotContain(" style=", html, StringComparison.OrdinalIgnoreCase);
     }
 
+    // The home page is the one exception: it loads one script of the site's own, the nerd
+    // version, and nothing inline.
+    [Fact]
+    public async Task Home_LoadsOnlyItsOwnScript()
+    {
+        var html = await GetHtmlAsync("/");
+
+        var scripts = Regex.Matches(html, "<script[^>]*>", RegexOptions.IgnoreCase).Cast<Match>().ToList();
+        var script = Assert.Single(scripts);
+        Assert.Matches(@"^<script type=""module"" src=""/nerd(\.[a-z0-9]+)?\.js"">$", script.Value);
+        Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(" style=", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Home_TopBarHasTheNerdVersionTriggers()
+    {
+        var html = await GetHtmlAsync("/");
+
+        Assert.Matches("<a class=\"top\" href=\"#\" aria-label=\"[^\"]+\">\\s*<img class=\"brand\"", html);
+        Assert.Contains($"<h1><a class=\"top\" href=\"#\">{Profile.Name}</a></h1>", html, StringComparison.Ordinal);
+        Assert.Contains("Whatever you do, don't tap me", html, StringComparison.Ordinal);
+    }
+
+    // The nerd version reads its texts by these class names, so each one must stay in the HTML.
+    [Fact]
+    public async Task Home_HasThePartsTheNerdScriptReads()
+    {
+        var html = await GetHtmlAsync("/");
+
+        string[] parts =
+        [
+            "home", "top", "brand", "role", "links", "water", "intro", "app", "status", "timeline",
+            "period", "at", "skills", "row", "body", "foot", "contact", "area",
+        ];
+        Assert.All(parts, part => Assert.Matches($"class=\"[^\"]*\\b{part}\\b[^\"]*\"", html));
+    }
+
     // Every address of a file on a page starts at the root, so it also works on /a/b/c.
     [Theory]
-    [InlineData("/", new[] { "image/jpeg", "image/svg+xml", "text/css" })]
+    [InlineData("/", new[] { "image/jpeg", "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/a/b/c", new[] { "image/svg+xml", "text/css" })]
     public async Task Pages_LinkOnlyFilesThatAreServed(string path, string[] expectedTypes)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
         var client = factory.CreateClient();
 
-        var files = Regex.Matches(html, "(?:src|href)=\"(?<file>[^\"]+\\.(?:css|svg|jpg))\"")
+        var files = Regex.Matches(html, "(?:src|href)=\"(?<file>[^\"]+\\.(?:css|svg|jpg|js))\"")
             .Select(match => match.Groups["file"].Value)
             .Distinct()
             .ToList();

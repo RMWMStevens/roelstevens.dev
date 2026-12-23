@@ -139,7 +139,11 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
         var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
 
         var policy = Assert.Single(response.Headers.GetValues("Content-Security-Policy"));
-        Assert.Equal(isApi ? SecurityHeadersMiddleware.ApiContentSecurityPolicy : SecurityHeadersMiddleware.PageContentSecurityPolicy, policy);
+        // The home page also allows the site's own script; every other page keeps the strict policy.
+        var expected = isApi ? SecurityHeadersMiddleware.ApiContentSecurityPolicy
+            : path == "/" ? SecurityHeadersMiddleware.HomeContentSecurityPolicy
+            : SecurityHeadersMiddleware.PageContentSecurityPolicy;
+        Assert.Equal(expected, policy);
         Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
         Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
         Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
