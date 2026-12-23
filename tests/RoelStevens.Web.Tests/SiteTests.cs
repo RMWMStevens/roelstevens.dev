@@ -124,7 +124,146 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             card.Groups["tag"].Value == "a",
             card.Value.Contains("class=\"icon arrow\"", StringComparison.Ordinal)));
         Assert.Contains(cards, card => card.Value.Contains("href=\"https://rsipe.com/\"", StringComparison.Ordinal));
-        Assert.Contains(cards, card => card.Groups["tag"].Value == "div" && card.Value.Contains("RSVP", StringComparison.Ordinal));
+        Assert.Contains(cards, card => card.Value.Contains("href=\"https://github.com/RMWMStevens/RSVP\"", StringComparison.Ordinal));
+        Assert.Contains(cards, card => card.Value.Contains("href=\"https://github.com/RMWMStevens/NetWorth\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Home_PageTitleIsNameAndRole()
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync("/"));
+
+        Assert.Contains($"<title>{Profile.Name} · {Profile.Role}</title>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Home_ShowsEveryIntroductionParagraph()
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync("/"));
+
+        Assert.All(Profile.Introduction, paragraph => Assert.Contains(paragraph, html, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Home_TaglineIsOnlyInTheDescription()
+    {
+        var html = await GetHtmlAsync("/");
+
+        Assert.Contains($"<meta name=\"description\" content=\"{Profile.Tagline}\" />", html, StringComparison.Ordinal);
+        var decoded = WebUtility.HtmlDecode(html);
+        Assert.Single(Regex.Matches(decoded, Regex.Escape(Profile.Tagline)));
+    }
+
+    [Fact]
+    public async Task Home_SectionsAreInOrder()
+    {
+        var html = await GetHtmlAsync("/");
+
+        var headings = Regex.Matches(html, "<h2>(?<title>[^<]+)</h2>").Select(match => match.Groups["title"].Value);
+
+        Assert.Equal(["Apps", "Experience", "Education", "Selected work", "Contact"], headings);
+    }
+
+    [Fact]
+    public async Task Home_AppCardsShowNameStateAndLink()
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync("/"));
+
+        foreach (var app in Profile.Apps)
+        {
+            Assert.Contains(app.Name, html, StringComparison.Ordinal);
+            Assert.Contains(app.Description, html, StringComparison.Ordinal);
+            Assert.Contains($"href=\"{app.Url}\"", html, StringComparison.Ordinal);
+            if (app.Status is not null)
+            {
+                Assert.Contains(app.Status, html, StringComparison.Ordinal);
+            }
+        }
+
+        Assert.Contains("In development", html, StringComparison.Ordinal);
+        Assert.Contains("Work in progress", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Home_HasNoRemovedSelectedWork()
+    {
+        var html = await GetHtmlAsync("/");
+
+        Assert.DoesNotContain("NativeBlack", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Battleships", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Home_ContactSectionShowsAreaAndButtons()
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync("/"));
+
+        Assert.Contains("Drempt, Gelderland", html, StringComparison.Ordinal);
+        Assert.Contains($"href=\"mailto:{Profile.Email}\"", html, StringComparison.Ordinal);
+        // The header keeps its own GitHub and LinkedIn buttons, next to the ones of the Contact section.
+        Assert.Equal(2, Regex.Matches(html, "href=\"https://github.com/RMWMStevens\"").Count);
+        Assert.Equal(2, Regex.Matches(html, "href=\"https://www.linkedin.com/in/rmwmstevens/\"").Count);
+    }
+
+    [Fact]
+    public async Task Home_ContactButtonsSitBetweenEmailOffComments()
+    {
+        var html = await GetHtmlAsync("/");
+
+        var match = Regex.Match(html, "<!--email_off-->(?<buttons>.*?)<!--/email_off-->", RegexOptions.Singleline);
+
+        Assert.True(match.Success, "The Contact buttons sit between the email_off comments.");
+        Assert.Contains($"mailto:{Profile.Email}", match.Groups["buttons"].Value, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/", true)]
+    [InlineData("/hello", false)]
+    [InlineData("/a/b/c", false)]
+    public async Task Photo_IsOnlyOnTheHomePage(string path, bool expected)
+    {
+        var html = await GetHtmlAsync(path, allowNotFound: true);
+
+        Assert.Equal(expected, html.Contains("class=\"photo\"", StringComparison.Ordinal));
+        if (expected)
+        {
+            Assert.Contains("alt=\"Portrait of Roel Stevens\"", html, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public async Task Photo_IsASmallSquareJpegWithoutMetadata()
+    {
+        var html = await GetHtmlAsync("/");
+        var file = Regex.Match(html, "src=\"(?<file>[^\"]*\\.jpg)\"").Groups["file"].Value;
+        Assert.NotEmpty(file);
+
+        var response = await factory.CreateClient().GetAsync(new Uri(file, UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("image/jpeg", response.Content.Headers.ContentType?.MediaType);
+        var bytes = await response.Content.ReadAsByteArrayAsync(Token);
+        Assert.True(bytes.Length <= 50 * 1024, $"photo.jpg is {bytes.Length} bytes, at most 50 KB is allowed.");
+
+        var (width, height) = JpegSize(bytes);
+        Assert.Equal((336, 336), (width, height));
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/hello")]
+    [InlineData("/a/b/c")]
+    public async Task Pages_HoldNoEmailAddressButTheContactOne(string path)
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(path, allowNotFound: true));
+
+        var addresses = Regex.Matches(html, "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
+            .Select(match => match.Value)
+            .Distinct()
+            .ToList();
+
+        Assert.All(addresses, address => Assert.Equal(Profile.Email, address));
+        Assert.Equal(path == "/", addresses.Count > 0);
     }
 
     [Theory]
@@ -142,14 +281,14 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     // Every address of a file on a page starts at the root, so it also works on /a/b/c.
     [Theory]
-    [InlineData("/")]
-    [InlineData("/a/b/c")]
-    public async Task Pages_LinkOnlyFilesThatAreServed(string path)
+    [InlineData("/", new[] { "image/jpeg", "image/svg+xml", "text/css" })]
+    [InlineData("/a/b/c", new[] { "image/svg+xml", "text/css" })]
+    public async Task Pages_LinkOnlyFilesThatAreServed(string path, string[] expectedTypes)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
         var client = factory.CreateClient();
 
-        var files = Regex.Matches(html, "(?:src|href)=\"(?<file>[^\"]+\\.(?:css|svg))\"")
+        var files = Regex.Matches(html, "(?:src|href)=\"(?<file>[^\"]+\\.(?:css|svg|jpg))\"")
             .Select(match => match.Groups["file"].Value)
             .Distinct()
             .ToList();
@@ -163,7 +302,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             types.Add(response.Content.Headers.ContentType?.MediaType);
         }
 
-        Assert.Equal(["image/svg+xml", "text/css"], types.Distinct().Order(StringComparer.Ordinal));
+        Assert.Equal(expectedTypes, types.Distinct().Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -291,6 +430,44 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Contains("/hello/api/whoami", html, StringComparison.Ordinal);
         Assert.Contains("Public", html, StringComparison.Ordinal);
         Assert.Contains("API key", html, StringComparison.Ordinal);
+    }
+
+    // Reads the dimensions from the SOF marker. An EXIF (APP1) marker fails the test:
+    // a phone photo can hold the place where it was taken.
+    private static (int Width, int Height) JpegSize(byte[] bytes)
+    {
+        Assert.Equal(0xFF, bytes[0]);
+        Assert.Equal(0xD8, bytes[1]);
+        for (var i = 2; i < bytes.Length - 9;)
+        {
+            if (bytes[i] != 0xFF)
+            {
+                i++;
+                continue;
+            }
+
+            var marker = bytes[i + 1];
+            if (marker == 0xE1)
+            {
+                Assert.Fail("photo.jpg holds an EXIF block.");
+            }
+
+            if (marker is >= 0xC0 and <= 0xC3)
+            {
+                return ((bytes[i + 7] << 8) | bytes[i + 8], (bytes[i + 5] << 8) | bytes[i + 6]);
+            }
+
+            if (marker == 0xD8 || marker == 0xD9 || marker is >= 0xD0 and <= 0xD7)
+            {
+                i += 2;
+                continue;
+            }
+
+            i += 2 + ((bytes[i + 2] << 8) | bytes[i + 3]);
+        }
+
+        Assert.Fail("photo.jpg has no SOF marker.");
+        return (0, 0);
     }
 
     private async Task<string> GetHtmlAsync(string path, bool allowNotFound = false)
