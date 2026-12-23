@@ -157,7 +157,7 @@ async function openVoid(stage, x, pageWidth, skipped) {
     const gone = new Promise(resolve => stage.closest('dialog').addEventListener('close', resolve, { once: true }));
     const during = promise => Promise.race([promise, gone]).catch(() => {});
     await during(light.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, easing: 'ease-in', fill: 'both' }).finished);
-    // A click during the light shows the rest at once (R8): the opening does not start.
+    // A click during the light shows the rest at once: the opening does not start.
     if (skipped()) return;
     const move = { duration: 1500, easing: 'cubic-bezier(0.7, 0, 0.8, 0.4)', fill: 'both' };
     light.animate([{ opacity: 1 }, { opacity: 0 }], move);
