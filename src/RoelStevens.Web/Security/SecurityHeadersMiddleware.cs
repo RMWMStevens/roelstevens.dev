@@ -16,9 +16,7 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; " +
         "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
-    public const string HomeContentSecurityPolicy =
-        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; " +
-        "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+    public const string HomeContentSecurityPolicy = "script-src 'self'; " + PageContentSecurityPolicy;
 
     public const string ApiContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
 
