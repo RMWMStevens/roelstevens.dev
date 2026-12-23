@@ -115,7 +115,8 @@ function healLogo() {
 }
 
 function shake(strength) {
-    if (calm.matches) return;
+    if (calm.matches)
+        return;
     const steps = [0, -1, 1, -0.8, 0.7, -0.4, 0.2, 0].map(step => ({ transform: `translate(${step * strength}px, ${step * step * strength / 3}px) rotate(${step * strength / 2}deg)` }));
     brand.parentElement.animate(steps, { duration: 420 });
 }
@@ -157,7 +158,8 @@ async function openVoid(stage, x, pageWidth, line, skipped) {
     const during = promise => Promise.race([promise, gone]).catch(() => {});
     await during(light.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, easing: 'ease-in', fill: 'both' }).finished);
     // A click during the light shows the rest at once: the opening does not start.
-    if (skipped()) return;
+    if (skipped())
+        return;
     const move = { duration: 1500, easing: 'cubic-bezier(0.7, 0, 0.8, 0.4)', fill: 'both' };
     light.animate([{ opacity: 1 }, { opacity: 0 }], move);
     upper.classList.add('lit-below');
@@ -262,7 +264,9 @@ function headerLines(cols) {
         [], [[read(home, '.role'), '']],
         [], ...buttons(home.querySelectorAll('.links a'), 34),
     ];
-    if (!wide) return [...logo, [], ...text];
+    if (!wide) {
+        return [...logo, [], ...text];
+    }
     const above = Math.floor((logo.length - text.length) / 2);
     return sideBySide([logo, [...Array(above).fill([]), ...text]], [46, cols - 48], 2);
 }
@@ -367,7 +371,8 @@ function openNerdVersion() {
     });
     dialog.addEventListener('keydown', event => {
         // The space bar scrolls once all is drawn.
-        if (event.target !== dialog || !(event.key === 'Enter' || (event.key === ' ' && !done))) return;
+        if (event.target !== dialog || !(event.key === 'Enter' || (event.key === ' ' && !done)))
+            return;
         event.preventDefault();
         press();
     });
@@ -384,7 +389,8 @@ function openNerdVersion() {
         if (!calm.matches) {
             await openVoid(stage, middle, pageWidth, line, () => hurry || closed);
         }
-        if (closed) return;
+        if (closed)
+            return;
         stage.replaceChildren();
 
         const sentence = element('p', 'sentence', stage), cursor = element('span', 'cursor', sentence);
@@ -414,7 +420,8 @@ function openNerdVersion() {
             cursor.classList.remove('steady');
             await wait(1800);
         }
-        if (closed) return;
+        if (closed)
+            return;
         hurry = calm.matches;
         await draw();
     }
@@ -523,7 +530,8 @@ function openNerdVersion() {
         // Blinks a few times and then stands still: nothing keeps moving next to text.
         cursor.className = 'cursor last';
         done = true;
-        if (closed) return;
+        if (closed)
+            return;
         dialog.redraw();
     }
 
@@ -539,7 +547,8 @@ function openNerdVersion() {
 
 // The whole top bar counts as a tap; the links and buttons in it keep their own action.
 bar.addEventListener('click', event => {
-    if (event.target.closest('a:not(.top), button, [popover]')) return;
+    if (event.target.closest('a:not(.top), button, [popover]'))
+        return;
     hit(event);
 });
 
