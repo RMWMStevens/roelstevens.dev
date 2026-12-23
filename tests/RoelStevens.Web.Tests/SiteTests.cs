@@ -12,6 +12,9 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
+    // One pattern for what a card is, so the two tests that read cards cannot drift apart.
+    private const string CardPattern = """<(?<tag>a|div) class="(?:app|row)"[^>]*>.*?</\k<tag>>""";
+
     private ProjectRegistry Registry => factory.Services.GetRequiredService<ProjectRegistry>();
 
     // The deploy job reads the commit from the end of this line.
@@ -117,7 +120,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     {
         var html = await GetHtmlAsync("/");
 
-        var cards = Regex.Matches(html, """<(?<tag>a|div) class="(?:app|row)"[^>]*>.*?</\k<tag>>""", RegexOptions.Singleline);
+        var cards = Regex.Matches(html, CardPattern, RegexOptions.Singleline);
 
         Assert.Equal(Profile.Apps.Count + Profile.SelectedWork.Count, cards.Count);
         Assert.All(cards, card => Assert.Equal(
@@ -169,7 +172,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     {
         var html = WebUtility.HtmlDecode(await GetHtmlAsync("/"));
 
-        var cards = Regex.Matches(html, """<(?<tag>a|div) class="(?:app|row)"[^>]*>.*?</\k<tag>>""", RegexOptions.Singleline);
+        var cards = Regex.Matches(html, CardPattern, RegexOptions.Singleline);
 
         foreach (var app in Profile.Apps)
         {
