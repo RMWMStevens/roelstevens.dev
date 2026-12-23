@@ -7,7 +7,7 @@ const healAfter = 5000;
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const brand = document.querySelector('.home .brand');
-const bar = document.querySelector('.home');
+const bar = document.querySelector('header.band');
 const random = (low, high) => low + Math.random() * (high - low);
 
 function element(tag, className, parent, text = '') {
@@ -433,10 +433,9 @@ function openNerdVersion() {
     show();
 }
 
-// The whole top bar counts as a tap; its buttons (GitHub, LinkedIn, later the language
-// buttons) keep their own action.
+// The whole top bar counts as a tap; the links and buttons in it keep their own action.
 bar.addEventListener('click', event => {
-    if (event.target.closest('.links a')) return;
+    if (event.target.closest('a:not(.top), button, [popover]')) return;
     hit(event);
 });
 

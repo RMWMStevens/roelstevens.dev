@@ -250,7 +250,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(expected, html.Contains("class=\"language\"", StringComparison.Ordinal));
     }
 
-    // The message shows and hides through the popover attributes alone, so the page keeps no script.
+    // The message shows and hides through the popover attributes alone, not through the nerd version's script.
     [Fact]
     public async Task Home_LanguageButton_ShowsComingSoonWithoutScript()
     {
