@@ -54,11 +54,11 @@ function cut(piece, copy, parent) {
 }
 
 // A copy of what is on the screen now, for one piece of the page.
-function copyOfPage() {
+function copyOfPage(pageWidth) {
     const copy = element('div', 'copy', null);
     // Tab and screen readers skip the copies: they only show what the void moves (WCAG 4.1.2).
     copy.inert = true;
-    copy.style.width = `${document.documentElement.clientWidth}px`;
+    copy.style.width = `${pageWidth}px`;
     for (const part of document.querySelectorAll('body > header, body > main')) {
         const twin = part.cloneNode(true);
         // What starts below the screen is not in the picture.
@@ -131,9 +131,9 @@ function hit(event) {
 /* ---------- The void: how the page turns black ---------- */
 
 // A line of light runs along the water of the header, from the logo outwards; the page opens there, up and down.
-async function openVoid(stage, x, skipped) {
-    const width = document.documentElement.clientWidth, line = document.querySelector('.water').getBoundingClientRect().top;
-    const half = (top, bottom) => cut({ polygon: [[0, top], [width, top], [width, bottom], [0, bottom]], left: 0, top, right: width, bottom }, copyOfPage(), stage);
+async function openVoid(stage, x, pageWidth, skipped) {
+    const line = document.querySelector('.water').getBoundingClientRect().top;
+    const half = (top, bottom) => cut({ polygon: [[0, top], [pageWidth, top], [pageWidth, bottom], [0, bottom]], left: 0, top, right: pageWidth, bottom }, copyOfPage(pageWidth), stage);
     const upper = half(0, line), lower = half(line, innerHeight);
     const light = element('div', 'light', stage);
     Object.assign(light.style, { top: `${line}px`, transformOrigin: `${x}px 50%` });
@@ -299,6 +299,8 @@ function openNerdVersion() {
     stage.setAttribute('aria-hidden', 'true');
 
     const { left, width } = brand.getBoundingClientRect(), middle = left + width / 2;
+    // Before the lock below removes the page's scrollbar: the copies must stay as wide as the page was.
+    const pageWidth = document.documentElement.clientWidth;
     let closed = false, hurry = false, done = false, wake = () => {};
     // Waits, but not after a click or a key: that shows the rest at once.
     const wait = time => hurry || closed ? null : new Promise(go => { wake = go; setTimeout(go, time); });
@@ -324,7 +326,7 @@ function openNerdVersion() {
     });
 
     async function show() {
-        if (!calm.matches) await openVoid(stage, middle, () => hurry || closed);
+        if (!calm.matches) await openVoid(stage, middle, pageWidth, () => hurry || closed);
         if (closed) return;
         stage.replaceChildren();
 
