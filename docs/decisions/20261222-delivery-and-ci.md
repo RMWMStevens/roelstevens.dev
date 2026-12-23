@@ -123,6 +123,6 @@ Source: the base of the site; only Roel's decisions are here. Records 1 to 3, 10
 **Alternatives**
 - **No path filter on a pull request (chosen):** a docs-only pull request runs the full build job; the minutes are free while the repo is public.
 - Keep the path filter: a docs-only pull request gets no check and waits forever, because main requires the build check.
-- Drop the filter on pushes too: a docs-only merge then also builds and, once `DEPLOY_ENABLED` is `true`, deploys the site again with nothing new.
+- Drop the filter on pushes too: a docs-only merge then also builds and, once `DEPLOY_ENABLED` is `true`, deploys the site again with nothing new, except a changed `THIRD-PARTY-NOTICES.md`, which the release ships.
 
 **Why:** main requires the `build` check (ruleset 30301318), so a pull request without it cannot merge. **Undo:** easy, restore the filter.
