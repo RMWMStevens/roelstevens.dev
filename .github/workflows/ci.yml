@@ -2,15 +2,15 @@ name: CI
 
 # Runs on a push to main, on a pull request into main, and when started by hand. Actions minutes
 # are free only in a public repo, so there every check and test runs. A private repo pays for them:
-# a pull request runs no job, and the other runs skip the tests. Run the site and hook tests on the
-# PC before a merge (README.md). The tests in deploy/tests/ need Linux, and the Apache and service
-# ones run only in GitHub Actions. A run by hand works on any branch:
+# a pull request runs no job, and the other runs skip the tests. Run the site, hook and wiki tests
+# on the PC before a merge (README.md). The tests in deploy/tests/ need Linux, and the Apache and
+# service ones run only in GitHub Actions. A run by hand works on any branch:
 #
 #   gh workflow run ci.yml --ref <branch>
 #
-# A push that changes only files in docs/ or Markdown files starts no run. The one Markdown file in
-# a release is THIRD-PARTY-NOTICES.md; the next run tests and ships it. A pull request has no such
-# path filter: a required check must report on every pull request.
+# A push that changes only files in docs/ or Markdown files starts no CI run. The one Markdown file
+# in a release is THIRD-PARTY-NOTICES.md; the next run tests and ships it. A pull request has no
+# such path filter: a required check must report on every pull request.
 on:
   push:
     branches: [main]
@@ -72,6 +72,10 @@ jobs:
       - name: Test Claude Code hooks
         if: env.RUN_TESTS == 'true'
         run: python3 .claude/hooks/tests/test_hooks.py
+
+      - name: Test the wiki script
+        if: env.RUN_TESTS == 'true'
+        run: python3 .github/scripts/tests/test-wiki-from-docs.py
 
       # Exactly the SDK in global.json. A new SDK comes in a Dependabot PR that changes it.
       - name: Set up .NET
@@ -177,6 +181,7 @@ jobs:
       - name: Deploy
         run: |
           release="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          # shellcheck disable=SC2029 # the runner fills in the release name, not the server
           ssh vps "deploy ${release}" < app.tar.gz
 
       # Through Cloudflare and Apache; the version must be this commit's.
