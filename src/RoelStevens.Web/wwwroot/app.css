@@ -722,6 +722,7 @@ dd a:focus-visible {
 }
 
 .soon {
+    margin: auto;
     padding: 0.625rem 1rem;
     border: 1px solid var(--muted);
     border-radius: 10px;
