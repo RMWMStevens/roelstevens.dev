@@ -328,7 +328,6 @@ function openNerdVersion() {
         const type = async (text, pause) => { for (const letter of text) { cursor.before(letter); await wait(pause); } };
         // The second part is a line of its own on a phone, with the cursor in it.
         const startSecondPart = () => { cursor.before(' '); element('span', 'second', sentence).append(cursor); };
-        said.textContent = 'Congratulations... You figured it out.';
         if (calm.matches) {
             cursor.before('Congratulations...');
             startSecondPart();
@@ -459,6 +458,9 @@ function openNerdVersion() {
     dialog.showModal();
     // Not on the X: Enter and the space bar then show the rest at once, and the arrow keys scroll.
     dialog.focus();
+    // A screen reader announces a status only when its text changes after the region exists,
+    // so the sentence goes in a moment after the dialog opens, not in the same step.
+    setTimeout(() => { said.textContent = 'Congratulations... You figured it out.'; }, 250);
     show();
 }
 
