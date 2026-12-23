@@ -596,6 +596,16 @@ dd a:focus-visible {
 
     /* The photo and the home town share a row, and the buttons get the full width. With large
        text the home town goes below the photo. */
+    /* The vw cap keeps words and descriptions inside their card when the text is large. */
+    .app,
+    .contact {
+        padding-inline: min(1.25rem, 5vw);
+    }
+
+    .app {
+        column-gap: min(1rem, 4vw);
+    }
+
     .contact {
         display: flex;
         flex-wrap: wrap;
