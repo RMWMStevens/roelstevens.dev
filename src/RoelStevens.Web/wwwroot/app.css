@@ -160,7 +160,8 @@ dl {
     font-size: 1.125rem;
 }
 
-.links {
+.links,
+.tools {
     display: flex;
     flex-wrap: wrap;
     align-self: start;
@@ -681,13 +682,6 @@ dd a:focus-visible {
     .note {
         padding-inline: 1rem;
     }
-}
-
-.tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-self: start;
-    gap: 0.5rem;
 }
 
 .language {
