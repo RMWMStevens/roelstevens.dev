@@ -412,16 +412,6 @@ function openNerdVersion() {
                     height: `${height}px`,
                 });
             }
-            // Put the links in the order of the drawing, and move none that is already in place:
-            // moving a focused link would throw its focus away.
-            let after = null;
-            for (const source of areas.keys()) {
-                const link = linkElements.get(source);
-                if (link.parentNode !== layer || link.previousSibling !== after)
-                    layer.insertBefore(link, after ? after.nextSibling : layer.firstChild);
-                after = link;
-            }
-            for (const [source, link] of linkElements) if (!areas.has(source)) { link.remove(); linkElements.delete(source); }
         };
         // A resize redraws only when the number of columns changed, and always places the links.
         dialog.redraw = () => {
