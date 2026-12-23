@@ -41,7 +41,7 @@ The SDK version is fixed in `global.json`. CI runs on a push to `main` and by ha
 
 ## Wiki
 
-The GitHub wiki is made from `README.md` and `docs/` on each push to `main`. A hand edit in the wiki is overwritten on the next run. Start the run by hand with `gh workflow run wiki.yml`.
+The GitHub wiki is made from `README.md` and `docs/`, on each push to `main` that changes them. A hand edit in the wiki is overwritten on the next run. Start the run by hand with `gh workflow run wiki.yml`.
 
 ## Add a project
 
