@@ -11,19 +11,35 @@
     </div>
 
     <section>
-        <h2>Projects</h2>
+        <h2>Apps</h2>
         <ul class="apps">
             @foreach (var app in Profile.Apps)
             {
                 <li class="panel">
                     <CardLink Class="app" Url="@app.Url">
                         <span class="glyph"><Icon Name="app.Icon" /></span>
-                        <h3>@app.Name</h3>
+                        <div>
+                            <h3>@app.Name</h3>
+                            @if (app.Status is not null)
+                            {
+                                <span class="status">@app.Status</span>
+                            }
+                        </div>
                         <p>@app.Description</p>
                     </CardLink>
                 </li>
             }
         </ul>
+    </section>
+
+    <section>
+        <h2>Experience</h2>
+        <Timeline Entries="Profile.Experience" />
+    </section>
+
+    <section>
+        <h2>Education</h2>
+        <Timeline Entries="Profile.Education" />
     </section>
 
     <section>
@@ -46,12 +62,20 @@
     </section>
 
     <section>
-        <h2>Experience</h2>
-        <Timeline Entries="Profile.Experience" />
-    </section>
-
-    <section>
-        <h2>Education</h2>
-        <Timeline Entries="Profile.Education" />
+        <h2>Contact</h2>
+        <div class="panel contact">
+            <img class="photo" src="/@Assets["photo.jpg"]" alt="Portrait of @Profile.Name" width="336" height="336" />
+            <p class="area"><Icon Name="IconName.Pin" Size="20" />@Profile.Area</p>
+            @* Razor drops HTML comments, so the two that keep Cloudflare from hiding the address go out as markup. *@
+            @((MarkupString)"<!--email_off-->")
+            <ul class="links">
+                <li><a href="mailto:@Profile.Email"><Icon Name="IconName.Mail" Size="20" />@Profile.Email</a></li>
+                @foreach (var link in Profile.Links)
+                {
+                    <li><a href="@link.Url" rel="noopener noreferrer"><Icon Name="link.Icon" Size="20" />@link.Label</a></li>
+                }
+            </ul>
+            @((MarkupString)"<!--/email_off-->")
+        </div>
     </section>
 </PageFrame>
