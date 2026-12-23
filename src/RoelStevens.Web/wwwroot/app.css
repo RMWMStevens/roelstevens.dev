@@ -343,8 +343,9 @@ section {
     font-size: 1.375rem;
 }
 
-/* The state of an app that is not finished, below its name. */
-.status {
+/* The state of an app that is not finished, and the technologies of a work row. */
+.status,
+.foot {
     color: var(--muted);
     font-size: 0.875rem;
 }
@@ -401,11 +402,6 @@ a.app:focus-visible,
 
 .body strong {
     font-size: 1.0625rem;
-}
-
-.foot {
-    color: var(--muted);
-    font-size: 0.875rem;
 }
 
 .timeline > li {
