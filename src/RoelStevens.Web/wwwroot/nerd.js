@@ -131,13 +131,15 @@ function hit(event) {
 /* ---------- The void: how the page turns black ---------- */
 
 // A line of light runs along the water of the header, from the logo outwards; the page opens there, up and down.
-async function openVoid(stage, x) {
+async function openVoid(stage, x, skipped) {
     const width = document.documentElement.clientWidth, line = document.querySelector('.water').getBoundingClientRect().top;
     const half = (top, bottom) => cut({ polygon: [[0, top], [width, top], [width, bottom], [0, bottom]], left: 0, top, right: width, bottom }, copyOfPage(), stage);
     const upper = half(0, line), lower = half(line, innerHeight);
     const light = element('div', 'light', stage);
     Object.assign(light.style, { top: `${line}px`, transformOrigin: `${x}px 50%` });
     await light.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, easing: 'ease-in', fill: 'both' }).finished;
+    // A click during the light shows the rest at once (R8): the opening does not start.
+    if (skipped()) return;
     const move = { duration: 1500, easing: 'cubic-bezier(0.7, 0, 0.8, 0.4)', fill: 'both' };
     light.animate([{ opacity: 1 }, { opacity: 0 }], move);
     upper.classList.add('lit-below');
@@ -318,7 +320,7 @@ function openNerdVersion() {
     });
 
     async function show() {
-        if (!calm.matches) await openVoid(stage, middle);
+        if (!calm.matches) await openVoid(stage, middle, () => hurry || closed);
         if (closed) return;
         stage.replaceChildren();
 
