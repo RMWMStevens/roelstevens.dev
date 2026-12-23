@@ -579,9 +579,9 @@ dd a:focus-visible {
         column-gap: 0.875rem;
     }
 
+    /* The vw caps keep the logo and the photo on the screen when the text is large. */
     .home .brand {
         grid-row: 1;
-        /* Smaller on a narrow screen with large text, so the name keeps room. */
         width: min(5.5rem, 24vw);
     }
 
@@ -590,16 +590,15 @@ dd a:focus-visible {
         width: min(4.5rem, 20vw);
     }
 
-    .home h1 {
-        font-size: min(2rem, 9vw);
-    }
-
-    .who {
-        margin-bottom: 0;
+    /* The name has its own row below the logo and the photo, so it can grow with the text. */
+    .home .who {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        margin: 0.875rem 0 0;
     }
 
     .home .links {
-        grid-row: 2;
+        grid-row: 3;
         grid-column: 1 / -1;
     }
 
