@@ -239,6 +239,38 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         }
     }
 
+    [Theory]
+    [InlineData("/", true)]
+    [InlineData("/hello", false)]
+    [InlineData("/a/b/c", false)]
+    public async Task LanguageButton_IsOnlyOnTheHomePage(string path, bool expected)
+    {
+        var html = await GetHtmlAsync(path, allowNotFound: true);
+
+        Assert.Equal(expected, html.Contains("class=\"language\"", StringComparison.Ordinal));
+    }
+
+    // The message shows and hides through the popover attributes alone, so the page keeps no script.
+    [Fact]
+    public async Task Home_LanguageButton_ShowsComingSoonWithoutScript()
+    {
+        var html = await GetHtmlAsync("/");
+
+        var button = Regex.Match(html, "<button[^>]*class=\"language\"[^>]*>.*?</button>", RegexOptions.Singleline);
+        Assert.True(button.Success, "The home page has the language button.");
+        Assert.Contains("type=\"button\"", button.Value, StringComparison.Ordinal);
+        Assert.Contains("popovertarget=\"soon\"", button.Value, StringComparison.Ordinal);
+        Assert.Contains("lang=\"nl\"", button.Value, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"NL, Nederlands\"", button.Value, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"long\">Nederlands</span>", button.Value, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"short\">NL</span>", button.Value, StringComparison.Ordinal);
+        // The flag is a picture only: the button's name says what it does.
+        Assert.Contains("class=\"flag\"", button.Value, StringComparison.Ordinal);
+        Assert.Contains("aria-hidden=\"true\"", button.Value, StringComparison.Ordinal);
+
+        Assert.Contains("<p id=\"soon\" class=\"soon\" popover>Coming soon</p>", html, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task Photo_IsASmallSquareJpegWithoutMetadata()
     {

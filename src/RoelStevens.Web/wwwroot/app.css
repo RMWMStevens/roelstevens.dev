@@ -680,3 +680,90 @@ dd a:focus-visible {
         padding-inline: 1rem;
     }
 }
+
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: start;
+    gap: 0.5rem;
+}
+
+/* Looks like the links next to it. */
+.language {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.language:hover {
+    background: var(--soft-hover);
+}
+
+.language .short {
+    display: none;
+}
+
+/* A thin edge keeps the blue of the flag apart from the button. */
+.flag {
+    flex: none;
+    border-radius: 2px;
+    outline: 1px solid var(--muted);
+}
+
+.soon {
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--muted);
+    border-radius: 10px;
+    background: var(--tile);
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* A browser without popovers cannot show and hide the message, so it gets no button. */
+@supports not selector(:popover-open) {
+    .language,
+    .soon {
+        display: none;
+    }
+}
+
+/* Right below the button, or above it when there is no room below. A browser that cannot do this
+   shows it in the middle of the screen. */
+@supports (position-area: bottom span-left) {
+    .soon {
+        inset: auto;
+        margin: 0.5rem 0;
+        position-area: bottom span-left;
+        position-try-fallbacks: flip-block;
+    }
+}
+
+@media (max-width: 40rem) {
+    .home .tools {
+        grid-column: 1 / -1;
+        margin-top: 1rem;
+    }
+
+    .home .tools .links {
+        margin-top: 0;
+    }
+
+    .language .long {
+        display: none;
+    }
+
+    .language .short {
+        display: inline;
+    }
+}
