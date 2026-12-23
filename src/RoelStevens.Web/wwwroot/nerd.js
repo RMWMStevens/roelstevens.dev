@@ -4,6 +4,10 @@
 const thinkTime = 3000;
 const clicksToBreak = 3;
 const healAfter = 5000;
+// The logo breaks into seven sectors around one ring, hit right of centre and above the middle.
+const crackSectors = 7;
+const crackRing = 0.45;
+const hitX = 0.56, hitY = 0.44;
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const brand = document.querySelector('.home .brand');
@@ -18,31 +22,34 @@ function element(tag, className, parent, text = '') {
     return made;
 }
 
-/* ---------- Breaking a picture or the page into pieces ---------- */
+/* ---------- Breaking the logo into pieces, and cutting the page in two ---------- */
 
 // Cracks run from one point outwards. Returns the pieces that lie inside the box, as polygons.
-function crack(width, height, x, y, sectors, rings) {
+function crack(width, height, x, y) {
     const reach = Math.hypot(Math.max(x, width - x), Math.max(y, height - y));
-    const corners = [0, ...rings, 1.5].map((ring, r) => Array.from({ length: sectors }, (_, s) => {
-        const angle = (s + (r ? random(-0.3, 0.3) : 0)) / sectors * 2 * Math.PI;
-        const distance = reach * ring * (r && r <= rings.length ? random(0.75, 1.25) : 1);
+    const radii = [0, crackRing, 1.5];
+    const corners = radii.map((ring, r) => Array.from({ length: crackSectors }, (_, s) => {
+        const angle = (s + (r ? random(-0.3, 0.3) : 0)) / crackSectors * 2 * Math.PI;
+        const distance = reach * ring * (r === 1 ? random(0.75, 1.25) : 1);
         return [x + Math.cos(angle) * distance, y + Math.sin(angle) * distance];
     }));
     const pieces = [];
-    for (let r = 0; r <= rings.length; r++) {
-        for (let s = 0; s < sectors; s++) {
-            const next = (s + 1) % sectors;
+    for (let r = 0; r < radii.length - 1; r++) {
+        for (let s = 0; s < crackSectors; s++) {
+            const next = (s + 1) % crackSectors;
             const polygon = [corners[r][s], corners[r + 1][s], corners[r + 1][next], corners[r][next]];
             const [xs, ys] = [polygon.map(p => p[0]), polygon.map(p => p[1])];
             const left = Math.max(0, Math.min(...xs)), top = Math.max(0, Math.min(...ys));
             const right = Math.min(width, Math.max(...xs)), bottom = Math.min(height, Math.max(...ys));
-            if (right > left && bottom > top) pieces.push({ polygon, left, top, right, bottom, sector: s });
+            if (right > left && bottom > top) {
+                pieces.push({ polygon, left, top, right, bottom, sector: s });
+            }
         }
     }
     return pieces;
 }
 
-// Cuts one piece out of a copy. A piece is only as big as its polygon, so many of them stay cheap to draw.
+// Cuts one piece out of a copy: a shard of the logo, or one half of the page. A piece is only as big as its polygon, so each stays cheap to draw.
 function cut(piece, copy, parent) {
     const { polygon, left, top, right, bottom } = piece;
     const shard = element('span', 'shard', parent);
@@ -76,7 +83,7 @@ let clicks = 0, healing, shards = [], broken;
 function breakLogo() {
     const { offsetWidth: width, offsetHeight: height } = brand;
     broken = element('span', 'broken', brand.parentElement);
-    shards = crack(width, height, width * 0.56, height * 0.44, 7, [0.45]).map(piece => {
+    shards = crack(width, height, width * hitX, height * hitY).map(piece => {
         const copy = brand.cloneNode();
         copy.style.width = `${width}px`;
         return cut(piece, copy, broken);
@@ -86,7 +93,7 @@ function breakLogo() {
 
 // Every hit moves the pieces further from the point where the logo was hit.
 function moveShards(hit) {
-    const [x, y] = [brand.offsetWidth * 0.56, brand.offsetHeight * 0.44];
+    const [x, y] = [brand.offsetWidth * hitX, brand.offsetHeight * hitY];
     for (const shard of shards) {
         const angle = Math.atan2(shard.middle[1] - y, shard.middle[0] - x);
         const side = shard.piece.sector < 3 ? 1 : -1;
