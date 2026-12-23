@@ -621,7 +621,13 @@ dd a:focus-visible {
 
     .home .tools {
         grid-column: 1 / -1;
+        grid-row: 3;
         margin-top: 1rem;
+    }
+
+    /* On a phone the hint stands under the logo, not under the buttons: the arrow points at the logo. */
+    .hint {
+        grid-row: 2;
     }
 
     /* The photo and the home town share a row, and the buttons get the full width. With large
