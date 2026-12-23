@@ -364,7 +364,8 @@ function openNerdVersion() {
             // Below 34 characters the logo does not fit, so there the letters get smaller.
             const { paddingLeft, paddingRight } = getComputedStyle(screen);
             const cols = Math.min(104, Math.floor((screen.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)) / letterWidth()));
-            screen.style.fontSize = cols < 34 ? `${cols / 34}em` : '';
+            // In rem, not em: the style sheet sets the screen at 0.9375rem, and em would count from the parent.
+            screen.style.fontSize = cols < 34 ? `${0.9375 * cols / 34}rem` : '';
             // Whole pixels: browsers round a line of 14.4 px their own way, and the links then shift down the page.
             screen.style.lineHeight = `${Math.round(parseFloat(getComputedStyle(screen).fontSize) * 1.2)}px`;
             return Math.max(34, cols);
