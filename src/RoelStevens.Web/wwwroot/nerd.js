@@ -137,17 +137,21 @@ async function openVoid(stage, x, skipped) {
     const upper = half(0, line), lower = half(line, innerHeight);
     const light = element('div', 'light', stage);
     Object.assign(light.style, { top: `${line}px`, transformOrigin: `${x}px 50%` });
-    await light.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, easing: 'ease-in', fill: 'both' }).finished;
+    // Esc closes and removes the dialog mid-animation. Each wait ends at that close, in every engine, and a rejection
+    // of an animation whose target is gone is caught, so none surfaces as an unhandled rejection.
+    const gone = new Promise(resolve => stage.closest('dialog').addEventListener('close', resolve, { once: true }));
+    const during = promise => Promise.race([promise, gone]).catch(() => {});
+    await during(light.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, easing: 'ease-in', fill: 'both' }).finished);
     // A click during the light shows the rest at once (R8): the opening does not start.
     if (skipped()) return;
     const move = { duration: 1500, easing: 'cubic-bezier(0.7, 0, 0.8, 0.4)', fill: 'both' };
     light.animate([{ opacity: 1 }, { opacity: 0 }], move);
     upper.classList.add('lit-below');
     lower.classList.add('lit-above');
-    await Promise.all([
+    await during(Promise.all([
         upper.animate([{ transform: 'none' }, { transform: `translateY(${-line - 40}px)` }], move).finished,
         lower.animate([{ transform: 'none' }, { transform: `translateY(${innerHeight - line + 40}px)` }], move).finished,
-    ]);
+    ]));
 }
 
 /* ---------- The page in ASCII ---------- */
