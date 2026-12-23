@@ -8,8 +8,9 @@ name: CI
 #
 #   gh workflow run ci.yml --ref <branch>
 #
-# A push or pull request that changes only files in docs/ or Markdown files starts no run. The one
-# Markdown file in a release is THIRD-PARTY-NOTICES.md; the next run tests and ships it.
+# A push that changes only files in docs/ or Markdown files starts no run. The one Markdown file in
+# a release is THIRD-PARTY-NOTICES.md; the next run tests and ships it. A pull request has no such
+# path filter: a required check must report on every pull request.
 on:
   push:
     branches: [main]
@@ -18,9 +19,6 @@ on:
       - "**.md"
   pull_request:
     branches: [main]
-    paths-ignore:
-      - "docs/**"
-      - "**.md"
   workflow_dispatch:
 
 permissions:

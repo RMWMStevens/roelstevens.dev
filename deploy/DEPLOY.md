@@ -205,7 +205,7 @@ Use it in the `X-Api-Key` header on `https://roelstevens.dev/hello/api/whoami`. 
 
 2. Pin the server's host key. On your PC run `ssh-keyscan -t ed25519 <server name>`. On the server run `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Store the `ssh-keyscan` line as `DEPLOY_KNOWN_HOSTS` only when both show the same fingerprint.
 3. Delete the private key file from your PC. You can always create a new pair.
-4. **Settings → Rules → Rulesets**, a branch ruleset for `main`: require a pull request, block force pushes, and restrict deletions. No required status check: a pull request that changes only docs, and every pull request while the repo is private, gets no check.
+4. **Settings → Rules → Rulesets**, a branch ruleset for `main`: require a pull request, block force pushes, restrict deletions, and require the `build` status check. Bypass list: **Repository admin**, **For pull requests only**. Every pull request reports it, also one that changes only docs: a required check must report on every pull request. While the repo is private, the job is skipped on a pull request, and GitHub counts that as passed: run the checks on your PC before a merge.
 5. **Settings → Advanced Security**: turn on Dependabot alerts and security updates.
 6. Last: **Settings → Secrets and variables → Actions → Variables**, add the repository variable `DEPLOY_ENABLED` with the value `true`.
 
