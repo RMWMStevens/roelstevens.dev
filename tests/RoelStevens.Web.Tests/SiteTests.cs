@@ -245,8 +245,43 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         var bytes = await response.Content.ReadAsByteArrayAsync(Token);
         Assert.True(bytes.Length <= 50 * 1024, $"photo.jpg is {bytes.Length} bytes, at most 50 KB is allowed.");
 
-        var (width, height) = JpegSize(bytes);
+        var (width, height) = ReadSizeAndRejectMetadata(bytes);
         Assert.Equal((336, 336), (width, height));
+    }
+
+    [Fact]
+    public void ReadSizeAndRejectMetadata_ReadsTheSizeAndAllowsApp0()
+    {
+        var (width, height) = ReadSizeAndRejectMetadata(JpegBytes(0xE0, 0xC0));
+
+        Assert.Equal((336, 336), (width, height));
+    }
+
+    // APP1 is EXIF, APP2 a colour profile, APP13 Photoshop/IPTC (city and location), 0xFE a comment.
+    [Theory]
+    [InlineData(0xE1)]
+    [InlineData(0xE2)]
+    [InlineData(0xED)]
+    [InlineData(0xEF)]
+    [InlineData(0xFE)]
+    public void ReadSizeAndRejectMetadata_RejectsMetadataBeforeTheSize(int marker)
+    {
+        var exception = Record.Exception(() => ReadSizeAndRejectMetadata(JpegBytes((byte)marker, 0xC0)));
+
+        Assert.NotNull(exception);
+        Assert.Contains("metadata", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(0xE1)]
+    [InlineData(0xED)]
+    [InlineData(0xFE)]
+    public void ReadSizeAndRejectMetadata_RejectsMetadataAfterTheSize(int marker)
+    {
+        var exception = Record.Exception(() => ReadSizeAndRejectMetadata(JpegBytes(0xC0, (byte)marker)));
+
+        Assert.NotNull(exception);
+        Assert.Contains("metadata", exception.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -432,12 +467,15 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Contains("API key", html, StringComparison.Ordinal);
     }
 
-    // Reads the dimensions from the SOF marker. An EXIF (APP1) marker fails the test:
-    // a phone photo can hold the place where it was taken.
-    private static (int Width, int Height) JpegSize(byte[] bytes)
+    // Reads the dimensions from the SOF marker and walks every segment up to the image data.
+    // A metadata block (APP1 to APP15, or a comment) fails the test: a phone photo can hold
+    // the place where it was taken. APP0 (JFIF) is allowed.
+    private static (int Width, int Height) ReadSizeAndRejectMetadata(byte[] bytes)
     {
         Assert.Equal(0xFF, bytes[0]);
         Assert.Equal(0xD8, bytes[1]);
+        var width = 0;
+        var height = 0;
         for (var i = 2; i < bytes.Length - 9;)
         {
             if (bytes[i] != 0xFF)
@@ -447,17 +485,23 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             }
 
             var marker = bytes[i + 1];
-            if (marker == 0xE1)
+            if (marker == 0xDA)
             {
-                Assert.Fail("photo.jpg holds an EXIF block.");
+                break;
+            }
+
+            if (marker is (>= 0xE1 and <= 0xEF) or 0xFE)
+            {
+                Assert.Fail($"photo.jpg holds a metadata block (marker 0x{marker:X2}).");
             }
 
             if (marker is >= 0xC0 and <= 0xC3)
             {
-                return ((bytes[i + 7] << 8) | bytes[i + 8], (bytes[i + 5] << 8) | bytes[i + 6]);
+                width = (bytes[i + 7] << 8) | bytes[i + 8];
+                height = (bytes[i + 5] << 8) | bytes[i + 6];
             }
 
-            if (marker == 0xD8 || marker == 0xD9 || marker is >= 0xD0 and <= 0xD7)
+            if (marker == 0x01 || marker == 0xD8 || marker == 0xD9 || marker is >= 0xD0 and <= 0xD7)
             {
                 i += 2;
                 continue;
@@ -466,8 +510,28 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             i += 2 + ((bytes[i + 2] << 8) | bytes[i + 3]);
         }
 
-        Assert.Fail("photo.jpg has no SOF marker.");
-        return (0, 0);
+        Assert.True(width > 0, "photo.jpg has no SOF marker.");
+        return (width, height);
+    }
+
+    // A minimal JPEG: SOI, one segment per marker (0xC0 becomes a SOF0 of 336x336), then SOS and EOI.
+    private static byte[] JpegBytes(params byte[] markers)
+    {
+        var bytes = new List<byte> { 0xFF, 0xD8 };
+        foreach (var marker in markers)
+        {
+            if (marker == 0xC0)
+            {
+                bytes.AddRange([0xFF, 0xC0, 0x00, 0x11, 0x08, 0x01, 0x50, 0x01, 0x50, 0x03, 0x01, 0x11, 0x00, 0x02, 0x11, 0x00, 0x03, 0x11, 0x00]);
+            }
+            else
+            {
+                bytes.AddRange([0xFF, marker, 0x00, 0x02]);
+            }
+        }
+
+        bytes.AddRange([0xFF, 0xDA, 0x00, 0x02, 0xFF, 0xD9]);
+        return bytes.ToArray();
     }
 
     private async Task<string> GetHtmlAsync(string path, bool allowNotFound = false)
