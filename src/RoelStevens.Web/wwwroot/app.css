@@ -776,6 +776,8 @@ dd a:focus-visible {
     border: 0;
     border-radius: 0;
     overflow: hidden auto;
+    /* Room for the scrollbar from the first measurement, so the drawing keeps its column count. */
+    scrollbar-gutter: stable;
     overscroll-behavior: contain;
     outline: 0;
     background: #000;
