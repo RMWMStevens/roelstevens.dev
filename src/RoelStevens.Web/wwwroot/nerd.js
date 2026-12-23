@@ -433,7 +433,8 @@ function openNerdVersion() {
             // In rem, not em: the style sheet sets the screen at 0.9375rem, and em would count from the parent.
             screen.style.fontSize = cols < 34 ? `${0.9375 * cols / 34}rem` : '';
             // Whole pixels: browsers round a line of 14.4 px their own way, and the links then shift down the page.
-            screen.style.lineHeight = `${Math.round(parseFloat(getComputedStyle(screen).fontSize) * 1.2)}px`;
+            // At least 16 px: the link boxes are 44 px tall and their rows stand three lines apart, so a smaller line height lets them overlap.
+            screen.style.lineHeight = `${Math.max(16, Math.round(parseFloat(getComputedStyle(screen).fontSize) * 1.2))}px`;
             return Math.max(34, cols);
         };
         let cols = fit(), lines = pageLines(cols);
