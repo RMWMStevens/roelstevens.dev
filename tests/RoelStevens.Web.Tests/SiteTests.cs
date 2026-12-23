@@ -296,8 +296,15 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [Fact]
     public void ReadSizeAndRejectMetadata_RejectsWhatFollowsTheImage()
     {
-        Assert.NotNull(Record.Exception(() => ReadSizeAndRejectMetadata([.. JpegBytes(0xC0), 0x00])));
-        Assert.NotNull(Record.Exception(() => ReadSizeAndRejectMetadata([.. JpegBytes(0xC0), .. JpegBytes(0xE1)])));
+        byte[][] files = [[.. JpegBytes(0xC0), 0x00], [.. JpegBytes(0xC0), .. JpegBytes(0xE1)]];
+
+        Assert.All(files, file =>
+        {
+            var exception = Record.Exception(() => ReadSizeAndRejectMetadata(file));
+
+            Assert.NotNull(exception);
+            Assert.Contains("after the first scan", exception.Message, StringComparison.Ordinal);
+        });
     }
 
     [Theory]
@@ -509,13 +516,13 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             }
         }
 
-        // The image data runs to the end marker, the last two bytes. Inside it, FF 00 and
-        // FF D0 to D7 are data: any other marker starts something that was added.
+        // The photo is a baseline JPEG, with one scan that runs to the end marker, the last two
+        // bytes. Inside the scan FF 00 and FF D0 to D7 are data: any other marker is not allowed.
         for (i += 2; i < bytes.Length - 2; i++)
         {
             Assert.False(
                 bytes[i] == 0xFF && bytes[i + 1] is not (0x00 or (>= 0xD0 and <= 0xD7)),
-                "photo.jpg holds more than one image scan.");
+                "photo.jpg holds something after the first scan of its image data.");
         }
 
         Assert.Equal<byte>([0xFF, 0xD9], bytes[^2..]);

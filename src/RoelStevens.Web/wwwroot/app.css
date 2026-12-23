@@ -360,7 +360,7 @@ section {
     color: var(--muted);
 }
 
-/* A card or row with an address is one link, with the same arrow at the right. */
+/* A card or row is one link, with the same arrow at the right. */
 .app,
 .rows a {
     color: var(--text);
@@ -610,6 +610,8 @@ dd a:focus-visible {
 
     .area {
         align-self: center;
+        /* A very narrow screen with large text breaks the town name instead of cutting it off. */
+        overflow-wrap: anywhere;
     }
 
     .contact .links {
