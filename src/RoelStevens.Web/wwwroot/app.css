@@ -426,7 +426,7 @@ a.app:focus-visible,
     font-size: 0.9375rem;
 }
 
-/* Every list starts with its current entry, so the first period has the accent. */
+/* The first period of every list has the accent. */
 .timeline > li:first-child .period {
     color: var(--accent);
     font-weight: 600;
