@@ -227,7 +227,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(expected, html.Contains("class=\"photo\"", StringComparison.Ordinal));
         if (expected)
         {
-            Assert.Contains("alt=\"Portrait of Roel Stevens\"", html, StringComparison.Ordinal);
+            Assert.Contains($"alt=\"Portrait of {Profile.Name}\"", html, StringComparison.Ordinal);
         }
     }
 
