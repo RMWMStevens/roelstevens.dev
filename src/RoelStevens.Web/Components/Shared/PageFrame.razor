@@ -47,12 +47,6 @@
     @ChildContent
 </main>
 
-@* The nerd version: one script of the site's own, on the home page only. *@
-@if (Title is null)
-{
-    <script type="module" src="/@Assets["nerd.js"]"></script>
-}
-
 @code {
     [Parameter]
     public string? Title { get; set; }
