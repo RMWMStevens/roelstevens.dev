@@ -69,7 +69,11 @@ function copyOfPage(pageWidth) {
     for (const part of document.querySelectorAll('body > header, body > main')) {
         const twin = part.cloneNode(true);
         // What starts below the screen is not in the picture.
-        [...part.children].forEach((child, i) => { if (child.getBoundingClientRect().top > innerHeight) twin.children[i].hidden = true; });
+        [...part.children].forEach((child, i) => {
+            if (child.getBoundingClientRect().top > innerHeight) {
+                twin.children[i].hidden = true;
+            }
+        });
         twin.removeAttribute('id');
         copy.append(twin);
     }
@@ -121,13 +125,17 @@ function hit(event) {
     clicks++;
     scrollTo({ top: 0, behavior: calm.matches || clicks === clicksToBreak ? 'instant' : 'smooth' });
     clearTimeout(healing);
-    if (clicks === 1) breakLogo();
+    if (clicks === 1) {
+        breakLogo();
+    }
     if (clicks < clicksToBreak) {
         moveShards(clicks);
         shake(clicks * 5);
         healing = setTimeout(() => {
             // The pieces slide back first; the transition is in the style sheet.
-            for (const shard of shards) shard.style.transform = 'none';
+            for (const shard of shards) {
+                shard.style.transform = 'none';
+            }
             healing = setTimeout(healLogo, 300);
         }, healAfter);
         return;
@@ -173,8 +181,14 @@ const pad = (line, width) => [...line, [' '.repeat(Math.max(0, width - lengthOf(
 function wrap(text, width) {
     const lines = [''];
     for (let word of text.split(' ')) {
-        if (lines.at(-1) && lines.at(-1).length + 1 + word.length > width) lines.push('');
-        while (word.length > width) { lines[lines.length - 1] = word.slice(0, width); word = word.slice(width); lines.push(''); }
+        if (lines.at(-1) && lines.at(-1).length + 1 + word.length > width) {
+            lines.push('');
+        }
+        while (word.length > width) {
+            lines[lines.length - 1] = word.slice(0, width);
+            word = word.slice(width);
+            lines.push('');
+        }
         lines[lines.length - 1] += (lines.at(-1) ? ' ' : '') + word;
     }
     return lines;
@@ -186,7 +200,9 @@ const paragraph = (text, width, className = '') => (text ? wrap(text, width).map
 function labels(texts, width, className) {
     const lines = [[]];
     for (const text of texts) {
-        if (lengthOf(lines.at(-1)) + text.length + 3 > width && lines.at(-1).length) lines.push([]);
+        if (lengthOf(lines.at(-1)) + text.length + 3 > width && lines.at(-1).length) {
+            lines.push([]);
+        }
         lines.at(-1).push([`[${text}]`, className], [' ', '']);
     }
     return texts.length ? lines : [];
@@ -200,7 +216,9 @@ function buttons(links, width) {
     const lines = [[]];
     for (const link of links) {
         const label = plain(link.textContent);
-        if (lengthOf(lines.at(-1)) + label.length + 4 > width && lines.at(-1).length) lines.push([], [], []);
+        if (lengthOf(lines.at(-1)) + label.length + 4 > width && lines.at(-1).length) {
+            lines.push([], [], []);
+        }
         lines.at(-1).push(...linked([[['[ ', 'threat'], [label, 'strong'], [' ]', 'threat']]], link)[0], ['  ', '']);
     }
     return lines;
@@ -208,7 +226,9 @@ function buttons(links, width) {
 
 function box(title, arrow, lines, width, height) {
     const inner = width - 4, content = [...lines];
-    while (content.length < height) content.push([]);
+    while (content.length < height) {
+        content.push([]);
+    }
     return [
         [['+--[ ', 'edge'], [title, 'strong'], [` ]${'-'.repeat(Math.max(0, width - title.length - arrow.length - 9))}`, 'edge'], [arrow, 'threat'], ['-+', 'edge']],
         ...content.map(line => [['| ', 'edge'], ...pad(line, inner), [' |', 'edge']]),
@@ -225,8 +245,11 @@ function logoLines({ letters, signature }) {
         const line = [], warm = `warm${Math.floor(r / rows.length * 3) + 1}`;
         for (let c = 0; c < Math.max(row.length, over[r].length); c++) {
             const top = over[r][c] ?? ' ', className = top === ' ' ? warm : 'strong', letter = top === ' ' ? row[c] ?? ' ' : top;
-            if (line.at(-1)?.[1] === className) line.at(-1)[0] += letter;
-            else line.push([letter, className]);
+            if (line.at(-1)?.[1] === className) {
+                line.at(-1)[0] += letter;
+            } else {
+                line.push([letter, className]);
+            }
         }
         return line;
     });
@@ -285,7 +308,9 @@ function pageLines(cols) {
         lines.push([], [['==[ ', 'threat'], [title, 'strong'], [` ]${'='.repeat(cols - title.length - 6)}`, 'threat']], []);
         for (const [selector, draw] of Object.entries(sectionLines)) {
             const found = [...section.querySelectorAll(selector)];
-            if (found.length) lines.push(...draw(found, cols));
+            if (found.length) {
+                lines.push(...draw(found, cols));
+            }
         }
     }
     return lines;
@@ -311,12 +336,34 @@ function openNerdVersion() {
     let closed = false, hurry = false, done = false, wake = () => {};
     // Waits, but not after a click or a key: that shows the rest at once.
     const wait = time => hurry || closed ? null : new Promise(go => { wake = go; setTimeout(go, time); });
-    const skip = () => { hurry = true; wake(); for (const running of stage.getAnimations({ subtree: true })) if (running.effect.getTiming().iterations !== Infinity) running.finish(); };
+    const skip = () => {
+        hurry = true;
+        wake();
+        for (const running of stage.getAnimations({ subtree: true })) {
+            if (running.effect.getTiming().iterations !== Infinity) {
+                running.finish();
+            }
+        }
+    };
 
     // Once all is drawn, the same press stops the pulse of the red glow, or starts it again.
-    const press = () => { if (done) dialog.classList.toggle('still'); else skip(); };
+    const press = () => {
+        if (done) {
+            dialog.classList.toggle('still');
+        } else {
+            skip();
+        }
+    };
 
-    dialog.addEventListener('click', event => { if (event.target.closest('.close')) dialog.close(); else if (!event.target.closest('a')) press(); });
+    dialog.addEventListener('click', event => {
+        if (event.target.closest('.close')) {
+            dialog.close();
+            return;
+        }
+        if (!event.target.closest('a')) {
+            press();
+        }
+    });
     dialog.addEventListener('keydown', event => {
         // The space bar scrolls once all is drawn.
         if (event.target !== dialog || !(event.key === 'Enter' || (event.key === ' ' && !done))) return;
@@ -333,12 +380,19 @@ function openNerdVersion() {
     });
 
     async function show() {
-        if (!calm.matches) await openVoid(stage, middle, pageWidth, () => hurry || closed);
+        if (!calm.matches) {
+            await openVoid(stage, middle, pageWidth, () => hurry || closed);
+        }
         if (closed) return;
         stage.replaceChildren();
 
         const sentence = element('p', 'sentence', stage), cursor = element('span', 'cursor', sentence);
-        const type = async (text, pause) => { for (const letter of text) { cursor.before(letter); await wait(pause); } };
+        const type = async (text, pause) => {
+            for (const letter of text) {
+                cursor.before(letter);
+                await wait(pause);
+            }
+        };
         // The second part is a line of its own on a phone, with the cursor in it.
         const startSecondPart = () => { cursor.before(' '); element('span', 'second', sentence).append(cursor); };
         if (calm.matches) {
@@ -428,7 +482,14 @@ function openNerdVersion() {
                 cols = now;
                 lines = pageLines(cols);
                 screen.replaceChildren(cursor);
-                for (const line of lines) { for (const [text, className] of line) if (text) add(text, className); add('\n', ''); }
+                for (const line of lines) {
+                    for (const [text, className] of line) {
+                        if (text) {
+                            add(text, className);
+                        }
+                    }
+                    add('\n', '');
+                }
                 // The whole drawing stands now, also when a resize interrupted it.
                 row = lines.length;
             }
@@ -437,9 +498,16 @@ function openNerdVersion() {
         addEventListener('resize', dialog.redraw);
         // The logo and the name take about 1.6 seconds, the rest goes faster and faster.
         while (row < lines.length && !closed) {
-            if (hurry) budget = Infinity;
+            if (hurry) {
+                budget = Infinity;
+            }
             for (; row < lines.length && budget > 0; row++) {
-                for (const [text, className] of lines[row]) { if (text) add(text, className); budget -= text.length; }
+                for (const [text, className] of lines[row]) {
+                    if (text) {
+                        add(text, className);
+                    }
+                    budget -= text.length;
+                }
                 add('\n', '');
             }
             if (row < lines.length) {
