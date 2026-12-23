@@ -468,7 +468,7 @@ bar.addEventListener('click', event => {
     hit(event);
 });
 
-// art:start
+// The logo and the name, drawn in two sizes.
 const art = {
     wide: {
         letters: `
@@ -583,4 +583,3 @@ u@@M                          ML
 @@@   @  @@@@  @@  @@@@ @  @ @@@`,
     },
 };
-// art:end
