@@ -22,3 +22,13 @@ Source: the base of the site; only Roel's decisions are here, from the autopilot
 - Keep all and fix the gaps: two copies that drift apart.
 
 **Why:** no two copies of a rule, and the site keeps its own protection. **Undo:** easy, the history has them.
+
+## 3. May the rules on personal data change?
+
+**Decision:** yes, in both rule files, in the same PR as the site (chosen by Roel, 2026-12-23).
+
+**Alternatives**
+- **Change both (chosen, also the advice):** the rules match what the site shows.
+- Leave them: the rules then forbid what the site shows.
+
+**Why:** the rules must match what Roel wants to be public. **Undo:** easy.

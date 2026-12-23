@@ -58,7 +58,7 @@ How the host treats each project:
 - **No secrets in the repo, and never read secret files.** Production secrets live only in `/etc/roelstevens-dev/app.env` on the VPS and in the GitHub `production` environment.
 - **Never weaken a security control to make something work.**
 - **Ask before adding a NuGet package, a GitHub Action or JavaScript**, and before any change to `.github/workflows/`.
-- **Never put personal data on the site** beyond Roel's name, work history, GitHub and LinkedIn.
+- **Never put personal data on the site** beyond Roel's name, photo, work history, education, hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn and info@roelstevens.dev. Never a street address, phone number, date of birth, another e-mail address or references.
 - For a change to endpoints, auth, `deploy/`, `.github/` or `.claude/`, also run `/security-review`.
 
 Everything in the repo is English: code, comments, commits, PRs, docs and site text.
