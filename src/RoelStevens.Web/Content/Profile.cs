@@ -4,21 +4,29 @@ namespace RoelStevens.Web.Content;
 /// All personal text on the site. Edit this file to update the site.
 /// </summary>
 /// <remarks>
-/// Only publish what is meant to be public: no address, phone number, date of birth,
-/// e-mail address or references.
+/// Only publish what is meant to be public: Roel's name, photo, work history, education,
+/// hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn
+/// and info@roelstevens.dev. Never a street address, phone number, date of birth,
+/// another e-mail address or references.
 /// </remarks>
 public static class Profile
 {
     public const string Name = "Roel Stevens";
 
-    public const string Role = ".NET developer";
+    public const string Role = "Software Engineer";
 
-    public const string Tagline = "Roel Stevens, .NET developer. Portfolio and home of my own apps.";
+    public const string Tagline = "Software engineer. Came for the games, stayed for the code.";
+
+    public const string Email = "info@roelstevens.dev";
+
+    public const string Area = "Drempt, Gelderland";
 
     public static IReadOnlyList<string> Introduction { get; } =
     [
-        "I'm a .NET developer at Salta Group in the Netherlands. I build integrations and back-end services in C# on Microsoft Azure, and I care about clear architecture and automated releases.",
-        "In my own time I make apps that I want to use myself.",
+        "I'm a software engineer at Salta Group, a group of education and training companies in the Netherlands. I build back-end and integration software in C# and .NET on Microsoft Azure, and I like it fast.",
+        "It started with hardware and games. I build PCs, have opinions about laptops, and will happily spend an evening optimising something that was already fine. The software came after that. I still don't like bloat.",
+        "For a long time, work and everything else left no room for apps of my own. Claude Code got me building them again: I say what they should do, pick the designs, make the decisions and run the servers, and Claude writes most of the code.",
+        "Away from the screen I'm a scout leader and percussion instructor, two hobbies that are noticeably louder than software.",
     ];
 
     public static IReadOnlyList<ExternalLink> Links { get; } =
@@ -31,24 +39,31 @@ public static class Profile
     [
         new(
             Name: "RSipe",
-            Description: "A recipe app for family and friends, with a cooking mode, a week plan and a shopping list.",
+            Description: "A recipe app for family and friends, with a cooking mode, a week plan and a shopping list. It also works offline, for kitchens with bad Wi-Fi.",
             Icon: IconName.Pot,
             Url: "https://rsipe.com/"),
         new(
             Name: "RSVP",
-            Description: "An Android widget that shows my calendar on the home screen, in several looks.",
+            Description: "An Android widget that puts my calendar on the home screen, in several looks. No internet access: your appointments are none of my business.",
             Icon: IconName.Calendar,
-            Url: null),
+            Url: "https://github.com/RMWMStevens/RSVP",
+            Status: "In development"),
+        new(
+            Name: "NetWorth",
+            Description: "A desktop app to keep track of my money, in an encrypted database on my own PC. So far its net worth is mostly empty screens.",
+            Icon: IconName.Chart,
+            Url: "https://github.com/RMWMStevens/NetWorth",
+            Status: "Work in progress"),
     ];
 
     public static IReadOnlyList<TimelineEntry> Experience { get; } =
     [
         new(
             Period: "2021 – now",
-            Title: ".NET Developer",
+            Title: "Software Engineer",
             Organisation: "Salta Group, Hilversum",
-            Description: "I build integrations for and between companies. I also reworked the existing architecture on Microsoft Azure, split up or rebuilt projects where that helped, and set up CI/CD across the DEV, TST, ACC and PRD environments to automate releases.",
-            Skills: ["C#", ".NET", "Azure Functions", "Logic Apps", "Azure DevOps", "CI/CD", "Architecture"]),
+            Description: "I help build the new e-commerce platform for Salta Group's biggest brands: the back end that connects the webshop, content, search and order systems. Before that I built integrations between finance, procurement, student administration and course systems, reworked the architecture on Azure and automated the releases. Performance is my soft spot: with caching, a request that took hundreds of milliseconds became near instant (~6 ms). I also help my team use Claude Code, and work on the tooling around it.",
+            Skills: [".NET", "C#", "Azure Functions", "Claude Code", "Service Bus", "Application Insights", "Azure DevOps", "CI/CD"]),
         new(
             Period: "2019 – 2020",
             Title: "Ionic/Angular developer (internship)",
@@ -58,7 +73,7 @@ public static class Profile
         new(
             Period: "2018 – 2019",
             Title: "Xamarin developer (internship)",
-            Organisation: "EloPartner, Duiven",
+            Organisation: "ICT@Work, Duiven",
             Description: "I built spikes to test parts of a larger project, such as calling the Nominatim (OpenStreetMap) API and reading data from the user's device. I also built several small apps for internal use.",
             Skills: ["C#", "Xamarin", "OpenStreetMap", "PHP"]),
         new(
@@ -72,10 +87,10 @@ public static class Profile
     public static IReadOnlyList<TimelineEntry> Education { get; } =
     [
         new(
-            Period: "2020 – now",
-            Title: "HBO-ICT, Software Development",
+            Period: "2020 – 2024",
+            Title: "BSc HBO-ICT, Software Development",
             Organisation: "HAN University of Applied Sciences, Arnhem",
-            Description: "Completed the shortened first year, chose the Software Development profile and continued part-time.",
+            Description: "My MBO diploma let me fast-track the first year. After that part-time, next to my job at Salta Group.",
             Skills: []),
         new(
             Period: "2017 – 2020",
@@ -105,17 +120,5 @@ public static class Profile
             Technologies: "C#",
             Icon: IconName.Screen,
             Url: "https://github.com/RMWMStevens/ScreenDimmer"),
-        new(
-            Name: "NativeBlack",
-            Description: "A dark theme that keeps the default text colours but makes the backgrounds close to pure black.",
-            Technologies: "Theme",
-            Icon: IconName.Contrast,
-            Url: "https://github.com/RMWMStevens/NativeBlack"),
-        new(
-            Name: "Battleships v2",
-            Description: "A new version of my school Battleships game, rebuilt within the original limits, with an opponent that aims smartly after a hit.",
-            Technologies: "C# · WinForms",
-            Icon: IconName.Target,
-            Url: "https://github.com/RMWMStevens/A12-battleships-v2"),
     ];
 }
