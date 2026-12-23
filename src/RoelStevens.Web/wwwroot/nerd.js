@@ -370,26 +370,36 @@ function openNerdVersion() {
             screen.style.lineHeight = `${Math.round(parseFloat(getComputedStyle(screen).fontSize) * 1.2)}px`;
             return Math.max(34, cols);
         };
+        let cols = fit(), lines = pageLines(cols);
+        const add = (text, className) => { const span = element('span', className, null, text); cursor.before(span); return span; };
+        let row = 0, budget = 0, speed = 14, last = 0;
         // The boxes stand next to each other in the same lines, so a link lies over its part of the drawing.
         const layer = element('div', 'links-over', dialog);
+        // One <a> per link of the page, kept across redraws, so a resize does not throw the focus away.
+        const linkElements = new Map();
         const placeLinks = () => {
             const areas = new Map(), letter = letterWidth(), style = getComputedStyle(screen), high = parseFloat(style.lineHeight);
-            lines.forEach((line, row) => {
+            // Only the rows drawn so far: a link never lies over text that is not there yet.
+            lines.slice(0, row).forEach((line, lineRow) => {
                 let col = 0;
                 for (const [text, , source] of line) {
                     if (source) {
-                        const area = areas.get(source) ?? { left: col, right: 0, top: row };
-                        areas.set(source, { left: Math.min(area.left, col), right: Math.max(area.right, col + text.length), top: area.top, bottom: row + 1 });
+                        const area = areas.get(source) ?? { left: col, right: 0, top: lineRow };
+                        areas.set(source, { left: Math.min(area.left, col), right: Math.max(area.right, col + text.length), top: area.top, bottom: lineRow + 1 });
                     }
                     col += text.length;
                 }
             });
-            layer.replaceChildren();
             for (const [source, { left, right, top, bottom }] of areas) {
-                const link = element('a', 'link', layer), height = Math.max(44, (bottom - top) * high);
-                link.href = source.href;
-                link.rel = source.rel;
-                link.setAttribute('aria-label', (source.querySelector('h3, strong') ?? source).textContent.trim());
+                let link = linkElements.get(source);
+                if (!link) {
+                    link = element('a', 'link', layer);
+                    link.href = source.href;
+                    link.rel = source.rel;
+                    link.setAttribute('aria-label', (source.querySelector('h3, strong') ?? source).textContent.trim());
+                    linkElements.set(source, link);
+                }
+                const height = Math.max(44, (bottom - top) * high);
                 Object.assign(link.style, {
                     left: `${screen.offsetLeft + parseFloat(style.paddingLeft) + left * letter}px`,
                     top: `${screen.offsetTop + parseFloat(style.paddingTop) + (top + bottom) / 2 * high - height / 2}px`,
@@ -397,11 +407,33 @@ function openNerdVersion() {
                     height: `${height}px`,
                 });
             }
+            // Put the links in the order of the drawing, and move none that is already in place:
+            // moving a focused link would throw its focus away.
+            let after = null;
+            for (const source of areas.keys()) {
+                const link = linkElements.get(source);
+                if (link.parentNode !== layer || link.previousSibling !== after)
+                    layer.insertBefore(link, after ? after.nextSibling : layer.firstChild);
+                after = link;
+            }
+            for (const [source, link] of linkElements) if (!areas.has(source)) { link.remove(); linkElements.delete(source); }
         };
-        let cols = fit(), lines = pageLines(cols);
-        const add = (text, className) => { const span = element('span', className, null, text); cursor.before(span); return span; };
+        // A resize redraws only when the number of columns changed, and always places the links.
+        dialog.redraw = () => {
+            screen.style.fontSize = '';
+            const now = fit();
+            if (now !== cols) {
+                cols = now;
+                lines = pageLines(cols);
+                screen.replaceChildren(cursor);
+                for (const line of lines) { for (const [text, className] of line) if (text) add(text, className); add('\n', ''); }
+                // The whole drawing stands now, also when a resize interrupted it.
+                row = lines.length;
+            }
+            placeLinks();
+        };
+        addEventListener('resize', dialog.redraw);
         // The logo and the name take about 1.6 seconds, the rest goes faster and faster.
-        let row = 0, budget = 0, speed = 14, last = 0;
         while (row < lines.length && !closed) {
             if (hurry) budget = Infinity;
             for (; row < lines.length && budget > 0; row++) {
@@ -420,19 +452,7 @@ function openNerdVersion() {
         cursor.className = 'cursor last';
         done = true;
         if (closed) return;
-        placeLinks();
-        dialog.redraw = () => {
-            screen.style.fontSize = '';
-            const now = fit();
-            if (now !== cols) {
-                cols = now;
-                lines = pageLines(cols);
-                screen.replaceChildren(cursor);
-                for (const line of lines) { for (const [text, className] of line) if (text) add(text, className); add('\n', ''); }
-            }
-            placeLinks();
-        };
-        addEventListener('resize', dialog.redraw);
+        dialog.redraw();
     }
 
     document.documentElement.classList.add('locked');
