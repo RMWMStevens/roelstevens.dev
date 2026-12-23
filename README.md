@@ -34,9 +34,14 @@ dotnet format --verify-no-changes
 dotnet build -c Release
 dotnet test -c Release
 python .claude/hooks/tests/test_hooks.py
+python .github/scripts/tests/test-wiki-from-docs.py
 ```
 
-The SDK version is fixed in `global.json`. CI runs on a push to `main` and by hand, and while the repo is public also on pull requests into `main`. A push that changes only `docs/` or Markdown files starts no run. A pull request has no such filter, because `main` requires the `build` check. The tests run only while the repo is public, so run these before you merge. The deploy script, the Apache file and the service file have their own tests in `deploy/tests/`, which need Linux; the Apache and service ones run only in GitHub Actions.
+The SDK version is fixed in `global.json`. CI runs on a push to `main` and by hand, and while the repo is public also on pull requests into `main`. A push that changes only `docs/` or Markdown files starts no CI run. A pull request has no such filter, because `main` requires the `build` check. The tests run only while the repo is public, so run these before you merge. The deploy script, the Apache file and the service file have their own tests in `deploy/tests/`, which need Linux; the Apache and service ones run only in GitHub Actions.
+
+## Wiki
+
+The GitHub wiki is made from `README.md` and `docs/`, on each push to `main` that changes them. A hand edit in the wiki is overwritten on the next run. Start the run by hand with `gh workflow run wiki.yml`.
 
 ## Add a project
 

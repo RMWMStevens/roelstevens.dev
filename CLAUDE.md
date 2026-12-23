@@ -26,6 +26,7 @@ dotnet format --verify-no-changes
 dotnet build -c Release                # warnings are errors
 dotnet test -c Release
 python .claude/hooks/tests/test_hooks.py
+python .github/scripts/tests/test-wiki-from-docs.py
 dotnet run --project src/RoelStevens.Web   # http://localhost:5080
 ```
 
