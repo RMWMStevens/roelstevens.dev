@@ -205,6 +205,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         var body = section.Groups["body"].Value;
 
         Assert.Contains(Profile.Area, body, StringComparison.Ordinal);
+        Assert.Contains("class=\"photo\"", body, StringComparison.Ordinal);
         Assert.Single(Regex.Matches(body, Regex.Escape($"href=\"mailto:{Profile.Email}\"")));
         Assert.Single(Regex.Matches(body, "href=\"https://github.com/RMWMStevens\""));
         Assert.Single(Regex.Matches(body, "href=\"https://www.linkedin.com/in/rmwmstevens/\""));

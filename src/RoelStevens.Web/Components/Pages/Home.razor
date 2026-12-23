@@ -64,6 +64,7 @@
     <section>
         <h2>Contact</h2>
         <div class="panel contact">
+            <img class="photo" src="/@Assets["photo.jpg"]" alt="Portrait of @Profile.Name" width="336" height="336" />
             <p class="area"><Icon Name="IconName.Pin" Size="20" />@Profile.Area</p>
             @* Razor drops HTML comments, so the two that keep Cloudflare from hiding the address go out as markup. *@
             @((MarkupString)"<!--email_off-->")
