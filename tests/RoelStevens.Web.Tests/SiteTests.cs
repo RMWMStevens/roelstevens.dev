@@ -169,19 +169,18 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     {
         var html = WebUtility.HtmlDecode(await GetHtmlAsync("/"));
 
+        var cards = Regex.Matches(html, """<(?<tag>a|div) class="(?:app|row)"[^>]*>.*?</\k<tag>>""", RegexOptions.Singleline);
+
         foreach (var app in Profile.Apps)
         {
-            Assert.Contains(app.Name, html, StringComparison.Ordinal);
-            Assert.Contains(app.Description, html, StringComparison.Ordinal);
-            Assert.Contains($"href=\"{app.Url}\"", html, StringComparison.Ordinal);
+            var card = Assert.Single(cards, card => card.Value.Contains($"<h3>{app.Name}</h3>", StringComparison.Ordinal));
+            Assert.Contains($"href=\"{app.Url}\"", card.Value, StringComparison.Ordinal);
+            Assert.Contains(app.Description, card.Value, StringComparison.Ordinal);
             if (app.Status is not null)
             {
-                Assert.Contains(app.Status, html, StringComparison.Ordinal);
+                Assert.Contains(app.Status, card.Value, StringComparison.Ordinal);
             }
         }
-
-        Assert.Contains("In development", html, StringComparison.Ordinal);
-        Assert.Contains("Work in progress", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -198,8 +197,15 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     {
         var html = WebUtility.HtmlDecode(await GetHtmlAsync("/"));
 
-        Assert.Contains("Drempt, Gelderland", html, StringComparison.Ordinal);
-        Assert.Contains($"href=\"mailto:{Profile.Email}\"", html, StringComparison.Ordinal);
+        var section = Regex.Match(html, "<h2>Contact</h2>(?<body>.*?)</section>", RegexOptions.Singleline);
+        Assert.True(section.Success, "The home page has a Contact section.");
+        var body = section.Groups["body"].Value;
+
+        Assert.Contains(Profile.Area, body, StringComparison.Ordinal);
+        Assert.Single(Regex.Matches(body, Regex.Escape($"href=\"mailto:{Profile.Email}\"")));
+        Assert.Single(Regex.Matches(body, "href=\"https://github.com/RMWMStevens\""));
+        Assert.Single(Regex.Matches(body, "href=\"https://www.linkedin.com/in/rmwmstevens/\""));
+
         // The header keeps its own GitHub and LinkedIn buttons, next to the ones of the Contact section.
         Assert.Equal(2, Regex.Matches(html, "href=\"https://github.com/RMWMStevens\"").Count);
         Assert.Equal(2, Regex.Matches(html, "href=\"https://www.linkedin.com/in/rmwmstevens/\"").Count);
