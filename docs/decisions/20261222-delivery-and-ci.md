@@ -118,7 +118,7 @@ Source: the base of the site; only Roel's decisions are here. Records 1 to 3, 10
 
 ## 13. Does a pull request that changes only docs run the build check?
 
-**Decision:** yes, every pull request runs the build check, with no path filter on pull requests (Roel, 2026-12-23).
+**Decision:** yes, while the repo is public every pull request runs the build check, with no path filter on pull requests (Roel, 2026-12-23).
 
 **Alternatives**
 - **No path filter on a pull request (chosen):** a docs-only pull request runs the full build job; the minutes are free while the repo is public.
