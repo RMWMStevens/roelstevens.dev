@@ -1,19 +1,12 @@
-@* A card or row with an address is one link with an arrow. Without an address it has neither. *@
-@if (Url is null)
-{
-    <div class="@Class">@ChildContent</div>
-}
-else
-{
-    <a class="@Class" href="@Url" rel="noopener noreferrer">
-        @ChildContent
-        <Icon Name="IconName.Arrow" Class="arrow" />
-    </a>
-}
+@* A card or row is one link with an arrow. *@
+<a class="@Class" href="@Url" rel="noopener noreferrer">
+    @ChildContent
+    <Icon Name="IconName.Arrow" Class="arrow" />
+</a>
 
 @code {
-    [Parameter]
-    public string? Url { get; set; }
+    [Parameter, EditorRequired]
+    public string Url { get; set; } = string.Empty;
 
     [Parameter, EditorRequired]
     public string Class { get; set; } = string.Empty;

@@ -13,7 +13,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     // One pattern for what a card is, so the two tests that read cards cannot drift apart.
-    private const string CardPattern = """<(?<tag>a|div) class="(?:app|row)"[^>]*>.*?</\k<tag>>""";
+    private const string CardPattern = """<a class="(?:app|row)"[^>]*>.*?</a>""";
 
     private ProjectRegistry Registry => factory.Services.GetRequiredService<ProjectRegistry>();
 
@@ -116,16 +116,14 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     }
 
     [Fact]
-    public async Task Home_CardsAndRows_HaveAnArrowExactlyWhenTheyAreLinks()
+    public async Task Home_EveryCardAndRow_IsALinkWithAnArrow()
     {
         var html = await GetHtmlAsync("/");
 
         var cards = Regex.Matches(html, CardPattern, RegexOptions.Singleline);
 
         Assert.Equal(Profile.Apps.Count + Profile.SelectedWork.Count, cards.Count);
-        Assert.All(cards, card => Assert.Equal(
-            card.Groups["tag"].Value == "a",
-            card.Value.Contains("class=\"icon arrow\"", StringComparison.Ordinal)));
+        Assert.All(cards, card => Assert.Contains("class=\"icon arrow\"", card.Value, StringComparison.Ordinal));
         Assert.Contains(cards, card => card.Value.Contains("href=\"https://rsipe.com/\"", StringComparison.Ordinal));
         Assert.Contains(cards, card => card.Value.Contains("href=\"https://github.com/RMWMStevens/RSVP\"", StringComparison.Ordinal));
         Assert.Contains(cards, card => card.Value.Contains("href=\"https://github.com/RMWMStevens/NetWorth\"", StringComparison.Ordinal));
@@ -292,6 +290,14 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
         Assert.NotNull(exception);
         Assert.Contains("metadata", exception.Message, StringComparison.Ordinal);
+    }
+
+    // A phone can add a second image, with its own metadata, after the first one.
+    [Fact]
+    public void ReadSizeAndRejectMetadata_RejectsWhatFollowsTheImage()
+    {
+        Assert.NotNull(Record.Exception(() => ReadSizeAndRejectMetadata([.. JpegBytes(0xC0), 0x00])));
+        Assert.NotNull(Record.Exception(() => ReadSizeAndRejectMetadata([.. JpegBytes(0xC0), .. JpegBytes(0xE1)])));
     }
 
     [Theory]
@@ -477,7 +483,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Contains("API key", html, StringComparison.Ordinal);
     }
 
-    // Reads the dimensions from the SOF marker and walks every segment up to the image data.
+    // Reads the dimensions from the SOF marker and checks that the file holds nothing extra.
     // A metadata block (APP1 to APP15, or a comment) fails the test: a phone photo can hold
     // the place where it was taken. APP0 (JFIF) is allowed.
     private static (int Width, int Height) ReadSizeAndRejectMetadata(byte[] bytes)
@@ -486,20 +492,11 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(0xD8, bytes[1]);
         var width = 0;
         var height = 0;
-        for (var i = 2; i < bytes.Length - 9;)
+        var i = 2;
+        for (; bytes[i + 1] != 0xDA; i += 2 + ((bytes[i + 2] << 8) | bytes[i + 3]))
         {
-            if (bytes[i] != 0xFF)
-            {
-                i++;
-                continue;
-            }
-
+            Assert.Equal(0xFF, bytes[i]);
             var marker = bytes[i + 1];
-            if (marker == 0xDA)
-            {
-                break;
-            }
-
             if (marker is (>= 0xE1 and <= 0xEF) or 0xFE)
             {
                 Assert.Fail($"photo.jpg holds a metadata block (marker 0x{marker:X2}).");
@@ -510,16 +507,18 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
                 width = (bytes[i + 7] << 8) | bytes[i + 8];
                 height = (bytes[i + 5] << 8) | bytes[i + 6];
             }
-
-            if (marker == 0x01 || marker == 0xD8 || marker == 0xD9 || marker is >= 0xD0 and <= 0xD7)
-            {
-                i += 2;
-                continue;
-            }
-
-            i += 2 + ((bytes[i + 2] << 8) | bytes[i + 3]);
         }
 
+        // The image data runs to the end marker, the last two bytes. Inside it, FF 00 and
+        // FF D0 to D7 are data: any other marker starts something that was added.
+        for (i += 2; i < bytes.Length - 2; i++)
+        {
+            Assert.False(
+                bytes[i] == 0xFF && bytes[i + 1] is not (0x00 or (>= 0xD0 and <= 0xD7)),
+                "photo.jpg holds more than one image scan.");
+        }
+
+        Assert.Equal<byte>([0xFF, 0xD9], bytes[^2..]);
         Assert.True(width > 0, "photo.jpg has no SOF marker.");
         return (width, height);
     }
