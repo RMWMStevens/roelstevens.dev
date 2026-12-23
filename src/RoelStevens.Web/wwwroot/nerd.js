@@ -56,6 +56,8 @@ function cut(piece, copy, parent) {
 // A copy of what is on the screen now, for one piece of the page.
 function copyOfPage() {
     const copy = element('div', 'copy', null);
+    // Tab and screen readers skip the copies: they only show what the void moves (WCAG 4.1.2).
+    copy.inert = true;
     copy.style.width = `${document.documentElement.clientWidth}px`;
     for (const part of document.querySelectorAll('body > header, body > main')) {
         const twin = part.cloneNode(true);
