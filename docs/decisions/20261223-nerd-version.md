@@ -44,6 +44,8 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 
 **Why:** Roel's wish. **Undo:** easy, one number.
 
+**Replaced by** [record 13](#13-when-does-the-page-heal) (2026-12-24): within 3 seconds.
+
 ## 5. Where may the site run a script?
 
 **Decision:** only on the home page, and only the site's own file (`nerd.js`); every other page, the APIs and the error pages keep the policy without scripts (chosen by Roel, 2026-12-23).
@@ -94,6 +96,8 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 
 **Why:** "Esc makes sense, maybe an X in the corner (on mobile) as well." **Undo:** easy.
 
+**Replaced by** [record 14](#14-how-do-you-leave-the-nerd-version) (2026-12-24): a tappable /exit instead of the X.
+
 ## 10. What counts as a tap to open the nerd version?
 
 **Decision:** the whole top bar, not only the logo and the name; the GitHub, LinkedIn and language buttons keep their own action (Roel, 2026-12-23 17:26).
@@ -112,7 +116,7 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 
 ## 12. How does the red glow move?
 
-**Decision:** the slow pulse, with a tiny flicker: two or three short, irregular dips every 6 seconds or so, each under 0.2 s and at most 25% darker than the glow at that moment (Roel, 2026-12-24).
+**Decision:** the slow pulse, with a tiny flicker (Roel, 2026-12-24).
 
 **Alternatives**
 - **Pulse with flicker (chosen):** his wish.
@@ -142,7 +146,7 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 
 ## 15. How do you speed up the show?
 
-**Decision:** holding the mouse button or a finger down for 300 ms or longer plays everything 4 times as fast; a single tap or click skips, as before (Roel, 2026-12-24).
+**Decision:** holding the mouse button or a finger down speeds the show up; a single tap or click skips, as before (Roel, 2026-12-24).
 
 **Alternatives**
 - **Both (chosen):** "can you speed up the animation instead of skipping it entirely? A single tap or click can definitely skip it".
@@ -152,17 +156,17 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 
 ## 16. What breaks besides the logo?
 
-**Decision:** on the first tap, 4 to 6 words on the first screen switch to the nerd version's mono font (at least one in the header, one below it) and the line between header and body turns into `---` in 2 places; the second tap adds more (10 to 14 words and 5 places in total). Nothing moves, and all of it heals within 3 seconds (Roel, 2026-12-24).
+**Decision:** on the first tap, words in places switch to the nerd version's mono font and the line between header and body turns into `---` in places; the second tap puts them in more places (Roel, 2026-12-24).
 
 **Alternatives**
 - **Words and line (chosen):** his wish.
 - Only the logo (the first version).
 
-**Why:** "there be some more 'glitches' in places (where the font changes to the same mono as on the other, and/or the separation line between the header and body turns into '---' in some places)". **Undo:** easy.
+**Why:** "there be some more 'glitches' in places (where the font changes to the same mono as on the other, and/or the separation line between the header and body turns into '---' in some places instead of a perfect line, then in more places after clicking once more)". **Undo:** easy.
 
 ## 17. What does the show type?
 
-**Decision:** `Congratulations... You figured it out!`, all in white, then `What did I tell you?!` in the red with glow on a line of its own, and after a short pause the drawing starts (Roel, 2026-12-24).
+**Decision:** the show types `Congratulations... You figured it out!`, in white, and then `What did I tell you?!`, after which the drawing starts (Roel, 2026-12-24).
 
 **Alternatives**
 - **Both sentences (chosen):** his wish.
@@ -172,10 +176,10 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 
 ## 18. How much space is above the cursor on the nerd page?
 
-**Decision:** two empty lines between the last line of Contact and the cursor (Roel, 2026-12-24).
+**Decision:** more space between the last line of Contact and the cursor (Roel, 2026-12-24).
 
 **Alternatives**
-- **Two empty lines (chosen):** his wish.
+- **More space (chosen):** his wish.
 - None (the first version).
 
 **Why:** "There should also be some more space in the nerd mode between the 'cursor' in the chat and the bottom of the 'contact' block." **Undo:** easy.
