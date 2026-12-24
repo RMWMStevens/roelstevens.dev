@@ -22,6 +22,7 @@
     --accent: #ff7a59;
     --ripple: #ff5a40;
     --sunset: linear-gradient(90deg, #ffa24a, #ff7040 50%, #ff4d42);
+    --mono: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
     color-scheme: dark;
 }
 
@@ -253,6 +254,7 @@ dl {
 /* The water below the sky: four lines, with more space between them towards the bottom. */
 .water {
     display: block;
+    position: relative;
     height: 2.75rem;
     background:
         linear-gradient(var(--ripple), var(--ripple)) 0 0 / 100% 2px no-repeat,
@@ -789,12 +791,9 @@ dd a:focus-visible {
 /* What the first two taps break on the normal page: words in the nerd mono font (the script
    compensates their width and line height) and --- over the water line. */
 .glitch {
-    font-family: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+    font-family: var(--mono);
     font-variant-ligatures: none;
-}
-
-.water.glitched {
-    position: relative;
+    white-space: nowrap;
 }
 
 .water .dash {
@@ -805,7 +804,7 @@ dd a:focus-visible {
     overflow: hidden;
     background: var(--water);
     color: var(--ripple);
-    font: 400 0.75rem/2.75rem "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+    font: 400 0.75rem/2.75rem var(--mono);
     text-align: center;
 }
 
@@ -931,7 +930,7 @@ dd a:focus-visible {
 .nerd .close,
 .sentence,
 .screen {
-    font: 400 0.9375rem/1.2 "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+    font: 400 0.9375rem/1.2 var(--mono);
     font-variant-ligatures: none;
 }
 
@@ -960,7 +959,7 @@ dd a:focus-visible {
 }
 
 .nerd .close:hover {
-    background: rgb(255 59 48 / 0.18);
+    background: #2e0b09;
 }
 
 /* For a screen reader; the drawing itself is hidden for it. */
