@@ -5,11 +5,12 @@
         @if (Title is null)
         {
             <div class="home">
-                <img class="brand" src="/@Assets["logo.svg"]" alt="" width="126" height="124" />
+                <a class="top" href="#" aria-label="To the top of the page"><img class="brand" src="/@Assets["logo.svg"]" alt="" width="126" height="124" /></a>
                 <div>
-                    <h1>@Profile.Name</h1>
+                    <h1><a class="top" href="#">@Profile.Name</a></h1>
                     <p class="role">@Profile.Role</p>
                 </div>
+                <p class="hint"><span aria-hidden="true">↑</span> Whatever you do, don't tap me</p>
                 <div class="tools">
                     <ul class="links">
                         @foreach (var link in Profile.Links)

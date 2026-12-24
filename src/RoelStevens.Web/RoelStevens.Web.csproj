@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
-    <!-- The site has no JavaScript, so no Blazor script files are served. -->
+    <!-- Blazor runs without its own script files; the home page's nerd.js is an ordinary static file. -->
     <RequiresAspNetWebAssets>false</RequiresAspNetWebAssets>
     <!-- No culture data needed, so the server does not need libicu. -->
     <InvariantGlobalization>true</InvariantGlobalization>

@@ -32,4 +32,5 @@ When a later record replaces one, the old record gets a line `**Replaced by** {l
 | [20261222-hosting.md](20261222-hosting.md) | The server: .NET, Cloudflare, locks and limits |
 | [20261222-delivery-and-ci.md](20261222-delivery-and-ci.md) | How a change reaches the server: merging, CI, versions, the deploy key; who may reuse the code |
 | [20261222-claude-and-review.md](20261222-claude-and-review.md) | The first review of the site and Claude's rules in this repo |
+| [20261223-nerd-version.md](20261223-nerd-version.md) | The hidden nerd version of the home page |
 | [20261223-wiki-from-docs.md](20261223-wiki-from-docs.md) | The wiki generated from the docs, on each push to main that changes them |

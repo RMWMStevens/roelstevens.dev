@@ -6,14 +6,17 @@ namespace RoelStevens.Web.Security;
 /// Adds security headers to every response, including error responses.
 /// </summary>
 /// <remarks>
-/// The site sends no JavaScript and no inline styles, so the page policy only allows the
-/// site's own style sheets, images and fonts. JSON responses allow nothing at all.
+/// Only the home page sends a script, one file of the site's own (the nerd version), so its
+/// policy also allows scripts from the site itself. Every other page sends no JavaScript, and no
+/// page sends inline styles or scripts. JSON responses allow nothing at all.
 /// </remarks>
 public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
     public const string PageContentSecurityPolicy =
         "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; " +
         "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
+    public const string HomeContentSecurityPolicy = "script-src 'self'; " + PageContentSecurityPolicy;
 
     public const string ApiContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
 
@@ -39,9 +42,12 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
     private static void AddHeaders(HttpContext context)
     {
         var headers = context.Response.Headers;
-        headers.ContentSecurityPolicy = ApiPaths.IsApi(context.Request.Path)
+        var path = context.Request.Path;
+        headers.ContentSecurityPolicy = ApiPaths.IsApi(path)
             ? ApiContentSecurityPolicy
-            : PageContentSecurityPolicy;
+            : path == "/"
+                ? HomeContentSecurityPolicy
+                : PageContentSecurityPolicy;
         headers.XContentTypeOptions = "nosniff";
         headers.XFrameOptions = "DENY";
         headers["Referrer-Policy"] = "no-referrer";
