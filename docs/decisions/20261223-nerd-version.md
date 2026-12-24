@@ -126,7 +126,7 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 
 ## 13. When does the page heal?
 
-**Decision:** within 3 seconds after the last tap, with the pieces' slide back included; the tap count starts again (Roel, 2026-12-24).
+**Decision:** everything heals within 3 seconds (Roel, 2026-12-24). The build counts from the last tap, with the pieces' slide back included, and then starts the tap count again.
 
 **Alternatives**
 - **3 seconds (chosen):** "I also want the site to 'heal' faster".
@@ -136,10 +136,10 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 
 ## 14. How do you leave the nerd version?
 
-**Decision:** Esc, and a tappable `> /exit` in the same corner as the X was, looking like a terminal command: a red `>` and white `/exit` in the mono font (Roel, 2026-12-24).
+**Decision:** Esc, and a tappable `/exit` command, visualized like in a terminal (Roel, 2026-12-24). The build shows it in the X's corner as `> /exit`: a red `>` and white `/exit` in the mono font.
 
 **Alternatives**
-- **`> /exit` (chosen):** his wish.
+- **`/exit` (chosen):** his wish.
 - The X (record 9, the first version).
 
 **Replaces** the X in [record 9](#9-how-do-you-leave-the-nerd-version). **Why:** "the 'cross' should be replaced with a tappable '/exit' command (visualized, like in a terminal)". **Undo:** easy.
