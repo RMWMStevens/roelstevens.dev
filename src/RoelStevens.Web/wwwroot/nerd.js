@@ -3,7 +3,11 @@
 
 const thinkTime = 3000;
 const clicksToBreak = 3;
-const healAfter = 5000;
+// Whole again within 3 seconds of the last tap: the pieces slide back at 2.6 s, all is whole at 2.9 s.
+const healAfter = 2600;
+// A press held this long speeds the show up instead of skipping it.
+const holdMs = 300;
+const holdRate = 4;
 // The logo breaks into seven sectors around one ring, hit right of centre and above the middle.
 const crackSectors = 7;
 const crackRing = 0.45;
@@ -112,6 +116,128 @@ function healLogo() {
     broken?.remove();
     broken = null;
     brand.classList.remove('gone');
+    healGlitches();
+}
+
+/* ---------- The glitches: words in the nerd mono font, and --- over the water ---------- */
+
+// Each parent whose text a glitch split keeps its original child nodes and their text,
+// so healing puts the exact HTML back.
+const glitchSaved = new Map();
+
+// Words on the first screen that a tap can turn into the nerd version's mono font.
+function glitchCandidates() {
+    const found = [];
+    for (const root of document.querySelectorAll('body > header, body > main')) {
+        const inHeader = root.tagName === 'HEADER';
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+            acceptNode: node => {
+                const parent = node.parentElement;
+                if (!parent || !node.textContent.trim())
+                    return NodeFilter.FILTER_REJECT;
+                if (parent.closest('.glitch, button, .water, script, style'))
+                    return NodeFilter.FILTER_REJECT;
+                // Only what is rendered; the word check below sees the first screen, where a tap scrolls to.
+                if (!parent.getClientRects().length)
+                    return NodeFilter.FILTER_REJECT;
+                return NodeFilter.FILTER_ACCEPT;
+            },
+        });
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            for (const match of node.textContent.matchAll(/\S+/g)) {
+                const range = document.createRange();
+                range.setStart(node, match.index);
+                range.setEnd(node, match.index + match[0].length);
+                const rects = range.getClientRects();
+                // A word broken over two lines (the mail address) cannot keep its width, and a word
+                // below the first screen is not seen after a tap, which scrolls to the top.
+                if (rects.length === 1 && rects[0].bottom + scrollY <= innerHeight) {
+                    found.push({ node, start: match.index, end: match.index + match[0].length, word: match[0], inHeader });
+                }
+            }
+        }
+    }
+    return found;
+}
+
+// Picks words at random, one in the header and one below it first.
+function pickWords(wanted) {
+    const candidates = glitchCandidates();
+    for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    const first = [candidates.find(c => c.inHeader), candidates.find(c => !c.inHeader)].filter(Boolean);
+    return [...first, ...candidates.filter(c => !first.includes(c))].slice(0, wanted);
+}
+
+// Wraps one word in a .glitch span and compensates its width, so nothing on the page moves.
+function glitchWord({ node, start, end, word }) {
+    const parent = node.parentElement;
+    if (!glitchSaved.has(parent)) {
+        glitchSaved.set(parent, [...parent.childNodes].map(child => ({ node: child, data: child.nodeType === Node.TEXT_NODE ? child.data : null })));
+    }
+    const range = document.createRange();
+    range.setStart(node, start);
+    range.setEnd(node, end);
+    const width = range.getBoundingClientRect().width;
+    node.splitText(end);
+    const held = node.splitText(start);
+    const span = element('span', 'glitch', null, word);
+    held.replaceWith(span);
+    // The mono font must keep the word's width (measured: at most 0.03 px off). A zero line height
+    // keeps its taller metrics from growing the line box; the block's own strut keeps the line whole.
+    span.style.letterSpacing = `${(width - span.getBoundingClientRect().width) / word.length}px`;
+    span.style.lineHeight = '0';
+}
+
+function applyGlitches(wanted) {
+    // Group the picks by text node and cut the last word first, so the offsets stay valid.
+    const byNode = new Map();
+    for (const pick of pickWords(wanted)) {
+        if (!byNode.has(pick.node)) {
+            byNode.set(pick.node, []);
+        }
+        byNode.get(pick.node).push(pick);
+    }
+    for (const words of byNode.values()) {
+        words.sort((a, b) => b.start - a.start);
+        for (const word of words) {
+            glitchWord(word);
+        }
+    }
+}
+
+// Lays --- over the water line, in places spread over its width.
+function glitchWater(total) {
+    const water = document.querySelector('.water');
+    const dashes = [...water.querySelectorAll('.dash')];
+    for (let i = dashes.length; i < total; i++) {
+        let left = random(2, 90);
+        for (let tries = 0; tries < 10 && dashes.some(other => Math.abs(parseFloat(other.style.left) - left) < 8); tries++) {
+            left = random(2, 90);
+        }
+        const dash = element('span', 'dash', water, '---');
+        dash.style.left = `${left}%`;
+        // Shifted back by the same share of its own width, so it never sticks out past the line.
+        dash.style.translate = `-${left}%`;
+        dashes.push(dash);
+    }
+}
+
+function healGlitches() {
+    for (const [parent, saved] of glitchSaved) {
+        for (const { node, data } of saved) {
+            if (data !== null) {
+                node.data = data;
+            }
+        }
+        parent.replaceChildren(...saved.map(({ node }) => node));
+    }
+    glitchSaved.clear();
+    for (const dash of document.querySelector('.water').querySelectorAll('.dash')) {
+        dash.remove();
+    }
 }
 
 function shake(strength) {
@@ -130,6 +256,11 @@ function hit(event) {
         breakLogo();
     }
     if (clicks < clicksToBreak) {
+        // The first two taps also break words and the water line; the second tap adds more.
+        const have = clicks === 1 ? 0 : document.querySelectorAll('.glitch').length;
+        const wanted = clicks === 1 ? Math.floor(random(4, 7)) : Math.floor(random(10, 15));
+        applyGlitches(wanted - have);
+        glitchWater(clicks === 1 ? 2 : 5);
         moveShards(clicks);
         shake(clicks * 5);
         healing = setTimeout(() => {
@@ -147,26 +278,32 @@ function hit(event) {
 /* ---------- The void: how the page turns black ---------- */
 
 // A line of light runs along the water of the header, from the logo outwards; the page opens there, up and down.
-async function openVoid(stage, x, pageWidth, line, skipped) {
+async function openVoid(stage, x, pageWidth, line, skipped, speed) {
     const half = (top, bottom) => cut({ polygon: [[0, top], [pageWidth, top], [pageWidth, bottom], [0, bottom]], left: 0, top, right: pageWidth, bottom }, copyOfPage(pageWidth), stage);
     const upper = half(0, line), lower = half(line, innerHeight);
     const light = element('div', 'light', stage);
     Object.assign(light.style, { top: `${line}px`, transformOrigin: `${x}px 50%` });
+    // A hold plays the opening faster too.
+    const animate = (target, frames, options) => {
+        const running = target.animate(frames, options);
+        running.playbackRate = speed();
+        return running;
+    };
     // Esc closes and removes the dialog mid-animation. Each wait ends at that close, in every engine, and a rejection
     // of an animation whose target is gone is caught, so none surfaces as an unhandled rejection.
     const gone = new Promise(resolve => stage.closest('dialog').addEventListener('close', resolve, { once: true }));
     const during = promise => Promise.race([promise, gone]).catch(() => {});
-    await during(light.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, easing: 'ease-in', fill: 'both' }).finished);
+    await during(animate(light, [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 550, easing: 'ease-in', fill: 'both' }).finished);
     // A click during the light shows the rest at once: the opening does not start.
     if (skipped())
         return;
     const move = { duration: 1500, easing: 'cubic-bezier(0.7, 0, 0.8, 0.4)', fill: 'both' };
-    light.animate([{ opacity: 1 }, { opacity: 0 }], move);
+    animate(light, [{ opacity: 1 }, { opacity: 0 }], move);
     upper.classList.add('lit-below');
     lower.classList.add('lit-above');
     await during(Promise.all([
-        upper.animate([{ transform: 'none' }, { transform: `translateY(${-line - 40}px)` }], move).finished,
-        lower.animate([{ transform: 'none' }, { transform: `translateY(${innerHeight - line + 40}px)` }], move).finished,
+        animate(upper, [{ transform: 'none' }, { transform: `translateY(${-line - 40}px)` }], move).finished,
+        animate(lower, [{ transform: 'none' }, { transform: `translateY(${innerHeight - line + 40}px)` }], move).finished,
     ]));
 }
 
@@ -316,6 +453,8 @@ function pageLines(cols) {
             }
         }
     }
+    // Two empty lines between the last line of Contact and the cursor.
+    lines.push([], []);
     return lines;
 }
 
@@ -325,9 +464,11 @@ function openNerdVersion() {
     const dialog = element('dialog', 'nerd', document.body);
     dialog.setAttribute('aria-label', 'Nerd version of this page');
     dialog.tabIndex = -1;
-    const close = element('button', 'close', dialog, '[X]');
+    const close = element('button', 'close', dialog);
     close.type = 'button';
-    close.setAttribute('aria-label', '[X] Close');
+    close.setAttribute('aria-label', '/exit, close the nerd version');
+    element('span', 'prompt', close, '>').setAttribute('aria-hidden', 'true');
+    close.append('/exit');
     const said = element('p', 'said', dialog);
     said.setAttribute('role', 'status');
     const stage = element('div', 'stage', dialog);
@@ -338,12 +479,44 @@ function openNerdVersion() {
     // and the cut line its place, so the void opens where the copies draw the water.
     const pageWidth = document.documentElement.clientWidth;
     const line = document.querySelector('.water').getBoundingClientRect().top;
-    let closed = false, hurry = false, done = false, wake = () => {};
-    // Waits, but not after a click or a key: that shows the rest at once.
-    const wait = time => hurry || closed ? null : new Promise(go => { wake = go; setTimeout(go, time); });
+    let closed = false, hurry = false, done = false, rate = 1;
+    let wake = () => {}, waitTimer = null, waitEnd = 0;
+    const release = () => {
+        clearTimeout(waitTimer);
+        waitTimer = null;
+        wake();
+    };
+    // One timer for a wait and for a rate change: it ends at waitEnd, in real time.
+    const startTimer = time => {
+        waitEnd = performance.now() + time / rate;
+        waitTimer = setTimeout(release, time / rate);
+    };
+    // Waits, but not after a short press: that shows the rest at once.
+    const wait = time => {
+        if (hurry || closed)
+            return null;
+        return new Promise(go => {
+            wake = go;
+            startTimer(time);
+        });
+    };
+    // A hold plays everything faster; a running wait keeps its remaining show time over the new rate.
+    const setRate = next => {
+        if (next === rate)
+            return;
+        const remaining = waitTimer ? Math.max(0, (waitEnd - performance.now()) * rate) : 0;
+        rate = next;
+        if (waitTimer) {
+            clearTimeout(waitTimer);
+            startTimer(remaining);
+        }
+        for (const running of stage.getAnimations({ subtree: true })) {
+            running.playbackRate = rate;
+        }
+    };
     const skip = () => {
         hurry = true;
-        wake();
+        release();
         for (const running of stage.getAnimations({ subtree: true })) {
             if (running.effect.getTiming().iterations !== Infinity) {
                 running.finish();
@@ -360,9 +533,60 @@ function openNerdVersion() {
         }
     };
 
+    // A hold of 300 ms speeds the show up; a shorter press skips, as a click always did.
+    let holdTimer = null, holding = false, heldClick = false, keyHeld = false;
+    const beginHold = () => {
+        // Once all is drawn a hold has nothing to speed up; the press stops the pulse instead.
+        if (done)
+            return;
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+            holding = true;
+            // The drawing can end during the wait; draw() has then set the rate back to 1.
+            if (!done)
+                setRate(holdRate);
+        }, holdMs);
+    };
+    const endHold = () => {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+        if (holding) {
+            holding = false;
+            if (!done) {
+                setRate(1);
+            }
+        }
+    };
+    const onPointerEnd = () => {
+        const wasHolding = holding;
+        endHold();
+        // The click that follows a hold must not skip or stop the pulse.
+        if (wasHolding) {
+            heldClick = true;
+        }
+    };
+    addEventListener('pointerup', onPointerEnd);
+    addEventListener('pointercancel', endHold);
+    addEventListener('blur', endHold);
+    dialog.addEventListener('pointerdown', event => {
+        heldClick = false;
+        if (event.button !== 0 || event.target.closest('a, .close'))
+            return;
+        beginHold();
+    });
+    // A long press must not open the context menu; the style sheet also forbids selecting text.
+    dialog.addEventListener('contextmenu', event => {
+        if (holding) {
+            event.preventDefault();
+        }
+    });
     dialog.addEventListener('click', event => {
         if (event.target.closest('.close')) {
             dialog.close();
+            return;
+        }
+        if (heldClick) {
+            heldClick = false;
             return;
         }
         if (!event.target.closest('a')) {
@@ -370,15 +594,34 @@ function openNerdVersion() {
         }
     });
     dialog.addEventListener('keydown', event => {
-        // The space bar scrolls once all is drawn.
-        if (event.target !== dialog || !(event.key === 'Enter' || (event.key === ' ' && !done)))
+        // The space bar scrolls once all is drawn and no key is held; a repeat is the key held down, not a new press.
+        if (event.target !== dialog || !(event.key === 'Enter' || (event.key === ' ' && (!done || keyHeld))))
             return;
         event.preventDefault();
-        press();
+        if (event.repeat)
+            return;
+        keyHeld = true;
+        beginHold();
+    });
+    dialog.addEventListener('keyup', event => {
+        if (!keyHeld || !(event.key === 'Enter' || event.key === ' '))
+            return;
+        keyHeld = false;
+        if (holding) {
+            endHold();
+        } else {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            press();
+        }
     });
     dialog.addEventListener('close', () => {
         closed = true;
-        wake();
+        release();
+        endHold();
+        removeEventListener('pointerup', onPointerEnd);
+        removeEventListener('pointercancel', endHold);
+        removeEventListener('blur', endHold);
         removeEventListener('resize', dialog.redraw);
         document.documentElement.classList.remove('locked');
         dialog.remove();
@@ -387,26 +630,26 @@ function openNerdVersion() {
 
     async function show() {
         if (!calm.matches) {
-            await openVoid(stage, middle, pageWidth, line, () => hurry || closed);
+            await openVoid(stage, middle, pageWidth, line, () => hurry || closed, () => rate);
         }
         if (closed)
             return;
         stage.replaceChildren();
 
-        const sentence = element('p', 'sentence', stage), cursor = element('span', 'cursor', sentence);
+        const sentence = element('p', 'sentence', stage);
+        const first = element('span', 'first', sentence), second = element('span', 'second', sentence);
+        const cursor = element('span', 'cursor', first);
         const type = async (text, pause) => {
             for (const letter of text) {
                 cursor.before(letter);
                 await wait(pause);
             }
         };
-        // The second part is a line of its own on a phone, with the cursor in it.
-        const startSecondPart = () => { cursor.before(' '); element('span', 'second', sentence).append(cursor); };
         if (calm.matches) {
-            cursor.before('Congratulations...');
-            startSecondPart();
-            cursor.before('You figured it out.');
-            await wait(3000);
+            // Both sentences stand at once, then the whole page.
+            cursor.before('Congratulations... You figured it out!');
+            second.append('What did I tell you?!', cursor);
+            await wait(4000);
         } else {
             await wait(thinkTime);
             cursor.classList.add('steady');
@@ -415,10 +658,14 @@ function openNerdVersion() {
             cursor.classList.remove('steady');
             await wait(1100);
             cursor.classList.add('steady');
-            startSecondPart();
-            await type('You figured it out.', 65);
+            await type(' You figured it out!', 65);
             cursor.classList.remove('steady');
-            await wait(1800);
+            // The second sentence is a line of its own, in the red with glow.
+            second.append(cursor);
+            cursor.classList.add('steady');
+            await type('What did I tell you?!', 65);
+            cursor.classList.remove('steady');
+            await wait(1200);
         }
         if (closed)
             return;
@@ -521,7 +768,7 @@ function openNerdVersion() {
             }
             if (row < lines.length) {
                 // The speed counts per second, not per frame: a 120 Hz screen draws at the same speed.
-                const now = await new Promise(requestAnimationFrame), factor = last ? (now - last) / (1000 / 60) : 1;
+                const now = await new Promise(requestAnimationFrame), factor = (last ? (now - last) / (1000 / 60) : 1) * rate;
                 last = now;
                 speed = Math.min(60, speed + 0.12 * factor);
                 budget += speed * factor;
@@ -529,6 +776,8 @@ function openNerdVersion() {
         }
         // Blinks a few times and then stands still: nothing keeps moving next to text.
         cursor.className = 'cursor last';
+        // A hold that is still down has nothing left to speed up: the glow returns to normal speed.
+        setRate(1);
         done = true;
         if (closed)
             return;
@@ -537,11 +786,11 @@ function openNerdVersion() {
 
     document.documentElement.classList.add('locked');
     dialog.showModal();
-    // Not on the X: Enter and the space bar then show the rest at once, and the arrow keys scroll.
+    // Not on /exit: Enter and the space bar then skip or speed up the show, and the arrow keys scroll.
     dialog.focus();
     // A screen reader announces a status only when its text changes after the region exists,
     // so the sentence goes in a moment after the dialog opens, not in the same step.
-    setTimeout(() => { said.textContent = 'Congratulations... You figured it out.'; }, 250);
+    setTimeout(() => { said.textContent = 'Congratulations... You figured it out! What did I tell you?!'; }, 250);
     show();
 }
 

@@ -22,6 +22,7 @@
     --accent: #ff7a59;
     --ripple: #ff5a40;
     --sunset: linear-gradient(90deg, #ffa24a, #ff7040 50%, #ff4d42);
+    --mono: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
     color-scheme: dark;
 }
 
@@ -253,6 +254,7 @@ dl {
 /* The water below the sky: four lines, with more space between them towards the bottom. */
 .water {
     display: block;
+    position: relative;
     height: 2.75rem;
     background:
         linear-gradient(var(--ripple), var(--ripple)) 0 0 / 100% 2px no-repeat,
@@ -786,6 +788,26 @@ dd a:focus-visible {
 
 /* The nerd version: the home page drawn in ASCII, behind three taps on the top bar. */
 
+/* What the first two taps break on the normal page: words in the nerd mono font (the script
+   compensates their width and line height) and --- over the water line. */
+.glitch {
+    font-family: var(--mono);
+    font-variant-ligatures: none;
+    white-space: nowrap;
+}
+
+.water .dash {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3ch;
+    overflow: hidden;
+    background: var(--water);
+    color: var(--ripple);
+    font: 400 0.75rem/2.75rem var(--mono);
+    text-align: center;
+}
+
 .brand.gone {
     visibility: hidden;
 }
@@ -849,6 +871,9 @@ dd a:focus-visible {
     outline: 0;
     background: #000;
     color: var(--ink);
+    /* A hold must not select text. */
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 /* With the ASCII page, red creeps in from the edges of the screen, and then pulses slowly. */
@@ -858,7 +883,7 @@ dd a:focus-visible {
     inset: 0;
     box-shadow: inset 0 0 9rem 1rem #48000c;
     pointer-events: none;
-    animation: creep 2.5s ease-out, pulse 2s 2.5s ease-in-out infinite alternate;
+    animation: creep 2.5s ease-out, pulse 2s 2.5s ease-in-out infinite alternate, flicker 6s 2.5s linear infinite;
 }
 
 .still .stage::before {
@@ -877,6 +902,23 @@ dd a:focus-visible {
     }
 }
 
+/* The flicker: three short, irregular dips per cycle, each under 0.2 s and at most 25% darker
+   than the glow at that moment. On the glow's own layer, so the text above it stays whole. */
+@keyframes flicker {
+    0%, 10.9%, 13.4%, 46.9%, 48.9%, 80.9%, 83.1%, 100% {
+        filter: brightness(1);
+    }
+    11.5%, 12.8% {
+        filter: brightness(0.75);
+    }
+    47.5%, 48.3% {
+        filter: brightness(0.85);
+    }
+    81.5%, 82.5% {
+        filter: brightness(0.8);
+    }
+}
+
 .nerd :is(.threat, .warm2, .warm3, .second) {
     text-shadow: 0 0 0.7em #ff1f1f;
 }
@@ -888,7 +930,7 @@ dd a:focus-visible {
 .nerd .close,
 .sentence,
 .screen {
-    font: 400 0.9375rem/1.2 "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+    font: 400 0.9375rem/1.2 var(--mono);
     font-variant-ligatures: none;
 }
 
@@ -897,19 +939,27 @@ dd a:focus-visible {
     z-index: 2;
     top: 0.5rem;
     right: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6ch;
     min-width: 44px;
     min-height: 44px;
-    padding: 0;
+    padding: 0 0.75rem;
     border: 0;
     border-radius: 10px;
     background: #000;
     color: var(--strong);
-    font-size: 1.125rem;
+    font-size: 1rem;
     cursor: pointer;
 }
 
-.nerd .close:hover {
+.nerd .close .prompt {
     color: var(--threat);
+}
+
+.nerd .close:hover {
+    background: #2e0b09;
 }
 
 /* For a screen reader; the drawing itself is hidden for it. */
@@ -1032,10 +1082,10 @@ dd a:focus-visible {
     color: var(--threat);
 }
 
-@media (max-width: 40rem) {
-    .second {
-        display: block;
-    }
+/* Both sentences stand on a line of their own. */
+.sentence .first,
+.sentence .second {
+    display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {
