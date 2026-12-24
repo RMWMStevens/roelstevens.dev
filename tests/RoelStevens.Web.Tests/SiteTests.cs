@@ -12,7 +12,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    // One pattern for what a card is, so the two tests that read cards cannot drift apart.
+    // One pattern for what a card is, so the tests that read cards cannot drift apart.
     private const string CardPattern = """<a class="(?:app|row)"[^>]*>.*?</a>""";
 
     private ProjectRegistry Registry => factory.Services.GetRequiredService<ProjectRegistry>();
