@@ -17,7 +17,7 @@
             {
                 <li class="panel">
                     <CardLink Class="app" Url="@app.Url">
-                        <span class="glyph"><Icon Name="app.Icon" /></span>
+                        <img class="app-logo" src="@LogoUrl(app.Logo)" alt="" width="48" height="48" />
                         <div>
                             <h3>@app.Name</h3>
                             @if (app.Status is not null)
@@ -49,7 +49,14 @@
             {
                 <li>
                     <CardLink Class="row" Url="@work.Url">
-                        <span class="glyph"><Icon Name="work.Icon" /></span>
+                        @if (work.Logo is not null)
+                        {
+                            <img class="app-logo" src="@LogoUrl(work.Logo)" alt="" width="48" height="48" />
+                        }
+                        else if (work.Icon is { } icon)
+                        {
+                            <span class="glyph"><Icon Name="icon" /></span>
+                        }
                         <span class="body">
                             <strong>@work.Name</strong>
                             <span>@work.Description</span>
@@ -82,3 +89,8 @@
 
 @* The nerd version: one script of the site's own, on the home page only. *@
 <script type="module" src="/@Assets["nerd.js"]"></script>
+
+@code {
+    // The fingerprinted address of a project's logo in wwwroot/logos.
+    private string LogoUrl(string file) => "/" + Assets["logos/" + file];
+}

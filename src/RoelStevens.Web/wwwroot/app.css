@@ -308,6 +308,15 @@ section {
     color: var(--accent);
 }
 
+/* A project's own logo, rounded like the tile behind a line icon. */
+.app-logo {
+    flex: none;
+    display: block;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 10px;
+}
+
 /* The photo stands left of the contact details, so that the person on it looks towards them. */
 .contact {
     display: grid;

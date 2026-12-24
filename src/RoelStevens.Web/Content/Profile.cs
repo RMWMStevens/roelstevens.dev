@@ -40,18 +40,18 @@ public static class Profile
         new(
             Name: "RSipe",
             Description: "A recipe app for family and friends, with a cooking mode, a week plan and a shopping list. It also works offline, for kitchens with bad Wi-Fi.",
-            Icon: IconName.Pot,
+            Logo: "rsipe.svg",
             Url: "https://rsipe.com/"),
         new(
             Name: "RSVP",
             Description: "An Android widget that puts my calendar on the home screen, in several looks. No internet access: your appointments are none of my business.",
-            Icon: IconName.Calendar,
+            Logo: "rsvp.svg",
             Url: "https://github.com/RMWMStevens/RSVP",
             Status: "In development"),
         new(
             Name: "NetWorth",
             Description: "A desktop app to keep track of my money, in an encrypted database on my own PC. So far its net worth is mostly empty screens.",
-            Icon: IconName.Chart,
+            Logo: "networth.svg",
             Url: "https://github.com/RMWMStevens/NetWorth",
             Status: "Work in progress"),
     ];
@@ -106,7 +106,7 @@ public static class Profile
             Name: "WindowsInstallAutomation",
             Description: "A script that turns a fresh Windows install into a PC I want to use. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
             Technologies: "PowerShell",
-            Icon: IconName.Code,
+            Logo: "windows-install-automation.svg",
             Url: "https://github.com/RMWMStevens/WindowsInstallAutomation"),
         new(
             Name: "TN.HealthPortal",
@@ -118,7 +118,7 @@ public static class Profile
             Name: "ScreenDimmer",
             Description: "A tray app that dims secondary screens and uses very little memory.",
             Technologies: "C#",
-            Icon: IconName.Screen,
+            Logo: "screendimmer.svg",
             Url: "https://github.com/RMWMStevens/ScreenDimmer"),
     ];
 }
