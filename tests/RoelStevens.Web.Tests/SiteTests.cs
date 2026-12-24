@@ -208,7 +208,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             else
             {
                 Assert.Contains("class=\"glyph\"", row.Value, StringComparison.Ordinal);
-                Assert.DoesNotContain("app-logo", row.Value, StringComparison.Ordinal);
+                Assert.DoesNotContain("class=\"logo\"", row.Value, StringComparison.Ordinal);
             }
         }
     }
@@ -217,7 +217,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // The address may carry the fingerprint that MapStaticAssets adds, and Blazor writes an empty
     // alt as the bare attribute.
     private static string LogoPattern(string file) =>
-        $"<img class=\"app-logo\" src=\"/logos/{Regex.Escape(file[..^4])}(\\.[a-z0-9]+)?\\.svg\" alt(=\"\")? width=\"48\" height=\"48\"";
+        $"<img class=\"logo\" src=\"/logos/{Regex.Escape(file[..^4])}(\\.[a-z0-9]+)?\\.svg\" alt(=\"\")? width=\"48\" height=\"48\"";
 
     [Fact]
     public async Task Home_HasNoRemovedSelectedWork()

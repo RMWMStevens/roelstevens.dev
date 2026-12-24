@@ -17,7 +17,7 @@
             {
                 <li class="panel">
                     <CardLink Class="app" Url="@app.Url">
-                        <img class="app-logo" src="@LogoUrl(app.Logo)" alt="" width="48" height="48" />
+                        <img class="logo" src="@LogoUrl(app.Logo)" alt="" width="48" height="48" />
                         <div>
                             <h3>@app.Name</h3>
                             @if (app.Status is not null)
@@ -51,7 +51,7 @@
                     <CardLink Class="row" Url="@work.Url">
                         @if (work.Logo is not null)
                         {
-                            <img class="app-logo" src="@LogoUrl(work.Logo)" alt="" width="48" height="48" />
+                            <img class="logo" src="@LogoUrl(work.Logo)" alt="" width="48" height="48" />
                         }
                         else if (work.Icon is { } icon)
                         {

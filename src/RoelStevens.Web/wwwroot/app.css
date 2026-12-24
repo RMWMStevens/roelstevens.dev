@@ -309,7 +309,7 @@ section {
 }
 
 /* A project's own logo, rounded like the tile behind a line icon. */
-.app-logo {
+.logo {
     flex: none;
     display: block;
     width: 3rem;
