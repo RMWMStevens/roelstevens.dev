@@ -7,8 +7,6 @@ public enum IconName
 {
     Arrow,
     Back,
-    Calendar,
-    Chart,
     Clipboard,
     Code,
     Globe,
@@ -16,6 +14,4 @@ public enum IconName
     Mail,
     Person,
     Pin,
-    Pot,
-    Screen,
 }

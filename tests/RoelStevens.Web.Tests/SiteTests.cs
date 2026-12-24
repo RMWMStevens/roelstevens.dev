@@ -12,7 +12,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    // One pattern for what a card is, so the two tests that read cards cannot drift apart.
+    // One pattern for what a card is, so the tests that read cards cannot drift apart.
     private const string CardPattern = """<a class="(?:app|row)"[^>]*>.*?</a>""";
 
     private ProjectRegistry Registry => factory.Services.GetRequiredService<ProjectRegistry>();
@@ -183,6 +183,41 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             }
         }
     }
+
+    // Each card and row shows its project's own logo, or the line icon when it has none.
+    [Fact]
+    public async Task Home_CardsAndRowsShowTheirOwnLogo()
+    {
+        var html = await GetHtmlAsync("/");
+        var cards = Regex.Matches(html, CardPattern, RegexOptions.Singleline);
+
+        foreach (var app in Profile.Apps)
+        {
+            var card = Assert.Single(cards, card => card.Value.Contains($"<h3>{app.Name}</h3>", StringComparison.Ordinal));
+            Assert.Matches(LogoPattern(app.Logo), card.Value);
+        }
+
+        foreach (var work in Profile.SelectedWork)
+        {
+            var row = Assert.Single(cards, card => card.Value.Contains($"<strong>{work.Name}</strong>", StringComparison.Ordinal));
+            if (work.Logo is not null)
+            {
+                Assert.Matches(LogoPattern(work.Logo), row.Value);
+                Assert.DoesNotContain("class=\"glyph\"", row.Value, StringComparison.Ordinal);
+            }
+            else
+            {
+                Assert.Contains("class=\"glyph\"", row.Value, StringComparison.Ordinal);
+                Assert.DoesNotContain("class=\"logo\"", row.Value, StringComparison.Ordinal);
+            }
+        }
+    }
+
+    // One img of 48 px with an empty alt (the name stands next to it), served from the site itself.
+    // The address may carry the fingerprint that MapStaticAssets adds, and Blazor writes an empty
+    // alt as the bare attribute.
+    private static string LogoPattern(string file) =>
+        $"<img class=\"logo\" src=\"/logos/{Regex.Escape(file[..^4])}(\\.[a-z0-9]+)?\\.svg\" alt(=\"\")? width=\"48\" height=\"48\"";
 
     [Fact]
     public async Task Home_HasNoRemovedSelectedWork()

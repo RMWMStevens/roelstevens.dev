@@ -308,6 +308,15 @@ section {
     color: var(--accent);
 }
 
+/* A project's own logo, rounded like the tile behind a line icon. */
+.logo {
+    flex: none;
+    display: block;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 10px;
+}
+
 /* The photo stands left of the contact details, so that the person on it looks towards them. */
 .contact {
     display: grid;
@@ -333,7 +342,7 @@ section {
     background: var(--soft-hover);
 }
 
-/* My own apps: the title next to the icon, and a line in the sunset colours on top. */
+/* My own apps: the title next to the logo, and a line in the sunset colours on top. */
 .apps {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -364,7 +373,7 @@ section {
     overflow-wrap: anywhere;
 }
 
-/* The low line height keeps a name with a state under it as high as the icon, so the cards line up. */
+/* The low line height keeps a name with a state under it as high as the logo, so the cards line up. */
 .app h3 {
     font-size: 1.375rem;
     line-height: 1.2;
