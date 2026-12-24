@@ -219,11 +219,8 @@ function glitchWater(total) {
         }
         const dash = element('span', 'dash', water, '---');
         dash.style.left = `${left}%`;
-        // At 200% text a --- reaches past the end of the line; move it back inside.
-        const box = water.getBoundingClientRect();
-        const overflow = dash.getBoundingClientRect().right - box.right;
-        if (overflow > 0)
-            dash.style.left = `${left - overflow / box.width * 100}%`;
+        // Shifted back by the same share of its own width, so it never sticks out past the line.
+        dash.style.translate = `-${left}%`;
         dashes.push(dash);
     }
 }
