@@ -186,7 +186,7 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 
 ## 19. How much does the page corrupt on the first two taps?
 
-**Decision:** the page tears, with less text broken than in the mockup: 15% of the words on the first screen, then 40% (chosen by Roel, 2026-12-24).
+**Decision:** the page tears, with a little less broken text than in the mockup (chosen by Roel, 2026-12-24). The build breaks 15% of the words on the first screen, then 40%.
 
 **Alternatives**
 - **The page tears (chosen, the advice):** broken words and card edges, plus strips that slide sideways and red from the edges. The most code.

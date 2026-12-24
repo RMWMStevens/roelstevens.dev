@@ -43,7 +43,7 @@ function element(tag, className, parent, text = '') {
     return made;
 }
 
-/* ---------- Breaking the logo into pieces, and cutting the page in two ---------- */
+/* ---------- Breaking the logo into pieces, and copies of the page for the strips and the void ---------- */
 
 // Cracks run from one point outwards. Returns the pieces that lie inside the box, as polygons.
 function crack(width, height, x, y) {
@@ -81,17 +81,17 @@ function cut(piece, copy, parent) {
     return Object.assign(shard, { piece, middle: [(left + right) / 2, (top + bottom) / 2] });
 }
 
-// A copy of what is on the screen now, for one piece of the page.
-function copyOfPage(pageWidth) {
+// A copy of what is on the screen now, down to `bottom`, for one piece of the page.
+function copyOfPage(pageWidth, bottom = innerHeight) {
     const copy = element('div', 'copy', null);
-    // Tab and screen readers skip the copies: they only show what the void moves (WCAG 4.1.2).
+    // Tab and screen readers skip the copies: they are only a picture of the page (WCAG 4.1.2).
     copy.inert = true;
     copy.style.width = `${pageWidth}px`;
     for (const part of document.querySelectorAll('body > header, body > main')) {
         const twin = part.cloneNode(true);
-        // What starts below the screen is not in the picture.
+        // What starts below the picture is not in it.
         [...part.children].forEach((child, i) => {
-            if (child.getBoundingClientRect().top > innerHeight) {
+            if (child.getBoundingClientRect().top > bottom) {
                 twin.children[i].hidden = true;
             }
         });
@@ -277,18 +277,25 @@ function breakWater(share) {
     }
 }
 
+// Returns how wide one letter of the parent's mono font is.
+function letterWidth(parent) {
+    const probe = element('span', '', parent, '0'.repeat(50)), { width } = probe.getBoundingClientRect();
+    probe.remove();
+    return width / 50;
+}
+
 // Draws the edge of cards on the first screen in the letters of the nerd version: +-----+
 function breakCards(count) {
     const onScreen = [...document.querySelectorAll('body > main .panel')].filter(card => card.getBoundingClientRect().top + scrollY < innerHeight);
+    // A second tap asks for all cards, so those that have an edge already are just left out.
     const whole = shuffle(onScreen.filter(card => !card.querySelector(':scope > .ascii-edge')));
-    const picked = whole.slice(0, Math.max(0, count - (onScreen.length - whole.length)));
+    const picked = whole.slice(0, count);
     if (!picked.length)
         return;
     const sizes = picked.map(card => [card.clientWidth, card.clientHeight]);
     const lineHeight = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const edges = picked.map(card => element('span', 'ascii-edge', card));
-    const probe = element('span', '', edges[0], '0'.repeat(50)), letter = probe.getBoundingClientRect().width / 50;
-    probe.remove();
+    const letter = letterWidth(edges[0]);
     edges.forEach((edge, i) => {
         const [width, height] = sizes[i], cols = Math.floor(width / letter), rows = Math.floor(height / lineHeight);
         const end = `+${'-'.repeat(cols - 2)}+`;
@@ -302,10 +309,15 @@ function breakCards(count) {
 // Strips of the page slide sideways, as in a torn picture, and red comes in from the edges.
 function tear({ strips, high, shift: [least, most], alarm }) {
     const pageWidth = document.documentElement.clientWidth, step = innerHeight / strips;
-    // All copies first: a strip in the page would make the next copy lay out the page again.
-    const copies = Array.from({ length: strips }, () => copyOfPage(pageWidth));
+    const places = Array.from({ length: strips }, (_, i) => {
+        const height = random(14, high);
+        return { height, top: Math.max(0, (i + random(0.15, 0.85)) * step - height / 2) };
+    });
+    // All copies first: a strip in the page would make the next copy lay out the page again. A copy
+    // holds nothing that starts below its strip, so there is less to lay out.
+    const copies = places.map(({ top, height }) => copyOfPage(pageWidth, top + height));
     copies.forEach((copy, i) => {
-        const height = random(14, high), top = Math.max(0, (i + random(0.15, 0.85)) * step - height / 2);
+        const { top, height } = places[i];
         const strip = element('div', 'tear', document.body);
         strip.setAttribute('aria-hidden', 'true');
         Object.assign(strip.style, { top: `${top}px`, height: `${height}px` });
@@ -782,15 +794,10 @@ function openNerdVersion() {
     async function draw() {
         const screen = element('pre', 'screen', null), cursor = element('span', 'cursor steady', screen);
         stage.replaceChildren(screen);
-        const letterWidth = () => {
-            const probe = element('span', '', screen, '0'.repeat(50)), { width } = probe.getBoundingClientRect();
-            probe.remove();
-            return width / 50;
-        };
         const fit = () => {
             // Below 34 characters the logo does not fit, so there the letters get smaller.
             const { paddingLeft, paddingRight } = getComputedStyle(screen);
-            const cols = Math.min(104, Math.floor((screen.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)) / letterWidth()));
+            const cols = Math.min(104, Math.floor((screen.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)) / letterWidth(screen)));
             // In rem, not em: the style sheet sets the screen at 0.9375rem, and em would count from the parent.
             screen.style.fontSize = cols < 34 ? `${0.9375 * cols / 34}rem` : '';
             // Whole pixels: browsers round a line of 14.4 px their own way, and the links then shift down the page.
@@ -806,7 +813,7 @@ function openNerdVersion() {
         // One <a> per link of the page, kept across redraws, so a resize does not throw the focus away.
         const linkElements = new Map();
         const placeLinks = () => {
-            const areas = new Map(), letter = letterWidth(), style = getComputedStyle(screen), high = parseFloat(style.lineHeight);
+            const areas = new Map(), letter = letterWidth(screen), style = getComputedStyle(screen), high = parseFloat(style.lineHeight);
             // Only the rows drawn so far: a link never lies over text that is not there yet.
             lines.slice(0, row).forEach((line, lineRow) => {
                 let col = 0;

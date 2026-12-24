@@ -816,15 +816,10 @@ dd a:focus-visible {
     -webkit-text-fill-color: currentColor;
 }
 
+/* A light red: a darker one is under 4.5:1 on the lighter blues, and under the red from the edges. */
 .noisy.hot::before {
-    color: #ff8a72;
-    text-shadow: 0 0 0.7em #ff1f1f;
-}
-
-/* The lighter blues of the header and of a button under the mouse need a lighter red to stay readable. */
-.band .noisy.hot::before,
-.contact .noisy.hot::before {
     color: #ffab99;
+    text-shadow: 0 0 0.7em #ff1f1f;
 }
 
 .ascii-edge {

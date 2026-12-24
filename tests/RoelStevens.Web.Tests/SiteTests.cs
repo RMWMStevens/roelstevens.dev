@@ -427,7 +427,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Contains("Whatever you do, don't tap me", html, StringComparison.Ordinal);
     }
 
-    // The nerd version reads its texts by these class names, so each one must stay in the HTML.
+    // The nerd script finds its texts and cards by these class names, so each one must stay in the HTML.
     [Fact]
     public async Task Home_HasThePartsTheNerdScriptReads()
     {
@@ -436,7 +436,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         string[] parts =
         [
             "band", "home", "top", "brand", "role", "links", "water", "intro", "app", "status", "timeline",
-            "period", "at", "skills", "row", "body", "foot", "contact", "area",
+            "period", "at", "skills", "row", "body", "foot", "contact", "area", "panel",
         ];
         Assert.All(parts, part => Assert.Matches($"class=\"[^\"]*\\b{part}\\b[^\"]*\"", html));
     }
@@ -444,11 +444,19 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // Links to other sites and to the API description open a new tab and say so; the mail address
     // and the links within the site do not. A link of another kind fails here until it has a choice.
     [Theory]
-    [InlineData("/", 2 * 2 + 3 + 3, 4)]
-    [InlineData("/hello", 1, 3)]
-    [InlineData("/not-found", 0, 3)]
-    public async Task Links_ToOtherSitesAndTheApiDescription_OpenInANewTab(string path, int newTab, int sameTab)
+    [InlineData("/", 4)]
+    [InlineData("/hello", 3)]
+    [InlineData("/not-found", 3)]
+    public async Task Links_ToOtherSitesAndTheApiDescription_OpenInANewTab(string path, int sameTab)
     {
+        // The home page has the profile links twice (header and Contact), a project page one OpenAPI link.
+        var newTab = path switch
+        {
+            "/" => (2 * Profile.Links.Count) + Profile.Apps.Count + Profile.SelectedWork.Count,
+            "/hello" => 1,
+            _ => 0,
+        };
+
         var html = await GetHtmlAsync(path, allowNotFound: true);
 
         var links = Regex.Matches(html, "<a\\s[^>]*>").Select(match => match.Value).ToList();
