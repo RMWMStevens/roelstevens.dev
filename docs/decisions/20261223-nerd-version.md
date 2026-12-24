@@ -109,3 +109,73 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 **Alternatives:** No other options were weighed: Roel's wish.
 
 **Why:** Roel's wish. **Undo:** easy.
+
+## 12. How does the red glow move?
+
+**Decision:** the slow pulse, with a tiny flicker: two or three short, irregular dips every 6 seconds or so, each under 0.2 s and at most 25% darker than the glow at that moment (Roel, 2026-12-24).
+
+**Alternatives**
+- **Pulse with flicker (chosen):** his wish.
+- Pulse only (record 3, the first version).
+
+**Adds to** [record 3](#3-how-threatening-are-the-accents). **Why:** "I want to add a tiny amount of 'flicker' to the red pulsing animation". **Undo:** easy, styling only.
+
+## 13. When does the page heal?
+
+**Decision:** within 3 seconds after the last tap, with the pieces' slide back included; the tap count starts again (Roel, 2026-12-24).
+
+**Alternatives**
+- **3 seconds (chosen):** "I also want the site to 'heal' faster".
+- About 5 seconds (record 4, the first version).
+
+**Replaces** [record 4](#4-when-does-the-cracked-logo-heal). **Why:** Roel's wish. **Undo:** easy, one number.
+
+## 14. How do you leave the nerd version?
+
+**Decision:** Esc, and a tappable `> /exit` in the same corner as the X was, looking like a terminal command: a red `>` and white `/exit` in the mono font (Roel, 2026-12-24).
+
+**Alternatives**
+- **`> /exit` (chosen):** his wish.
+- The X (record 9, the first version).
+
+**Replaces** the X in [record 9](#9-how-do-you-leave-the-nerd-version). **Why:** "the 'cross' should be replaced with a tappable '/exit' command (visualized, like in a terminal)". **Undo:** easy.
+
+## 15. How do you speed up the show?
+
+**Decision:** holding the mouse button or a finger down for 300 ms or longer plays everything 4 times as fast; a single tap or click skips, as before (Roel, 2026-12-24).
+
+**Alternatives**
+- **Both (chosen):** "can you speed up the animation instead of skipping it entirely? A single tap or click can definitely skip it".
+- Only skipping (record 6, the first version).
+
+**Adds to** [record 6](#6-how-fast-does-the-show-go). **Why:** Roel's wish. **Undo:** easy.
+
+## 16. What breaks besides the logo?
+
+**Decision:** on the first tap, 4 to 6 words on the first screen switch to the nerd version's mono font (at least one in the header, one below it) and the line between header and body turns into `---` in 2 places; the second tap adds more (10 to 14 words and 5 places in total). Nothing moves, and all of it heals within 3 seconds (Roel, 2026-12-24).
+
+**Alternatives**
+- **Words and line (chosen):** his wish.
+- Only the logo (the first version).
+
+**Why:** "there be some more 'glitches' in places (where the font changes to the same mono as on the other, and/or the separation line between the header and body turns into '---' in some places)". **Undo:** easy.
+
+## 17. What does the show type?
+
+**Decision:** `Congratulations... You figured it out!`, all in white, then `What did I tell you?!` in the red with glow on a line of its own, and after a short pause the drawing starts (Roel, 2026-12-24).
+
+**Alternatives**
+- **Both sentences (chosen):** his wish.
+- "Congratulations... You figured it out.", second part in red (the first version).
+
+**Why:** "I also want the text to say: 'Congratulations... You figured it out!' (in white). And then: 'What did I tell you?!', after which it starts." **Undo:** easy.
+
+## 18. How much space is above the cursor on the nerd page?
+
+**Decision:** two empty lines between the last line of Contact and the cursor (Roel, 2026-12-24).
+
+**Alternatives**
+- **Two empty lines (chosen):** his wish.
+- None (the first version).
+
+**Why:** "There should also be some more space in the nerd mode between the 'cursor' in the chat and the bottom of the 'contact' block." **Undo:** easy.
