@@ -184,7 +184,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         }
     }
 
-    // Each card and row shows its project's own logo, or the line icon when it has none (R7, R8).
+    // Each card and row shows its project's own logo, or the line icon when it has none.
     [Fact]
     public async Task Home_CardsAndRowsShowTheirOwnLogo()
     {
