@@ -540,7 +540,9 @@ function openNerdVersion() {
         clearTimeout(holdTimer);
         holdTimer = setTimeout(() => {
             holding = true;
-            setRate(holdRate);
+            // The drawing can end during the wait; draw() has then set the rate back to 1.
+            if (!done)
+                setRate(holdRate);
         }, holdMs);
     };
     const endHold = () => {
