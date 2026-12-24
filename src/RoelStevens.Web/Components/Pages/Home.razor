@@ -79,7 +79,7 @@
                 <li><a href="mailto:@Profile.Email"><Icon Name="IconName.Mail" Size="20" />@Profile.Email</a></li>
                 @foreach (var link in Profile.Links)
                 {
-                    <li><a href="@link.Url" rel="noopener noreferrer"><Icon Name="link.Icon" Size="20" />@link.Label</a></li>
+                    <li><a href="@link.Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="link.Icon" Size="20" />@link.Label</a></li>
                 }
             </ul>
             @((MarkupString)"<!--/email_off-->")

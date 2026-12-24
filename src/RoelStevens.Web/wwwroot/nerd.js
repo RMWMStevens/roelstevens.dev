@@ -12,11 +12,28 @@ const holdRate = 4;
 const crackSectors = 7;
 const crackRing = 0.45;
 const hitX = 0.56, hitY = 0.44;
+// What the first and the second tap break. Words: the share of the words on the first screen in the
+// nerd mono font; of those, `noisy` get symbols in place of `letters` of their letters, and `hot`
+// are red. Water: the share of the line as ---. Cards: how many get an edge. Strips of the page,
+// at most `high` px tall, slide sideways by `shift` px.
+const damage = [
+    { words: 0.15, noisy: 0.4, letters: 0.25, hot: 0.15, water: 0.35, cards: 1, strips: 3, high: 30, shift: [8, 16], alarm: 'alarm faint' },
+    { words: 0.4, noisy: 0.5, letters: 0.3, hot: 0.15, water: 0.9, cards: Infinity, strips: 7, high: 46, shift: [14, 44], alarm: 'alarm' },
+];
+const noise = '#%@$&*/\\=+<>?!01';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const brand = document.querySelector('.home .brand');
 const bar = document.querySelector('header.band');
 const random = (low, high) => low + Math.random() * (high - low);
+
+function shuffle(list) {
+    for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+}
 
 function element(tag, className, parent, text = '') {
     const made = document.createElement(tag);
@@ -78,7 +95,9 @@ function copyOfPage(pageWidth) {
                 twin.children[i].hidden = true;
             }
         });
-        twin.removeAttribute('id');
+        for (const named of [twin, ...twin.querySelectorAll('[id]')]) {
+            named.removeAttribute('id');
+        }
         copy.append(twin);
     }
     return copy;
@@ -116,10 +135,10 @@ function healLogo() {
     broken?.remove();
     broken = null;
     brand.classList.remove('gone');
-    healGlitches();
+    healDamage();
 }
 
-/* ---------- The glitches: words in the nerd mono font, and --- over the water ---------- */
+/* ---------- The damage: broken words, --- over the water, card edges and torn strips ---------- */
 
 // Each parent whose text a glitch split keeps its original child nodes and their text,
 // so healing puts the exact HTML back.
@@ -135,10 +154,12 @@ function glitchCandidates() {
                 const parent = node.parentElement;
                 if (!parent || !node.textContent.trim())
                     return NodeFilter.FILTER_REJECT;
-                if (parent.closest('.glitch, button, .water, script, style'))
+                if (parent.closest('.glitch, button, .water, .ascii-edge, script, style'))
                     return NodeFilter.FILTER_REJECT;
-                // Only what is rendered; the word check below sees the first screen, where a tap scrolls to.
-                if (!parent.getClientRects().length)
+                // Only what is rendered and starts on the first screen, where a tap scrolls to: the
+                // words of the rest of the page need no measuring.
+                const box = parent.getClientRects()[0];
+                if (!box || box.top + scrollY > innerHeight)
                     return NodeFilter.FILTER_REJECT;
                 return NodeFilter.FILTER_ACCEPT;
             },
@@ -161,71 +182,148 @@ function glitchCandidates() {
 }
 
 // Picks words at random, one in the header and one below it first.
-function pickWords(wanted) {
-    const candidates = glitchCandidates();
-    for (let i = candidates.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-    }
+function pickWords(candidates, wanted) {
+    shuffle(candidates);
     const first = [candidates.find(c => c.inHeader), candidates.find(c => !c.inHeader)].filter(Boolean);
-    return [...first, ...candidates.filter(c => !first.includes(c))].slice(0, wanted);
+    return [...first, ...candidates.filter(c => !first.includes(c))].slice(0, Math.max(0, wanted));
 }
 
-// Wraps one word in a .glitch span and compensates its width, so nothing on the page moves.
-function glitchWord({ node, start, end, word }) {
+// Symbols in place of some letters of a word, at least one.
+function noiseFor(word, share) {
+    const letters = [...word];
+    for (const place of shuffle([...letters.keys()]).slice(0, Math.max(1, Math.round(letters.length * share)))) {
+        letters[place] = noise[Math.floor(Math.random() * noise.length)];
+    }
+    return letters.join('');
+}
+
+// Wraps one word in a span of its own.
+function wrapWord({ node, start, end, word }) {
     const parent = node.parentElement;
     if (!glitchSaved.has(parent)) {
         glitchSaved.set(parent, [...parent.childNodes].map(child => ({ node: child, data: child.nodeType === Node.TEXT_NODE ? child.data : null })));
     }
-    const range = document.createRange();
-    range.setStart(node, start);
-    range.setEnd(node, end);
-    const width = range.getBoundingClientRect().width;
     node.splitText(end);
     const held = node.splitText(start);
-    const span = element('span', 'glitch', null, word);
+    const span = element('span', '', null, word);
     held.replaceWith(span);
-    // The mono font must keep the word's width (measured: at most 0.03 px off). A zero line height
-    // keeps its taller metrics from growing the line box; the block's own strut keeps the line whole.
-    span.style.letterSpacing = `${(width - span.getBoundingClientRect().width) / word.length}px`;
-    span.style.lineHeight = '0';
+    return span;
 }
 
-function applyGlitches(wanted) {
+function breakWords({ words, noisy, letters, hot }) {
+    const candidates = glitchCandidates();
+    const have = [...document.querySelectorAll('body > header .glitch, body > main .glitch')];
+    // The shares count both taps, so the second tap keeps what the first one broke.
+    const broken = Math.round((candidates.length + have.length) * words);
+    const picks = pickWords(candidates, broken - have.length);
+    const toNoise = Math.round(broken * noisy) - have.filter(span => span.classList.contains('noisy')).length;
+    const toHot = Math.round(broken * hot) - have.filter(span => span.classList.contains('hot')).length;
+    shuffle([...picks]).forEach((pick, i) => {
+        pick.noisy = i < toNoise;
+        pick.hot = pick.noisy && i < toHot;
+    });
     // Group the picks by text node and cut the last word first, so the offsets stay valid.
     const byNode = new Map();
-    for (const pick of pickWords(wanted)) {
+    for (const pick of picks) {
         if (!byNode.has(pick.node)) {
             byNode.set(pick.node, []);
         }
         byNode.get(pick.node).push(pick);
     }
-    for (const words of byNode.values()) {
-        words.sort((a, b) => b.start - a.start);
-        for (const word of words) {
-            glitchWord(word);
+    const made = [];
+    for (const group of byNode.values()) {
+        group.sort((a, b) => b.start - a.start);
+        for (const pick of group) {
+            made.push([wrapWord(pick), pick]);
         }
     }
+    // The mono font must keep the word's width, so nothing on the page moves. The widths are read
+    // from the spans before and after the font changes, as WebKit rounds the width of a text range
+    // to whole pixels, and in batches, so the page is laid out twice and not once per word.
+    const widthOf = ([span]) => span.getBoundingClientRect().width;
+    const own = made.map(widthOf);
+    for (const [span] of made) {
+        span.className = 'glitch';
+    }
+    const mono = made.map(widthOf);
+    made.forEach(([span, pick], i) => {
+        span.style.letterSpacing = `${(own[i] - mono[i]) / pick.word.length}px`;
+        // A zero line height keeps the taller metrics of the mono font from growing the line box; the
+        // block's own strut keeps the line whole.
+        span.style.lineHeight = '0';
+        if (pick.noisy) {
+            span.classList.add('noisy');
+            span.classList.toggle('hot', pick.hot);
+            span.dataset.noise = noiseFor(pick.word, letters);
+        }
+    });
 }
 
-// Lays --- over the water line, in places spread over its width.
-function glitchWater(total) {
+// Lays --- over the water line, in slots spread over its width.
+function breakWater(share) {
     const water = document.querySelector('.water');
-    const dashes = [...water.querySelectorAll('.dash')];
-    for (let i = dashes.length; i < total; i++) {
-        let left = random(2, 90);
-        for (let tries = 0; tries < 10 && dashes.some(other => Math.abs(parseFloat(other.style.left) - left) < 8); tries++) {
-            left = random(2, 90);
-        }
+    const probe = element('span', 'dash', water, '---');
+    const places = Math.max(2, Math.floor(water.clientWidth / (probe.offsetWidth + 4)));
+    probe.remove();
+    const used = [...water.querySelectorAll('.dash')].map(dash => Number(dash.dataset.place));
+    const free = shuffle([...Array(places).keys()].filter(place => !used.includes(place)));
+    for (const place of free.slice(0, Math.max(0, Math.round(places * share) - used.length))) {
+        const left = place / (places - 1) * 100;
         const dash = element('span', 'dash', water, '---');
+        dash.dataset.place = place;
         dash.style.left = `${left}%`;
         // Shifted back by the same share of its own width, so it never sticks out past the line.
         dash.style.translate = `-${left}%`;
-        dashes.push(dash);
     }
 }
 
-function healGlitches() {
+// Draws the edge of cards on the first screen in the letters of the nerd version: +-----+
+function breakCards(count) {
+    const onScreen = [...document.querySelectorAll('body > main .panel')].filter(card => card.getBoundingClientRect().top + scrollY < innerHeight);
+    const whole = shuffle(onScreen.filter(card => !card.querySelector(':scope > .ascii-edge')));
+    const picked = whole.slice(0, Math.max(0, count - (onScreen.length - whole.length)));
+    if (!picked.length)
+        return;
+    const sizes = picked.map(card => [card.clientWidth, card.clientHeight]);
+    const lineHeight = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const edges = picked.map(card => element('span', 'ascii-edge', card));
+    const probe = element('span', '', edges[0], '0'.repeat(50)), letter = probe.getBoundingClientRect().width / 50;
+    probe.remove();
+    edges.forEach((edge, i) => {
+        const [width, height] = sizes[i], cols = Math.floor(width / letter), rows = Math.floor(height / lineHeight);
+        const end = `+${'-'.repeat(cols - 2)}+`;
+        edge.setAttribute('aria-hidden', 'true');
+        edge.textContent = [end, ...Array(rows - 2).fill(`|${' '.repeat(cols - 2)}|`), end].join('\n');
+        edge.style.letterSpacing = `${width / cols - letter}px`;
+        edge.style.lineHeight = `${height / rows}px`;
+    });
+}
+
+// Strips of the page slide sideways, as in a torn picture, and red comes in from the edges.
+function tear({ strips, high, shift: [least, most], alarm }) {
+    const pageWidth = document.documentElement.clientWidth, step = innerHeight / strips;
+    // All copies first: a strip in the page would make the next copy lay out the page again.
+    const copies = Array.from({ length: strips }, () => copyOfPage(pageWidth));
+    copies.forEach((copy, i) => {
+        const height = random(14, high), top = Math.max(0, (i + random(0.15, 0.85)) * step - height / 2);
+        const strip = element('div', 'tear', document.body);
+        strip.setAttribute('aria-hidden', 'true');
+        Object.assign(strip.style, { top: `${top}px`, height: `${height}px` });
+        copy.style.translate = `${(i % 2 ? 1 : -1) * random(least, most)}px ${-top}px`;
+        strip.append(copy);
+    });
+    element('div', alarm, document.body).setAttribute('aria-hidden', 'true');
+}
+
+// The strips and the red lie over the page; they go before the next tap and when it heals.
+function removeTear() {
+    for (const part of document.querySelectorAll('body > .tear, body > .alarm')) {
+        part.remove();
+    }
+}
+
+function healDamage() {
+    removeTear();
     for (const [parent, saved] of glitchSaved) {
         for (const { node, data } of saved) {
             if (data !== null) {
@@ -235,8 +333,8 @@ function healGlitches() {
         parent.replaceChildren(...saved.map(({ node }) => node));
     }
     glitchSaved.clear();
-    for (const dash of document.querySelector('.water').querySelectorAll('.dash')) {
-        dash.remove();
+    for (const part of document.querySelectorAll('body > header .dash, body > main .ascii-edge')) {
+        part.remove();
     }
 }
 
@@ -252,16 +350,20 @@ function hit(event) {
     clicks++;
     scrollTo({ top: 0, behavior: calm.matches || clicks === clicksToBreak ? 'instant' : 'smooth' });
     clearTimeout(healing);
+    // Before the next copies of the page are made, for the next strips or for the void.
+    removeTear();
     if (clicks === 1) {
         breakLogo();
     }
     if (clicks < clicksToBreak) {
-        // The first two taps also break words and the water line; the second tap adds more.
-        const have = clicks === 1 ? 0 : document.querySelectorAll('.glitch').length;
-        const wanted = clicks === 1 ? Math.floor(random(4, 7)) : Math.floor(random(10, 15));
-        applyGlitches(wanted - have);
-        glitchWater(clicks === 1 ? 2 : 5);
+        // The first two taps also break the rest of the page; the second tap adds more.
+        const tap = damage[clicks - 1];
+        breakWords(tap);
+        breakWater(tap.water);
+        breakCards(tap.cards);
         moveShards(clicks);
+        // Last, so the strips show the page as it now is.
+        tear(tap);
         shake(clicks * 5);
         healing = setTimeout(() => {
             // The pieces slide back first; the transition is in the style sheet.
@@ -473,6 +575,10 @@ function openNerdVersion() {
     said.setAttribute('role', 'status');
     const stage = element('div', 'stage', dialog);
     stage.setAttribute('aria-hidden', 'true');
+    // The page is inert behind the dialog, so the links here need their own copy of its new-tab hint.
+    const newTab = element('p', '', dialog, document.getElementById('new-tab').textContent);
+    newTab.id = 'nerd-new-tab';
+    newTab.hidden = true;
 
     const { left, width } = brand.getBoundingClientRect(), middle = left + width / 2;
     // Before the lock below removes the page's scrollbar: the copies must keep the page's width,
@@ -718,6 +824,11 @@ function openNerdVersion() {
                     link = element('a', 'link', layer);
                     link.href = source.href;
                     link.rel = source.rel;
+                    // As on the page: a link to another site opens a new tab and says so.
+                    if (source.target) {
+                        link.target = source.target;
+                        link.setAttribute('aria-describedby', newTab.id);
+                    }
                     link.setAttribute('aria-label', (source.querySelector('h3, strong') ?? source).textContent.trim());
                     linkElements.set(source, link);
                 }

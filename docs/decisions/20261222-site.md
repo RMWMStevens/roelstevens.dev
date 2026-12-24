@@ -163,3 +163,14 @@ Source: the base of the site; only Roel's decisions are here, from the autopilot
 - The button plus the browser's language: a redirect, and English needs `/en` too.
 
 **Why:** Roel gave no reason. **Undo:** easy.
+
+## 17. Which links open in a new tab?
+
+**Decision:** all links to other sites and to the API description, on every page and in the nerd version; not the mail address, and not the logo and Home on the other pages (chosen by Roel, 2026-12-24; also the advice).
+
+**Alternatives**
+- **Not mail and Home (chosen, the advice):** mail opens the mail program as before, Home goes back in the same tab.
+- Home too, not mail: each click on Home opens a second copy of the site.
+- Really every link: mail in a new tab can leave an empty tab behind (reported for Firefox, not tested).
+
+**Why:** "a clicked link should open in a new tab"; for the two exceptions Roel gave no reason. **Undo:** easy.
