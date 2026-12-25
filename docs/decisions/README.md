@@ -35,3 +35,4 @@ When a later record replaces one, the old record gets a line `**Replaced by** {l
 | [20261223-nerd-version.md](20261223-nerd-version.md) | The hidden nerd version of the home page |
 | [20261223-wiki-from-docs.md](20261223-wiki-from-docs.md) | The wiki generated from the docs, on each push to main that changes them |
 | [20261223-app-logos.md](20261223-app-logos.md) | The project logos on the home page |
+| [20261225-app-pages.md](20261225-app-pages.md) | A page per app: where the cards go, addresses, pictures, texts |

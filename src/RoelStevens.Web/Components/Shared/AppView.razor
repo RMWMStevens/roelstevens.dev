@@ -1,0 +1,96 @@
+@* The body of an app's page. Each small picture is a button that opens the whole picture in a
+   popover: the browser opens and closes it, without a script. *@
+<div class="about">
+    <section>
+        <h2>What it is</h2>
+        <p>@Page.What</p>
+    </section>
+    <section>
+        <h2>@Page.WhyHeading</h2>
+        <p>@Page.Why</p>
+    </section>
+</div>
+
+<dl class="panel facts three">
+    @foreach (var fact in Page.Facts)
+    {
+        <div>
+            <dt>@fact.Title</dt>
+            <dd>@fact.Text</dd>
+        </div>
+    }
+</dl>
+
+<section>
+    <h2>What it does</h2>
+    @if (Page.PictureNote is not null)
+    {
+        <p class="made-up">@Page.PictureNote</p>
+    }
+    <ul class="features">
+        @foreach (var (number, feature) in Page.Features.Index())
+        {
+            <li class="panel feature">
+                <div class="shots">
+                    @foreach (var (index, picture) in feature.Pictures.Index())
+                    {
+                        <button type="button" class="picture @Shape(picture)" popovertarget="@PopupId(number, index)" aria-label="Show larger: @picture.Alt">
+                            <img src="@Address(picture)" alt="" width="@picture.Width" height="@picture.Height" loading="lazy" />
+                        </button>
+                    }
+                </div>
+                <div class="text">
+                    <h3>@feature.Title</h3>
+                    <p>@feature.Text</p>
+                </div>
+            </li>
+        }
+    </ul>
+</section>
+
+@if (Page.Example is { } example)
+{
+    <section>
+        <h2>Try it</h2>
+        <pre class="console"><code><b>@example.Command</b>@example.Caption</code></pre>
+    </section>
+}
+
+<section>
+    <h2>How it works</h2>
+    <ul class="panel how">
+        @foreach (var item in Page.How)
+        {
+            <li>
+                <h3>@item.Title</h3>
+                <p>@item.Text</p>
+            </li>
+        }
+    </ul>
+</section>
+
+@foreach (var (number, feature) in Page.Features.Index())
+{
+    @foreach (var (index, picture) in feature.Pictures.Index())
+    {
+        <div id="@PopupId(number, index)" class="whole" popover role="dialog" aria-label="@feature.Title">
+            <div class="bar">
+                @feature.Title
+                <button type="button" popovertarget="@PopupId(number, index)" popovertargetaction="hide" aria-label="Close" autofocus><Icon Name="IconName.Close" /></button>
+            </div>
+            <img class="@Shape(picture)" src="@Address(picture)" alt="@picture.Alt" width="@picture.Width" height="@picture.Height" loading="lazy" />
+        </div>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public AppPage Page { get; set; } = null!;
+
+    private static string Shape(AppPicture picture) => picture.Height > picture.Width ? "tall" : "wide";
+
+    private string PopupId(int feature, int picture) => $"{Page.Slug}-{feature}-{picture}";
+
+    // The fingerprinted address of a picture in wwwroot/pictures.
+    private string Address(AppPicture picture) => "/" + Assets[$"pictures/{Page.Slug}/{picture.File}"];
+}

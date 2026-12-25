@@ -185,8 +185,7 @@ dl {
     overflow-wrap: anywhere;
 }
 
-.links,
-.tools {
+.links {
     display: flex;
     flex-wrap: wrap;
     align-self: start;
@@ -194,8 +193,7 @@ dl {
 }
 
 .links a,
-.back,
-.language {
+.back {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -210,8 +208,7 @@ dl {
 }
 
 .links a:hover,
-.back:hover,
-.language:hover {
+.back:hover {
     background: var(--soft-hover);
 }
 
@@ -375,18 +372,13 @@ section {
     overflow-wrap: anywhere;
 }
 
-/* The low line height keeps a name with a state under it as high as the logo, so the cards line up. */
+/* The low line height keeps the name no higher than the logo, so the cards line up. */
 .app h3 {
     font-size: 1.375rem;
     line-height: 1.2;
 }
 
-.app .status {
-    display: block;
-}
-
-/* The state of an app that is not finished, and the technologies of a work row. */
-.status,
+/* The technologies of a work row. */
 .foot {
     color: var(--muted);
     font-size: 0.875rem;
@@ -630,7 +622,7 @@ dd a:focus-visible {
         margin-bottom: 0;
     }
 
-    .home .tools {
+    .home .links {
         grid-column: 1 / -1;
         grid-row: 3;
         margin-top: 1rem;
@@ -728,61 +720,345 @@ dd a:focus-visible {
     }
 }
 
-.language {
-    margin-left: auto;
-    border: 0;
-    font-family: inherit;
-    line-height: inherit;
-    cursor: pointer;
+/* A card or row is still one link. The GitHub icon is a second link on top of it, left of the arrow. */
+.apps li,
+.rows li {
+    position: relative;
 }
 
-.language .short {
-    display: none;
+.app .arrow,
+.row .arrow {
+    margin-left: 2.75rem;
 }
 
-/* A thin edge keeps the blue of the flag apart from the button. */
-.flag {
-    flex: none;
-    border-radius: 2px;
-    outline: 1px solid var(--muted);
-}
-
-.soon {
-    margin: auto;
-    padding: 0.625rem 1rem;
-    border: 1px solid var(--muted);
+.repo {
+    position: absolute;
+    right: 3rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
     border-radius: 10px;
+    color: var(--text);
+}
+
+.apps .repo {
+    top: 1.625rem;
+}
+
+.rows .repo {
+    top: calc(50% - 22px);
+}
+
+.repo:hover {
+    background: var(--soft-hover);
+}
+
+.repo:focus-visible {
+    outline-offset: -3px;
+}
+
+/* The top of an app page: the logo next to the name, and the button to GitHub. */
+.title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+}
+
+.title h1 {
+    flex: 1;
+    min-width: min(100%, 12rem);
+    font-size: clamp(1.75rem, 5vw, 3rem);
+}
+
+.title .links {
+    align-self: center;
+}
+
+.title .logo,
+.title .glyph {
+    width: 4rem;
+    height: 4rem;
+}
+
+/* What the app is, and why it is there. */
+.about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2.5rem;
+    margin-bottom: 2rem;
+}
+
+.about section {
+    margin: 0;
+}
+
+.about h2 {
+    margin-bottom: 0.5rem;
+}
+
+/* Says that the data in the pictures is made up. */
+.made-up {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+}
+
+.facts.three {
+    grid-template-columns: repeat(3, 1fr);
+    margin-bottom: 2.5rem;
+}
+
+/* The features: a small picture with its text below it, three next to each other, or two by two. */
+.features {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+}
+
+.feature {
+    grid-column: span 2;
+}
+
+.features:not(:has(.tall)):has(> :nth-child(4)) > .feature {
+    grid-column: span 3;
+}
+
+/* One feature, or one with many pictures, takes the whole row. */
+.features > .feature:only-child,
+.features > .feature:has(.picture + .picture) {
+    grid-column: 1 / -1;
+}
+
+.shots {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem 1rem 0;
+}
+
+/* A small picture is a button that opens the whole picture. */
+.picture {
+    display: block;
+    flex: 1;
+    align-self: flex-start;
+    min-width: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: none;
+    cursor: zoom-in;
+}
+
+.picture:hover {
+    border-color: var(--text);
+}
+
+/* Every wide picture gets the same shape, so the texts below them line up. The popup shows all of it. */
+.picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 3;
+    border-radius: 7px;
+    object-fit: cover;
+    object-position: top left;
+}
+
+.picture.tall img,
+.feature:only-child .picture img {
+    aspect-ratio: auto;
+}
+
+.picture.tall:only-child {
+    max-width: 11rem;
+}
+
+.feature:only-child .picture {
+    max-width: 38rem;
+}
+
+.feature .text {
+    padding: 1rem;
+}
+
+.feature h3,
+.how h3 {
+    margin-bottom: 0.25rem;
+}
+
+.feature p,
+.how p {
+    color: var(--muted);
+}
+
+.how li {
+    padding: 1.125rem 1.25rem;
+}
+
+.how li + li {
+    border-top: 1px solid var(--line);
+}
+
+/* The popup with the whole picture. The browser opens and closes it, without a script. */
+.whole {
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 0;
+    border-radius: 12px;
     background: var(--tile);
     color: var(--text);
+}
+
+.whole::backdrop {
+    background: rgb(5 12 28 / 80%);
+}
+
+.whole img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 2rem - 56px);
+    margin: 0 auto;
+}
+
+/* The close button stays in view while a big picture scrolls. */
+.whole .bar {
+    position: sticky;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    margin: 0;
+    padding: 0 0.375rem 0 1rem;
+    background: var(--tile);
     font-weight: 600;
 }
 
-/* A browser without popovers cannot show and hide the message, so it gets no button. */
+.whole button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.whole button:hover {
+    background: var(--soft-hover);
+}
+
+/* A browser without popovers would show every whole picture on the page. */
 @supports not selector(:popover-open) {
-    .language,
-    .soon {
+    .whole {
         display: none;
+    }
+
+    .picture {
+        cursor: default;
     }
 }
 
-/* Right below the button, or above it when there is no room below. A browser that cannot do this
-   shows it in the middle of the screen. */
-@supports (position-area: bottom span-left) {
-    .soon {
-        inset: auto;
-        margin: 0.5rem 0;
-        position-area: bottom span-left;
-        position-try-fallbacks: flip-block;
+@media (max-width: 56rem) {
+    .features:not(:has(.tall)) > .feature {
+        grid-column: span 3;
+    }
+
+    /* The last of three takes the row, with its picture next to its text. */
+    .features:not(:has(.tall)) > .feature:nth-child(3):last-child {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+    }
+
+    .feature:nth-child(3):last-child .shots {
+        padding: 1rem;
+    }
+
+    .shots:has(.picture + .picture) {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
     }
 }
 
 @media (max-width: 40rem) {
-    .language .long {
-        display: none;
+    /* The icon goes below the arrow, so the text keeps its width. */
+    .rows .row {
+        align-items: flex-start;
     }
 
-    .language .short {
-        display: inline;
+    .row .arrow {
+        margin-left: 0;
+    }
+
+    .rows .repo {
+        top: auto;
+        right: 0.375rem;
+        bottom: 0.5rem;
+    }
+
+    .title .logo,
+    .title .glyph {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    .about,
+    .facts.three {
+        grid-template-columns: 1fr;
+    }
+
+    .features {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .features > .feature,
+    .features:not(:has(.tall)) > .feature {
+        grid-column: 1 / -1;
+    }
+
+    .features:not(:has(.tall)) > .feature:nth-child(3):last-child {
+        display: block;
+    }
+
+    .feature:nth-child(3):last-child .shots {
+        padding: 1rem 1rem 0;
+    }
+
+    /* A phone picture stands next to its text. With large text there is no room for both, and the text goes below. */
+    .features > .feature:has(.tall:only-child) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .features > .feature:has(.tall:only-child) .shots {
+        flex: 0 0 7.5rem;
+        padding: 1rem 0 1rem 1rem;
+    }
+
+    .features > .feature:has(.tall:only-child) .text {
+        flex: 1 1 9rem;
+    }
+
+    /* Fitted to a phone, a wide picture would stay as small as it was. In the popup it is wider than the screen, and scrolls. */
+    .whole img.wide {
+        width: 56rem;
+        max-width: none;
+        max-height: none;
     }
 }
 

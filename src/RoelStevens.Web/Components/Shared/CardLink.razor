@@ -1,8 +1,19 @@
-@* A card or row is one link with an arrow, to another site: it opens in a new tab. *@
-<a class="@Class" href="@Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab">
-    @ChildContent
-    <Icon Name="IconName.Arrow" Class="arrow" />
-</a>
+@* A card or row is one link with an arrow. A page of this site opens in the same tab, another
+   site in a new one. *@
+@if (Url.StartsWith('/'))
+{
+    <a class="@Class" href="@Url">
+        @ChildContent
+        <Icon Name="IconName.Forward" Class="arrow" />
+    </a>
+}
+else
+{
+    <a class="@Class" href="@Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab">
+        @ChildContent
+        <Icon Name="IconName.Arrow" Class="arrow" />
+    </a>
+}
 
 @code {
     [Parameter, EditorRequired]

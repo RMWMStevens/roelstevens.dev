@@ -7,58 +7,75 @@
 @inject IApiDescriptionGroupCollectionProvider ApiDescriptions
 @inject NavigationManager Navigation
 
-@if (_project is not null)
+@* One address for an app's page and a project's API page. When both have the slug, the app
+   comes first and the API part follows it. *@
+@if (_app is not null || _project is not null)
 {
-    <PageTitle>@_project.Name · @Profile.Name</PageTitle>
+    var name = _app?.Name ?? _project!.Name;
 
-    <PageFrame Title="@_project.Name">
-        <p class="intro">@_project.Description</p>
+    <PageTitle>@name · @Profile.Name</PageTitle>
 
-        <dl class="panel facts">
-            <div>
-                <dt>Base URL</dt>
-                <dd><code>@_baseUrl</code></dd>
-            </div>
-            <div>
-                <dt>OpenAPI</dt>
-                <dd><a href="@OpenApiPath" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab">@OpenApiPath</a></dd>
-            </div>
-        </dl>
-
-        <section>
-            <h2>Endpoints</h2>
-            @if (_endpoints.Count == 0)
-            {
-                <p class="muted">This project has no endpoints yet.</p>
-            }
-            else
-            {
-                <div class="panel">
-                    <ul class="endpoints">
-                        @foreach (var endpoint in _endpoints)
-                        {
-                            <li>
-                                <span class="method">@endpoint.Method</span>
-                                <code>@endpoint.Path</code>
-                                <span class="access">
-                                    <Icon Name="@(endpoint.IsPublic ? IconName.Globe : IconName.Key)" Size="18" />
-                                    @(endpoint.IsPublic ? "Public" : "API key")
-                                </span>
-                                <p>@endpoint.Summary</p>
-                            </li>
-                        }
-                    </ul>
-                    <p class="note">Endpoints marked "API key" need a key in the <code>@ApiKeyDefaults.HeaderName</code> header.</p>
-                </div>
-            }
-        </section>
-
-        @if (_project.Example is { } example)
+    <PageFrame Title="@name" App="_app" Description="@_app?.Summary">
+        @if (_app is not null)
         {
+            <AppView Page="_app" />
+        }
+
+        @if (_project is not null)
+        {
+            if (_app is not null)
+            {
+                <h2>API</h2>
+            }
+
+            <p class="intro">@_project.Description</p>
+
+            <dl class="panel facts">
+                <div>
+                    <dt>Base URL</dt>
+                    <dd><code>@_baseUrl</code></dd>
+                </div>
+                <div>
+                    <dt>OpenAPI</dt>
+                    <dd><a href="@OpenApiPath" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab">@OpenApiPath</a></dd>
+                </div>
+            </dl>
+
             <section>
-                <h2>Try it</h2>
-                <pre class="console"><code><b>curl "@(_baseUrl + example.Path)"</b>@example.Response</code></pre>
+                <h2>Endpoints</h2>
+                @if (_endpoints.Count == 0)
+                {
+                    <p class="muted">This project has no endpoints yet.</p>
+                }
+                else
+                {
+                    <div class="panel">
+                        <ul class="endpoints">
+                            @foreach (var endpoint in _endpoints)
+                            {
+                                <li>
+                                    <span class="method">@endpoint.Method</span>
+                                    <code>@endpoint.Path</code>
+                                    <span class="access">
+                                        <Icon Name="@(endpoint.IsPublic ? IconName.Globe : IconName.Key)" Size="18" />
+                                        @(endpoint.IsPublic ? "Public" : "API key")
+                                    </span>
+                                    <p>@endpoint.Summary</p>
+                                </li>
+                            }
+                        </ul>
+                        <p class="note">Endpoints marked "API key" need a key in the <code>@ApiKeyDefaults.HeaderName</code> header.</p>
+                    </div>
+                }
             </section>
+
+            if (_project.Example is { } example)
+            {
+                <section>
+                    <h2>Try it</h2>
+                    <pre class="console"><code><b>curl "@(_baseUrl + example.Path)"</b>@example.Response</code></pre>
+                </section>
+            }
         }
     </PageFrame>
 }
@@ -67,6 +84,7 @@
     [Parameter]
     public string Slug { get; set; } = string.Empty;
 
+    private AppPage? _app;
     private ProjectInfo? _project;
     private string _baseUrl = string.Empty;
     private IReadOnlyList<(string Method, string Path, bool IsPublic, string? Summary)> _endpoints = [];
@@ -75,9 +93,14 @@
 
     protected override void OnInitialized()
     {
+        AppPages.TryGet(Slug, out _app);
         if (!Registry.TryGet(Slug, out var project))
         {
-            Navigation.NotFound();
+            if (_app is null)
+            {
+                Navigation.NotFound();
+            }
+
             return;
         }
 

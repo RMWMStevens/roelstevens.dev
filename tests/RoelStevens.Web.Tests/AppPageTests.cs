@@ -1,0 +1,276 @@
+using System.Buffers.Binary;
+using System.Text;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.TestHost;
+using RoelStevens.Web.Content;
+using RoelStevens.Web.Hosting;
+using RoelStevens.Web.Tests.Support;
+using HelloProject = RoelStevens.Projects.Hello.HelloProject;
+
+namespace RoelStevens.Web.Tests;
+
+public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactory>
+{
+    private const int MaxPictureBytes = 350 * 1024;
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public static TheoryData<string> Slugs => new(AppPages.All.Select(app => app.Slug));
+
+    [Fact]
+    public void Pages_AreTheFiveApps_WithAddressesWithoutHyphens()
+    {
+        Assert.Equal(
+            ["rsvp", "networth", "windowsinstallautomation", "tnhealthportal", "screendimmer"],
+            AppPages.All.Select(app => app.Slug));
+        Assert.All(AppPages.All, app => Assert.Matches("^[a-z]+$", app.Slug));
+    }
+
+    [Theory]
+    [MemberData(nameof(Slugs))]
+    public async Task Page_HasItsPartsInOrder(string slug)
+    {
+        var app = App(slug);
+        var html = await GetHtmlAsync(app.Path);
+
+        // The logo, or the icon of an app without one, comes before the name.
+        var mark = app.Logo is null ? "<span class=\"glyph\">" : "<img class=\"logo\"";
+        List<string> parts = [mark, "<h1>", ">GitHub</a>", "<h2>What it is</h2>", $"<h2>{app.WhyHeading}</h2>", "<dl class=\"panel facts three\">", "<h2>What it does</h2>"];
+        if (app.Example is not null)
+        {
+            parts.Add("<h2>Try it</h2>");
+        }
+
+        parts.Add("<h2>How it works</h2>");
+
+        var positions = parts.Select(part => html.IndexOf(part, StringComparison.Ordinal)).ToList();
+        Assert.All(parts.Zip(positions), part => Assert.True(part.Second >= 0, $"The page has no {part.First}."));
+        Assert.Equal(positions.Order(), positions);
+        Assert.Equal(app.Example is not null, html.Contains("<h2>Try it</h2>", StringComparison.Ordinal));
+        Assert.Equal(app.WhyHeading, app.Name == "TN.HealthPortal" ? "Why we made it" : "Why I made it");
+    }
+
+    [Theory]
+    [MemberData(nameof(Slugs))]
+    public async Task Page_ShowsEveryText(string slug)
+    {
+        var app = App(slug);
+
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(app.Path));
+
+        var texts = new[] { app.What, app.Why, app.PictureNote, app.Example?.Caption, app.Example?.Command }
+            .Concat(app.Facts.Concat(app.How).SelectMany(item => new[] { item.Title, item.Text }))
+            .Concat(app.Features.SelectMany(feature => new[] { feature.Title, feature.Text }))
+            .OfType<string>();
+        Assert.All(texts, text => Assert.Contains(text, html, StringComparison.Ordinal));
+        Assert.Contains($"href=\"{app.GitHub}\" target=\"_blank\"", html, StringComparison.Ordinal);
+        // A long name can break between its words.
+        Assert.Contains(app.Name, Regex.Replace(Regex.Match(html, "<h1>(.*?)</h1>", RegexOptions.Singleline).Groups[1].Value, "<wbr ?/?>|\\s", string.Empty), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task WindowsInstallAutomation_ShowsTheShortLinkToTheScript()
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync("/windowsinstallautomation"));
+
+        Assert.Contains("<b>& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -WhatIf</b>", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [MemberData(nameof(Slugs))]
+    public async Task Page_HasItsOwnTitleAndDescription(string slug)
+    {
+        var app = App(slug);
+
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(app.Path));
+
+        Assert.Contains($"<title>{app.Name} · {Profile.Name}</title>", html, StringComparison.Ordinal);
+        var description = Assert.Single(Regex.Matches(html, "<meta name=\"description\" content=\"(?<text>[^\"]*)\"")).Groups["text"].Value;
+        Assert.Equal(app.Summary, description);
+        Assert.StartsWith(description, app.What, StringComparison.Ordinal);
+        Assert.EndsWith(".", description, StringComparison.Ordinal);
+        Assert.DoesNotContain(". ", description, StringComparison.Ordinal);
+    }
+
+    // The popup opens and closes through the popover attributes alone, without a script.
+    [Theory]
+    [MemberData(nameof(Slugs))]
+    public async Task Page_EveryPictureOpensAPopup(string slug)
+    {
+        var app = App(slug);
+        var html = await GetHtmlAsync(app.Path);
+
+        var pictures = app.Features.Sum(feature => feature.Pictures.Count);
+        var buttons = Regex.Matches(html, "<button type=\"button\" class=\"picture (?:wide|tall)\" popovertarget=\"(?<id>[a-z0-9-]+)\"");
+        Assert.Equal(pictures, buttons.Count);
+        Assert.Equal(pictures, buttons.Select(button => button.Groups["id"].Value).Distinct().Count());
+        Assert.All(buttons, button =>
+        {
+            var id = button.Groups["id"].Value;
+            var popup = Regex.Match(html, $"<div id=\"{id}\" class=\"whole\" popover[^>]*>.*?</div>\\s*<img[^>]*>", RegexOptions.Singleline);
+            Assert.True(popup.Success, $"The picture {id} has no popup.");
+            Assert.Matches($"<button type=\"button\" popovertarget=\"{id}\" popovertargetaction=\"hide\" aria-label=\"Close\" autofocus", popup.Value);
+        });
+    }
+
+    // A small picture is named by its button, the whole picture by its alt text.
+    [Theory]
+    [MemberData(nameof(Slugs))]
+    public async Task Page_EveryPictureIsNamedSizedAndLazy(string slug)
+    {
+        var app = App(slug);
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(app.Path));
+
+        var pictures = app.Features.SelectMany(feature => feature.Pictures).ToList();
+        var images = Regex.Matches(html, "<img[^>]*src=\"/pictures/[^>]*>").Select(match => match.Value).ToList();
+        Assert.Equal(2 * pictures.Count, images.Count);
+        Assert.All(images, image =>
+        {
+            Assert.Matches(" width=\"[1-9][0-9]*\" height=\"[1-9][0-9]*\"", image);
+            Assert.Contains(" loading=\"lazy\"", image, StringComparison.Ordinal);
+        });
+        Assert.All(pictures, picture =>
+        {
+            Assert.NotEmpty(picture.Alt);
+            Assert.Contains($"aria-label=\"Show larger: {picture.Alt}\"", html, StringComparison.Ordinal);
+            Assert.Contains($"alt=\"{picture.Alt}\"", html, StringComparison.Ordinal);
+        });
+    }
+
+    [Theory]
+    [MemberData(nameof(Slugs))]
+    public async Task Pictures_AreSmallWithoutMetadata_AndHaveTheStatedSize(string slug)
+    {
+        var app = App(slug);
+        var client = factory.CreateClient();
+
+        foreach (var picture in app.Features.SelectMany(feature => feature.Pictures).Distinct())
+        {
+            var response = await client.GetAsync(new Uri($"/pictures/{slug}/{picture.File}", UriKind.Relative), Token);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var bytes = await response.Content.ReadAsByteArrayAsync(Token);
+
+            Assert.True(bytes.Length <= MaxPictureBytes, $"{picture.File} is {bytes.Length} bytes, at most {MaxPictureBytes} is allowed.");
+            if (picture.File.EndsWith(".svg", StringComparison.Ordinal))
+            {
+                Assert.Equal("image/svg+xml", response.Content.Headers.ContentType?.MediaType);
+                var svg = Encoding.UTF8.GetString(bytes);
+                Assert.DoesNotContain("<metadata", svg, StringComparison.OrdinalIgnoreCase);
+                Assert.Contains($"width=\"{picture.Width}\" height=\"{picture.Height}\"", svg, StringComparison.Ordinal);
+            }
+            else
+            {
+                Assert.Equal("image/webp", response.Content.Headers.ContentType?.MediaType);
+                Assert.Equal((picture.Width, picture.Height), ReadWebpSizeAndRejectMetadata(bytes));
+            }
+        }
+    }
+
+    // A later API project of an app shares the address of its page.
+    [Fact]
+    public async Task Page_OfAnAppWithAnApi_ShowsTheAppAndTheApi()
+    {
+        var api = new TestProject("rsvp", group => group.MapGet("/ping", () => "pong"));
+        await using var withApi = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(
+            services => services.AddSingleton(new ProjectRegistry([new HelloProject(), api]))));
+
+        var response = await withApi.CreateClient().GetAsync(new Uri("/rsvp", UriKind.Relative), Token);
+        var html = await response.Content.ReadAsStringAsync(Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("<h2>What it is</h2>", html, StringComparison.Ordinal);
+        Assert.Contains("/rsvp/api/ping", html, StringComparison.Ordinal);
+        Assert.Contains("/openapi/rsvp.json", html, StringComparison.Ordinal);
+        Assert.True(html.IndexOf("<h2>How it works</h2>", StringComparison.Ordinal) < html.IndexOf("<h2>API</h2>", StringComparison.Ordinal));
+    }
+
+    // The app's page does not open the API: it needs its project's key, as every project does.
+    [Fact]
+    public async Task Api_OfAProjectWithAnAppSlug_StillNeedsItsKey()
+    {
+        await using var app = await ApiTestHost.StartAsync(
+            new Dictionary<string, string?> { ["RateLimiting:PermitsPerMinute"] = "100" },
+            new TestProject("rsvp", group => group.MapGet("/ping", () => "pong")));
+
+        var response = await app.GetTestClient().GetAsync(new Uri("/rsvp/api/ping", UriKind.Relative), Token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Page_OfAProjectWithoutAnApp_HasNoAppPart()
+    {
+        var html = await GetHtmlAsync("/hello");
+
+        Assert.DoesNotContain("What it is", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<h2>API</h2>", html, StringComparison.Ordinal);
+        Assert.Contains("<h1>Hello API</h1>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ReadWebpSizeAndRejectMetadata_RejectsMetadata()
+    {
+        Assert.All(["EXIF", "XMP "], chunk =>
+        {
+            var exception = Record.Exception(() => ReadWebpSizeAndRejectMetadata(Webp(chunk)));
+
+            Assert.NotNull(exception);
+            Assert.Contains("metadata", exception.Message, StringComparison.Ordinal);
+        });
+    }
+
+    // RIFF chunks: a lossy (VP8) or lossless (VP8L) image holds its size; EXIF and XMP are refused.
+    private static (int Width, int Height) ReadWebpSizeAndRejectMetadata(byte[] bytes)
+    {
+        Assert.Equal("RIFF", Encoding.ASCII.GetString(bytes, 0, 4));
+        Assert.Equal("WEBP", Encoding.ASCII.GetString(bytes, 8, 4));
+        Assert.Equal(bytes.Length - 8, BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(4)));
+
+        var width = 0;
+        var height = 0;
+        for (var at = 12; at + 8 <= bytes.Length;)
+        {
+            var chunk = Encoding.ASCII.GetString(bytes, at, 4);
+            var length = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(at + 4));
+            var data = at + 8;
+            switch (chunk)
+            {
+                case "VP8 ":
+                    width = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(data + 6)) & 0x3FFF;
+                    height = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(data + 8)) & 0x3FFF;
+                    break;
+                case "VP8L":
+                    var bits = BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(data + 1));
+                    width = (int)(bits & 0x3FFF) + 1;
+                    height = (int)((bits >> 14) & 0x3FFF) + 1;
+                    break;
+                default:
+                    Assert.Fail($"The picture holds a metadata or unknown chunk: '{chunk}'.");
+                    break;
+            }
+
+            // A chunk of an odd length has one byte of padding.
+            at = data + length + (length & 1);
+        }
+
+        Assert.True(width > 0, "The picture has no image chunk.");
+        return (width, height);
+    }
+
+    private static byte[] Webp(string chunk)
+    {
+        byte[] body = [.. Encoding.ASCII.GetBytes("WEBP" + chunk), 2, 0, 0, 0, 0, 0];
+        var length = new byte[4];
+        BinaryPrimitives.WriteInt32LittleEndian(length, body.Length);
+        return [.. Encoding.ASCII.GetBytes("RIFF"), .. length, .. body];
+    }
+
+    private static AppPage App(string slug) => AppPages.All.Single(app => app.Slug == slug);
+
+    private async Task<string> GetHtmlAsync(string path)
+    {
+        var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadAsStringAsync(Token);
+    }
+}

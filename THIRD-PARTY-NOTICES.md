@@ -1,6 +1,6 @@
 # Third-party notices
 
-A release of roelstevens.dev holds the software and the font below. Each keeps its own licence.
+A release of roelstevens.dev holds the software, the font and the icon below. Each keeps its own licence.
 
 | Part | Licence | Copyright |
 |---|---|---|
@@ -9,6 +9,7 @@ A release of roelstevens.dev holds the software and the font below. Each keeps i
 | `Microsoft.OpenApi` | MIT | © Microsoft Corporation. All rights reserved. |
 | The start program `RoelStevens.Web`, from .NET's `Microsoft.NETCore.App.Host` | MIT | © Microsoft Corporation. All rights reserved. |
 | The font Chakra Petch (`wwwroot/chakra-petch-600.woff2`) | SIL Open Font License 1.1 | in `wwwroot/chakra-petch-OFL.txt` |
+| The GitHub mark from Octicons (in `Components/Shared/Icon.razor`) | MIT | © GitHub Inc. |
 
 The notices for code inside the .NET and ASP.NET Core packages are in the release too: `notices/dotnet-runtime.txt` and `notices/aspnetcore.txt`.
 

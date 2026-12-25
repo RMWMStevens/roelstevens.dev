@@ -1,4 +1,8 @@
 @* The top band and the main part of every page. Without a title it shows the home page's band. *@
+<HeadContent>
+    <meta name="description" content="@(Description ?? Profile.Tagline)" />
+</HeadContent>
+
 <a class="skip" href="#content">Skip to content</a>
 @* What a screen reader says after a link that opens a new tab: those links point here with aria-describedby. *@
 <p id="new-tab" hidden>Opens in a new tab</p>
@@ -13,21 +17,12 @@
                     <p class="role">@Profile.Role</p>
                 </div>
                 <p class="hint"><span aria-hidden="true">↑</span> Whatever you do, don't tap me</p>
-                <div class="tools">
-                    <ul class="links">
-                        @foreach (var link in Profile.Links)
-                        {
-                            <li><a href="@link.Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="link.Icon" Size="20" />@link.Label</a></li>
-                        }
-                    </ul>
-                    @* A button, not a link: it only shows the message below it. *@
-                    <button type="button" class="language" popovertarget="soon" lang="nl" aria-label="NL, Nederlands">
-                        <svg class="flag" width="21" height="14" viewBox="0 0 21 14" aria-hidden="true"><path fill="#ae1c28" d="M0 0h21v5H0z" /><path fill="#fff" d="M0 4.67h21v4.66H0z" /><path fill="#21468b" d="M0 9.33h21V14H0z" /></svg>
-                        <span class="long">Nederlands</span>
-                        <span class="short">NL</span>
-                    </button>
-                    <p id="soon" class="soon" popover>Coming soon</p>
-                </div>
+                <ul class="links">
+                    @foreach (var link in Profile.Links)
+                    {
+                        <li><a href="@link.Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="link.Icon" Size="20" />@link.Label</a></li>
+                    }
+                </ul>
             </div>
         }
         else
@@ -39,7 +34,36 @@
                 </a>
                 <a class="back" href="/"><Icon Name="IconName.Back" Size="20" />Home</a>
             </div>
-            <h1>@Title</h1>
+            if (App is null)
+            {
+                <h1>@Title</h1>
+            }
+            else
+            {
+                <div class="title">
+                    @if (App.Logo is not null)
+                    {
+                        <img class="logo" src="/@Assets["logos/" + App.Logo]" alt="" width="64" height="64" />
+                    }
+                    else if (App.Icon is { } icon)
+                    {
+                        <span class="glyph"><Icon Name="icon" /></span>
+                    }
+                    <h1>
+                        @foreach (var (index, word) in App.NameWords.Index())
+                        {
+                            if (index > 0)
+                            {
+                                <wbr />
+                            }
+                            @word
+                        }
+                    </h1>
+                    <ul class="links">
+                        <li><a href="@App.GitHub" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" />GitHub</a></li>
+                    </ul>
+                </div>
+            }
         }
     </div>
     <span class="water" aria-hidden="true"></span>
@@ -52,6 +76,14 @@
 @code {
     [Parameter]
     public string? Title { get; set; }
+
+    /// <summary>The app of this page: its band shows the logo, the name and a button to GitHub.</summary>
+    [Parameter]
+    public AppPage? App { get; set; }
+
+    /// <summary>The page's description for search engines. The tagline when null.</summary>
+    [Parameter]
+    public string? Description { get; set; }
 
     [Parameter, EditorRequired]
     public RenderFragment? ChildContent { get; set; }

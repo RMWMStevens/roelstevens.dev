@@ -13,6 +13,15 @@ public sealed class ThirdPartyNoticesTests
             $"Add a row to THIRD-PARTY-NOTICES.md for each of these, with the licence its .nuspec names: {string.Join(", ", missing)}");
     }
 
+    // The icon is copied code, so no lock file names it.
+    [Fact]
+    public void File_NamesTheGitHubMark()
+    {
+        var notices = File.ReadAllText(Path.Combine(RepositoryRoot(), "THIRD-PARTY-NOTICES.md"));
+
+        Assert.Contains("The GitHub mark from Octicons", notices, StringComparison.Ordinal);
+    }
+
     private static SortedSet<string> LockedPackages()
     {
         var names = new SortedSet<string>(StringComparer.Ordinal);
