@@ -1,0 +1,99 @@
+# AI page and principles
+
+Source: the feature "AI page and principles on the site"; only Roel's decisions are here.
+
+## 1. Where do the texts about AI and about his principles go?
+
+**Decision:** on two pages, with a section "How I work" on the home page (chosen by Roel, 2026-12-25; also the advice).
+
+**Alternatives**
+- **Two pages and a section (chosen, the advice):** each subject has its own page.
+- Three pages, with hardware and hosting on their own: a short page.
+- One page with everything: long.
+
+**Why:** Roel gave no reason. **Undo:** easy.
+
+## 2. Where does "How I work" stand on the home page?
+
+**Decision:** after Apps (chosen by Roel, 2026-12-25; also the advice).
+
+**Alternatives**
+- **After Apps (chosen, the advice):** first the apps, then how they are made.
+- Just before Contact: fewer people scroll there.
+- Above Apps.
+
+**Why:** Roel gave no reason. **Undo:** easy.
+
+## 3. What is the title of the principles page?
+
+**Decision:** "No ads, no catch" (chosen by Roel, 2026-12-25; also the advice).
+
+**Alternatives**
+- **"No ads, no catch" (chosen, the advice):** says at once what a visitor gets.
+- "What you get from me".
+- "My principles": a bit formal.
+
+**Why:** Roel gave no reason. **Undo:** easy.
+
+## 4. Which addresses do the pages get?
+
+**Decision:** `/ai` and `/principles` (chosen by Roel, 2026-12-25; also the advice).
+
+**Alternatives**
+- **`/ai` and `/principles` (chosen, the advice):** short, and still right when a title changes.
+- `/ai` and `/noads`: does not cover speed and hosting.
+
+**Why:** Roel gave no reason. **Undo:** hard once links are shared.
+
+## 5. What does the site say about why he uses Vibe next to Claude Code?
+
+**Decision:** four reasons: Claude Code thinks, Vibe builds at a fraction of the cost, one can go on when the other is at its limit, and Mistral is European (chosen by Roel, 2026-12-25).
+
+**Alternatives**
+- **All four (chosen):** the most complete.
+- The same without the European line (the advice).
+- The same without the cost.
+
+**Why:** Roel gave no reason. **Undo:** easy.
+
+## 6. Is the text of the AI page right?
+
+**Decision:** yes, with one addition: he works this way only on hobby and personal projects; at work nothing merges by itself and every deploy is planned (chosen by Roel, 2026-12-25).
+
+**Alternatives**
+- **With the addition (chosen).**
+- As drafted (the advice).
+- More credit for him.
+- Leaving out that the pipeline merges by itself.
+
+**Why:** that he does this here should not mean he is careless at work. **Undo:** easy.
+
+## 7. Is the text about ads, speed and hosting right?
+
+**Decision:** yes, as drafted: "I hate ads. Not 'I find them a bit annoying': hate." (chosen by Roel, 2026-12-25; also the advice).
+
+**Alternatives**
+- **As drafted (chosen, the advice).**
+- Angrier.
+- Calmer, without the word hate.
+
+**Why:** Roel gave no reason. **Undo:** easy.
+
+## 8. How far does the promise of no ads, micro-transactions, artificial locks or subscriptions go?
+
+**Decision:** only his apps (chosen by Roel, 2026-12-25).
+
+**Alternatives**
+- **His apps (chosen):** the promise is about what he builds as an app.
+- Everything he makes and shares, also a later service (the advice).
+
+**Why:** Roel gave no reason. **Undo:** hard, a public promise.
+
+## 9. What does the site say about his hardware and hosting?
+
+**Decision:** an SSD-only NAS, an Intel NUC (13th gen) as home server, a VPS since 2020, and a few websites of other people that he helped with but did not build, without names (chosen by Roel, 2026-12-25).
+
+**Alternatives**
+No other options were weighed: Roel's wish.
+
+**Why:** Roel gave no reason. **Undo:** easy.

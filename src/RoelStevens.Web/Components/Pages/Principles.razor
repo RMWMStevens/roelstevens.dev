@@ -1,0 +1,17 @@
+@page "/principles"
+
+<StoryView Page="HowIWork.Principles">
+    <section>
+        <h2>@HowIWork.Principles.NeverHeading</h2>
+        <ul class="never">
+            @foreach (var never in HowIWork.Principles.Never)
+            {
+                <li class="panel">
+                    <h3>@never.Title</h3>
+                    <p>@never.Text</p>
+                </li>
+            }
+        </ul>
+        <p>@HowIWork.Principles.NeverNote</p>
+    </section>
+</StoryView>

@@ -1,0 +1,41 @@
+@* A page about how I work: its title and description, two blocks at the top, the page's own
+   middle part and the lists below it. *@
+<PageTitle>@Page.Title · @Profile.Name</PageTitle>
+
+<PageFrame Title="@Page.Title" Description="@Page.Description">
+    <div class="about">
+        @foreach (var block in Page.About)
+        {
+            <section>
+                <h2>@block.Title</h2>
+                <p>@block.Text</p>
+            </section>
+        }
+    </div>
+
+    @ChildContent
+
+    @foreach (var group in Page.Groups)
+    {
+        <section>
+            <h2>@group.Title</h2>
+            <ul class="panel how">
+                @foreach (var item in group.Items)
+                {
+                    <li>
+                        <h3>@item.Title</h3>
+                        <p>@item.Text</p>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+</PageFrame>
+
+@code {
+    [Parameter, EditorRequired]
+    public StoryPage Page { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public RenderFragment? ChildContent { get; set; }
+}

@@ -28,6 +28,24 @@
     </section>
 
     <section>
+        <h2>How I work</h2>
+        <ul class="panel rows">
+            @foreach (var story in HowIWork.All)
+            {
+                <li>
+                    <CardLink Class="row" Url="@story.Path">
+                        <span class="glyph"><Icon Name="story.Icon" /></span>
+                        <span class="body">
+                            <strong>@story.Title</strong>
+                            <span>@story.Teaser</span>
+                        </span>
+                    </CardLink>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section>
         <h2>Experience</h2>
         <Timeline Entries="Profile.Experience" />
     </section>

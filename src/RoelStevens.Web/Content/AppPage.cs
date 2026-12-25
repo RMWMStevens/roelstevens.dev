@@ -28,7 +28,7 @@ public sealed partial record AppPage(
 {
     public string Path => "/" + Slug;
 
-    public string Summary => What.IndexOf(". ", StringComparison.Ordinal) is var end and >= 0 ? What[..(end + 1)] : What;
+    public string Summary => FirstSentence.Of(What);
 
     /// <summary>
     /// Returns the words of the name, where a long name may break: Windows, Install, Automation.

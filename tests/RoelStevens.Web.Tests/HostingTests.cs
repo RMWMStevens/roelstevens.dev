@@ -21,11 +21,13 @@ public sealed class HostingTests
     }
 
     [Theory]
+    [InlineData("ai")]
     [InlineData("api")]
     [InlineData("error")]
     [InlineData("health")]
     [InlineData("not-found")]
     [InlineData("openapi")]
+    [InlineData("principles")]
     public void ProjectRegistry_ReservedSlug_Throws(string slug)
     {
         Assert.Throws<ArgumentException>(() => new ProjectRegistry([Project(slug)]));

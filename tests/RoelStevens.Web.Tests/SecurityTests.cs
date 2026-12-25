@@ -139,6 +139,8 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
     [InlineData("/windowsinstallautomation", false)]
     [InlineData("/tnhealthportal", false)]
     [InlineData("/screendimmer", false)]
+    [InlineData("/ai", false)]
+    [InlineData("/principles", false)]
     public async Task Response_HasSecurityHeaders(string path, bool isApi)
     {
         var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
