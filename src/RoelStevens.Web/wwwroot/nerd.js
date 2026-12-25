@@ -21,6 +21,17 @@ const damage = [
     { words: 0.4, noisy: 0.5, letters: 0.3, hot: 0.15, water: 0.9, cards: Infinity, strips: 7, high: 46, shift: [14, 44], alarm: 'alarm' },
 ];
 const noise = '#%@$&*/\\=+<>?!01';
+// What the first and the second tap make the page say. `real` is a text of the page: a test checks
+// that each one stands in its place. `last` is one word after `words`, in bold.
+const swaps = [
+    { tap: 1, where: '.hint', real: "don't tap me", words: "don't tap me", last: 'twice' },
+    { tap: 1, where: '.intro p', real: 'opinions about laptops', words: 'opinions about you' },
+    { tap: 1, where: '.intro p', real: 'optimising', words: 'dismantling' },
+    { tap: 2, where: '.hint', real: "don't tap me", words: "don't tap me", last: 'again', red: true },
+    { tap: 2, where: '.role', real: 'Software Engineer', words: 'I Warned You', red: true },
+    { tap: 2, where: '.intro p', real: 'and I like it fast', words: 'and I am a little upset with you right now', red: true },
+    { tap: 2, where: '.intro p', real: 'Claude writes most of the code', words: 'Claude has stopped answering me', red: true },
+];
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const brand = document.querySelector('.home .brand');
@@ -138,11 +149,76 @@ function healLogo() {
     healDamage();
 }
 
-/* ---------- The damage: broken words, --- over the water, card edges and torn strips ---------- */
+/* ---------- The damage: new words, broken words, --- over the water, card edges and torn strips ---------- */
 
-// Each parent whose text a glitch split keeps its original child nodes and their text,
+// Each parent whose text a tap split keeps its original child nodes and their text,
 // so healing puts the exact HTML back.
 const glitchSaved = new Map();
+// The wrapper of each real phrase of `swaps`, and the height its place had before the first tap.
+const wrapped = new Map(), heights = new Map();
+
+// Wraps each real phrase of `swaps` in a span of its own.
+function wrapPhrases() {
+    const places = swaps.map(({ where, real }) => [...document.querySelectorAll(`body > :is(header, main) ${where}`)].find(place => place.textContent.includes(real)));
+    // All heights before the first change: a read after one would lay the page out again.
+    for (const place of places) {
+        if (place) {
+            heights.set(place, place.getBoundingClientRect().height);
+        }
+    }
+    swaps.forEach(({ real }, i) => {
+        if (!places[i] || wrapped.has(real))
+            return;
+        const walker = document.createTreeWalker(places[i], NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const start = node.data.indexOf(real);
+            if (start < 0)
+                continue;
+            const span = wrapWord({ node, start, end: start + real.length, word: real });
+            span.className = 'swap';
+            wrapped.set(real, span);
+            return;
+        }
+    });
+}
+
+// Longer words must not push the page down, and shorter ones must not pull it up. The places
+// are handled together, as each round lays the page out once.
+function fit() {
+    for (const [place, high] of heights) {
+        place.style.minHeight = `${high}px`;
+    }
+    // Five rounds of 0.3 px: more than that would make the letters hard to read.
+    for (let round = 0; round < 5; round++) {
+        const higher = [...heights].filter(([place, high]) => place.getBoundingClientRect().height > high + 0.5);
+        if (!higher.length)
+            return;
+        for (const [place] of higher) {
+            place.style.letterSpacing = `${(parseFloat(place.style.letterSpacing) || 0) - 0.3}px`;
+        }
+    }
+}
+
+// Puts the new words of this tap on the page. A screen reader keeps the real words: the new
+// ones are only drawn. The first tap also wraps the phrases of the second one, so that the
+// glitches leave them whole.
+function changeWords(tap) {
+    if (tap === 1) {
+        wrapPhrases();
+    }
+    for (const { tap: from, real, words, last, red } of swaps) {
+        const span = wrapped.get(real);
+        if (from > tap || !span)
+            continue;
+        const drawn = element('span', red && !last ? 'drawn red' : 'drawn', null, words);
+        drawn.setAttribute('aria-hidden', 'true');
+        if (last) {
+            drawn.append(' ', element('b', red ? 'red' : '', null, last));
+        }
+        span.replaceChildren(element('span', 'real', null, real), drawn);
+    }
+    fit();
+}
 
 // Words on the first screen that a tap can turn into the nerd version's mono font.
 function glitchCandidates() {
@@ -154,7 +230,7 @@ function glitchCandidates() {
                 const parent = node.parentElement;
                 if (!parent || !node.textContent.trim())
                     return NodeFilter.FILTER_REJECT;
-                if (parent.closest('.glitch, button, .water, .ascii-edge, script, style'))
+                if (parent.closest('.glitch, .swap, button, .water, .ascii-edge, script, style'))
                     return NodeFilter.FILTER_REJECT;
                 // Only what is rendered and starts on the first screen, where a tap scrolls to: the
                 // words of the rest of the page need no measuring.
@@ -242,12 +318,14 @@ function breakWords({ words, noisy, letters, hot }) {
     // to whole pixels, and in batches, so the page is laid out twice and not once per word.
     const widthOf = ([span]) => span.getBoundingClientRect().width;
     const own = made.map(widthOf);
+    // A paragraph with new words may have tighter letters: the word's own spacing comes on top.
+    const spaced = made.map(([span]) => parseFloat(getComputedStyle(span).letterSpacing) || 0);
     for (const [span] of made) {
         span.className = 'glitch';
     }
     const mono = made.map(widthOf);
     made.forEach(([span, pick], i) => {
-        span.style.letterSpacing = `${(own[i] - mono[i]) / pick.word.length}px`;
+        span.style.letterSpacing = `${spaced[i] + (own[i] - mono[i]) / pick.word.length}px`;
         // A zero line height keeps the taller metrics of the mono font from growing the line box; the
         // block's own strut keeps the line whole.
         span.style.lineHeight = '0';
@@ -309,10 +387,24 @@ function breakCards(count) {
 // Strips of the page slide sideways, as in a torn picture, and red comes in from the edges.
 function tear({ strips, high, shift: [least, most], alarm }) {
     const pageWidth = document.documentElement.clientWidth, step = innerHeight / strips;
+    // A strip that slides sideways cuts a line of text in two, so none lies over a line of a new word.
+    const taken = [...document.querySelectorAll('body > :is(header, main) .drawn')]
+        .flatMap(drawn => [...drawn.getClientRects()])
+        .map(box => [box.top + scrollY - 2, box.bottom + scrollY + 2]);
+    const free = (top, height) => taken.every(([from, to]) => top + height < from || top > to);
     const places = Array.from({ length: strips }, (_, i) => {
         const height = random(14, high);
-        return { height, top: Math.max(0, (i + random(0.15, 0.85)) * step - height / 2) };
-    });
+        const top = Math.max(0, (i + random(0.15, 0.85)) * step - height / 2);
+        if (free(top, height))
+            return { height, top };
+        // It moves to the nearest free place, or is left out when there is none.
+        for (let away = 4; away < innerHeight; away += 4) {
+            const near = [top - away, top + away].find(other => other >= 0 && other + height <= innerHeight && free(other, height));
+            if (near !== undefined)
+                return { height, top: near };
+        }
+        return null;
+    }).filter(Boolean);
     // All copies first: a strip in the page would make the next copy lay out the page again. A copy
     // hides the sections that start below its strip, so there is less to lay out.
     const copies = places.map(({ top, height }) => copyOfPage(pageWidth, top + height));
@@ -345,6 +437,11 @@ function healDamage() {
         parent.replaceChildren(...saved.map(({ node }) => node));
     }
     glitchSaved.clear();
+    for (const place of heights.keys()) {
+        place.removeAttribute('style');
+    }
+    heights.clear();
+    wrapped.clear();
     for (const part of document.querySelectorAll('body > header .dash, body > main .ascii-edge')) {
         part.remove();
     }
@@ -370,6 +467,8 @@ function hit(event) {
     if (clicks < clicksToBreak) {
         // The first two taps also break the rest of the page; the second tap adds more.
         const tap = damage[clicks - 1];
+        // The words first, so the glitches, card edges and strips are made of the changed page.
+        changeWords(clicks);
         breakWords(tap);
         breakWater(tap.water);
         breakCards(tap.cards);
@@ -747,9 +846,11 @@ function openNerdVersion() {
     });
 
     async function show() {
-        if (!calm.matches) {
-            await openVoid(stage, middle, pageWidth, line, () => hurry || closed, () => rate);
-        }
+        const opening = calm.matches ? null : openVoid(stage, middle, pageWidth, line, () => hurry || closed, () => rate);
+        // The void has made its copies of the broken page by now. The page behind it is made whole
+        // at once, as the ASCII page reads its texts from it.
+        healDamage();
+        await opening;
         if (closed)
             return;
         stage.replaceChildren();

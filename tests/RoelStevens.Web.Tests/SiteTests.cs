@@ -427,6 +427,27 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Contains("Whatever you do, don't tap me", html, StringComparison.Ordinal);
     }
 
+    // The first two taps change some words of the page. A text that is edited here but not in the
+    // script would quietly keep its own words.
+    [Fact]
+    public async Task Home_HasEveryPhraseThatATapChanges()
+    {
+        var html = await GetHtmlAsync("/");
+        var script = await factory.CreateClient().GetStringAsync(new Uri("/nerd.js", UriKind.Relative), Token);
+
+        var swaps = Regex.Matches(script, "where: '\\.(?<class>[a-z]+)[^']*', real: (?<quote>['\"])(?<real>.+?)\\k<quote>");
+
+        Assert.NotEmpty(swaps);
+        Assert.Equal(Regex.Count(script, "\\btap: \\d"), swaps.Count);
+        Assert.All(swaps, swap =>
+        {
+            var blocks = Regex.Matches(html, $"<(?<tag>p|div) class=\"{swap.Groups["class"].Value}\">(?<text>.*?)</\\k<tag>>", RegexOptions.Singleline);
+            // The script looks for the phrase in one piece of text, so no tag may split it.
+            var texts = blocks.SelectMany(block => Regex.Split(block.Groups["text"].Value, "<[^>]*>")).Select(WebUtility.HtmlDecode);
+            Assert.Contains(texts, text => text!.Contains(swap.Groups["real"].Value, StringComparison.Ordinal));
+        });
+    }
+
     // The nerd script finds its texts and cards by these class names, so each one must stay in the HTML.
     [Fact]
     public async Task Home_HasThePartsTheNerdScriptReads()

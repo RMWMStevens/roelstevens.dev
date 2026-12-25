@@ -798,6 +798,32 @@ dd a:focus-visible {
     white-space: nowrap;
 }
 
+/* The words the first two taps change. The real ones stay for a screen reader, the new ones are
+   only drawn. */
+.swap .real {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.hint .drawn {
+    color: var(--text);
+}
+
+/* A light red, lighter still on the blues of the header: both are over 4.5:1. */
+.swap .red {
+    color: #ff8a72;
+    font-weight: 700;
+    text-shadow: 0 0 0.7em #ff1f1f;
+}
+
+.band .swap .red {
+    color: #ffa08c;
+}
+
 /* The word stays in the page for a screen reader, unpainted; the symbols are drawn over it, in
    its own colour. Their spoken text is a space: with an empty one, Chromium can lose the space
    between two such words. A browser that does not know the "/" of content uses the line above it. */
