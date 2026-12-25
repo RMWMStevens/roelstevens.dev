@@ -947,8 +947,8 @@ dd a:focus-visible {
     margin-top: 1rem;
 }
 
-/* The popup with the whole picture. The browser opens and closes it; pictures.js adds the arrow
-   keys, a swipe and the arrow buttons. */
+/* The popup: the frame with the bar and the picture, and an arrow button on both sides of it.
+   The browser opens and closes it; pictures.js adds the arrow keys, a swipe and the arrow buttons. */
 .whole {
     max-width: calc(100vw - 2rem);
     max-height: calc(100dvh - 2rem);
