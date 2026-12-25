@@ -1025,9 +1025,9 @@ function openNerdVersion() {
     show();
 }
 
-// The whole top bar counts as a tap; the links and buttons in it keep their own action.
+// The whole top bar counts as a tap; the links in it keep their own action.
 bar.addEventListener('click', event => {
-    if (event.target.closest('a:not(.top), button, [popover]'))
+    if (event.target.closest('a:not(.top)'))
         return;
     hit(event);
 });

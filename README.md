@@ -6,7 +6,7 @@ The source code for https://roelstevens.dev/: a small portfolio site that also h
 - Every project is its own class library in `src/Projects/`, registered with one line in `Program.cs`.
 - Project APIs need an API key unless an endpoint is public on purpose.
 - Each project has a page at `/{project}` and an OpenAPI document at `/openapi/{project}.json`.
-- Each of my own apps has a page at `/{app}` with screenshots and how it works. Its text is in `src/RoelStevens.Web/Content/AppPages.cs`, its pictures in `wwwroot/pictures/{app}/`.
+- Each of my own apps, except RSipe (rsipe.com), has a page at `/{app}` with screenshots and how it works. Its text is in `src/RoelStevens.Web/Content/AppPages.cs`, its pictures in `wwwroot/pictures/{app}/`.
 
 ## Run it locally
 

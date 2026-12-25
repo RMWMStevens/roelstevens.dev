@@ -107,7 +107,7 @@ public static class Profile
             Name: AppPages.WindowsInstallAutomation.Name,
             Description: "A script that turns a fresh Windows install into a PC I want to use. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
             Technologies: "PowerShell",
-            Logo: "windows-install-automation.svg",
+            Logo: AppPages.WindowsInstallAutomation.Logo,
             Url: AppPages.WindowsInstallAutomation.Path,
             GitHub: AppPages.WindowsInstallAutomation.GitHub),
         new(
@@ -121,7 +121,7 @@ public static class Profile
             Name: AppPages.ScreenDimmer.Name,
             Description: "A tray app that dims secondary screens and uses very little memory.",
             Technologies: "C#",
-            Logo: "screendimmer.svg",
+            Logo: AppPages.ScreenDimmer.Logo,
             Url: AppPages.ScreenDimmer.Path,
             GitHub: AppPages.ScreenDimmer.GitHub),
     ];

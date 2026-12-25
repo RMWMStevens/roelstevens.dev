@@ -15,7 +15,7 @@
 
     <PageTitle>@name · @Profile.Name</PageTitle>
 
-    <PageFrame Title="@name" App="_app" Description="@_app?.Summary">
+    <PageFrame Title="@name" App="_app">
         @if (_app is not null)
         {
             <AppView Page="_app" />

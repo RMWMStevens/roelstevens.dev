@@ -74,7 +74,7 @@
     @foreach (var (index, picture) in feature.Pictures.Index())
     {
         <div id="@PopupId(number, index)" class="whole" popover role="dialog" aria-label="@feature.Title">
-            <div class="bar">
+            <div class="whole-bar">
                 @feature.Title
                 <button type="button" popovertarget="@PopupId(number, index)" popovertargetaction="hide" aria-label="Close" autofocus><Icon Name="IconName.Close" /></button>
             </div>

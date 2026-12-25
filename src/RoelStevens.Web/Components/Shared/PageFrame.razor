@@ -1,6 +1,6 @@
 @* The top band and the main part of every page. Without a title it shows the home page's band. *@
 <HeadContent>
-    <meta name="description" content="@(Description ?? Profile.Tagline)" />
+    <meta name="description" content="@(App?.Summary ?? Profile.Tagline)" />
 </HeadContent>
 
 <a class="skip" href="#content">Skip to content</a>
@@ -80,10 +80,6 @@
     /// <summary>The app of this page: its band shows the logo, the name and a button to GitHub.</summary>
     [Parameter]
     public AppPage? App { get; set; }
-
-    /// <summary>The page's description for search engines. The tagline when null.</summary>
-    [Parameter]
-    public string? Description { get; set; }
 
     [Parameter, EditorRequired]
     public RenderFragment? ChildContent { get; set; }
