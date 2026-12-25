@@ -18,10 +18,7 @@
                 </div>
                 <p class="hint"><span aria-hidden="true">↑</span> Whatever you do, don't tap me</p>
                 <ul class="links">
-                    @foreach (var link in Profile.Links)
-                    {
-                        <li><a href="@link.Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="link.Icon" Size="20" />@link.Label</a></li>
-                    }
+                    <ProfileLinks />
                 </ul>
             </div>
         }
@@ -78,10 +75,7 @@
     <div class="inner">
         <p>© @Profile.Name</p>
         <ul class="links">
-            @foreach (var link in Profile.Links)
-            {
-                <li><a href="@link.Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="link.Icon" Size="20" />@link.Label</a></li>
-            }
+            <ProfileLinks />
         </ul>
     </div>
 </footer>
