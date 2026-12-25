@@ -576,16 +576,21 @@ function labels(texts, width, className) {
 // has a link already, such as the GitHub button of a box, keeps it.
 const linked = (lines, source) => (source.href ? lines.map(line => line.map(([text, className, own]) => [text, className, own ?? source])) : lines);
 
+// One link as a button.
+const button = (link, label = plain(link.textContent)) => linked([[['[ ', 'threat'], [label, 'strong'], [' ]', 'threat']]], link)[0];
+
+// The button of the GitHub link next to a card or row. That link is only an icon, so it has no text.
+const repoButton = card => button(card.parentElement.querySelector('.repo'), 'GitHub');
+
 // Links next to each other. Two empty lines between the rows keep them far enough apart for a finger.
 function buttons(links, width) {
     const lines = [[]];
     for (const link of links) {
-        // The GitHub link of a card is only an icon, so it has no text.
-        const label = plain(link.textContent) || 'GitHub';
-        if (lengthOf(lines.at(-1)) + label.length + 4 > width && lines.at(-1).length) {
+        const next = button(link);
+        if (lengthOf(lines.at(-1)) + lengthOf(next) > width && lines.at(-1).length) {
             lines.push([], [], []);
         }
-        lines.at(-1).push(...linked([[['[ ', 'threat'], [label, 'strong'], [' ]', 'threat']]], link)[0], ['  ', '']);
+        lines.at(-1).push(...next, ['  ', '']);
     }
     return lines;
 }
@@ -637,9 +642,6 @@ function headerLines(cols) {
     return sideBySide([logo, [...Array(above).fill([]), ...text]], [46, cols - 48], 2);
 }
 
-// The GitHub button of a card or row: the link that stands next to it on the page.
-const repoButton = (card, width) => buttons([card.parentElement.querySelector('.repo')], width)[0];
-
 const sectionLines = {
     '.app'(apps, cols) {
         const side = cols >= 90, width = side ? Math.floor((cols - 2 * (apps.length - 1)) / apps.length) : cols;
@@ -648,8 +650,8 @@ const sectionLines = {
         const boxes = apps.map((app, i) => {
             const drawn = box(read(app, 'h3'), app.href ? ' -> ' : '', content[i], width, height);
             // The GitHub button stands in the bottom edge, at the right, as the name stands in the top edge.
-            const button = repoButton(app, width).slice(0, -1);
-            drawn[drawn.length - 1] = [[`+${'-'.repeat(width - 3 - lengthOf(button))}`, 'edge'], ...button, ['-+', 'edge']];
+            const repo = repoButton(app);
+            drawn[drawn.length - 1] = [[`+${'-'.repeat(width - 3 - lengthOf(repo))}`, 'edge'], ...repo, ['-+', 'edge']];
             return linked(drawn, app);
         });
         // Boxes below each other get an empty line between them: a button is higher than its line.
@@ -668,8 +670,8 @@ const sectionLines = {
     '.row'(rows, cols) {
         return rows.flatMap((row, i) => {
             // A row of How I work has no code. The button stands on a line of its own.
-            const code = row.parentElement.querySelector('.repo') ? [[], repoButton(row, cols - 2)] : [];
-            const body = [...paragraph(read(row, '.body > span'), cols - 2), ...paragraph(read(row, '.foot'), cols - 2, 'soft'), ...code];
+            const repo = row.parentElement.querySelector('.repo') ? [[], repoButton(row)] : [];
+            const body = [...paragraph(read(row, '.body > span'), cols - 2), ...paragraph(read(row, '.foot'), cols - 2, 'soft'), ...repo];
             return [...(i ? [[]] : []), ...linked([
                 [...pad([['* ', 'threat'], [read(row, 'strong'), 'strong']], cols - 2), [row.href ? '->' : '', 'threat']],
                 ...body.map(line => [['  ', ''], ...line]),
@@ -933,7 +935,8 @@ function openNerdVersion() {
             // In rem, not em: the style sheet sets the screen at 0.9375rem, and em would count from the parent.
             screen.style.fontSize = cols < 34 ? `${0.9375 * cols / 34}rem` : '';
             // Whole pixels: browsers round a line of 14.4 px their own way, and the links then shift down the page.
-            // At least 16 px: the link boxes are 44 px tall and their rows stand three lines apart, so a smaller line height lets them overlap.
+            // At least 16 px: a link box is 44 px tall. Rows of buttons stand three lines apart, and a GitHub
+            // button two lines above the next box or row, so a smaller line height lets them overlap.
             screen.style.lineHeight = `${Math.max(16, Math.round(parseFloat(getComputedStyle(screen).fontSize) * 1.2))}px`;
             return Math.max(34, cols);
         };
@@ -972,7 +975,7 @@ function openNerdVersion() {
                         link.target = source.target;
                         link.setAttribute('aria-describedby', newTab.id);
                     }
-                    // The name of the page: the GitHub icon has a label, as it has no text.
+                    // The same name as on the page. The GitHub icon has no text: its name is its aria-label.
                     link.setAttribute('aria-label', source.getAttribute('aria-label') ?? (source.querySelector('h3, strong') ?? source).textContent.trim());
                     linkElements.set(source, link);
                 }
