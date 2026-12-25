@@ -59,6 +59,8 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 
 **Replaces** [record 1 of the site page](20261222-site.md#1-what-do-the-pages-run-in-the-browser).
 
+**Replaced by** [record 15 of the app pages page](20261225-app-pages.md#15-may-the-app-pages-run-a-script) (2026-12-25): the app pages run one script of their own too (`pictures.js`).
+
 ## 6. How fast does the show go?
 
 **Decision:** as in the mockup: 3 seconds of "thinking", about 12 seconds to the first ASCII line, and a click skips ahead (chosen by Roel, 2026-12-23).

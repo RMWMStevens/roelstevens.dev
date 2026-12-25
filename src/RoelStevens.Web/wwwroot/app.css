@@ -947,17 +947,31 @@ dd a:focus-visible {
     margin-top: 1rem;
 }
 
-/* The popup with the whole picture. The browser opens and closes it, without a script. */
+/* The popup: the frame with the bar and the picture, and an arrow button on both sides of it.
+   The browser opens and closes it; pictures.js adds the arrow keys, a swipe and the arrow buttons. */
 .whole {
     max-width: calc(100vw - 2rem);
     max-height: calc(100dvh - 2rem);
     margin: auto;
     padding: 0;
-    overflow: auto;
+    overflow: visible;
     border: 0;
-    border-radius: 12px;
-    background: var(--tile);
+    border-radius: 0;
+    background: none;
     color: var(--text);
+    /* A click in the empty strips beside the frame looks like a click on the dark background, so
+       it must close the popup: only the frame and the buttons take clicks. */
+    pointer-events: none;
+}
+
+.whole > * {
+    pointer-events: auto;
+}
+
+.whole:popover-open {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
 }
 
 .whole::backdrop {
@@ -973,6 +987,16 @@ dd a:focus-visible {
     margin: 0 auto;
 }
 
+/* The frame is the visible box around the bar and the picture; it scrolls a picture that is too big. */
+.frame {
+    min-width: 0;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 12px;
+    background: var(--tile);
+}
+
 /* The close button stays in view while a big picture scrolls. */
 .whole-bar {
     position: sticky;
@@ -986,6 +1010,14 @@ dd a:focus-visible {
     padding: 0 0.375rem 0 1rem;
     background: var(--tile);
     font-weight: 600;
+}
+
+.whole-bar .count {
+    margin-left: auto;
+    color: var(--muted);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .whole button {
@@ -1005,6 +1037,30 @@ dd a:focus-visible {
     background: var(--soft-hover);
 }
 
+/* The close button is last in the bar; the frame would cut off a focus ring around it. */
+.whole-bar button:focus-visible {
+    outline-offset: -3px;
+}
+
+.whole .step {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--soft);
+}
+
+.whole .step:hover {
+    background: var(--soft-hover);
+}
+
+.whole .step[hidden] {
+    display: none;
+}
+
+.whole .previous {
+    order: -1;
+}
+
 /* A browser without popovers would show every whole picture on the page. */
 @supports not selector(:popover-open) {
     .whole {
@@ -1013,6 +1069,33 @@ dd a:focus-visible {
 
     .picture {
         cursor: default;
+    }
+}
+
+@media (max-width: 40rem) {
+    /* No room beside the picture: the arrows stand in the bar, between the count and the close button. */
+    .whole .step {
+        position: absolute;
+        z-index: 1;
+        top: 6px;
+        right: 50px;
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: none;
+    }
+
+    .whole .previous {
+        right: 94px;
+    }
+
+    .whole:has(.step:not([hidden])) .count {
+        margin-right: 72px;
+    }
+
+    .whole-bar button {
+        align-self: flex-start;
+        margin-top: 6px;
     }
 }
 

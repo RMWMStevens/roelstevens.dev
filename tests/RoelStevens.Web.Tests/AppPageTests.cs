@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.TestHost;
@@ -92,7 +93,8 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         Assert.DoesNotContain(". ", description, StringComparison.Ordinal);
     }
 
-    // The popup opens and closes through the popover attributes alone, without a script.
+    // The popup opens and closes through the popover attributes alone; the script only adds the
+    // way through the pictures of a row.
     [Theory]
     [MemberData(nameof(Slugs))]
     public async Task Page_EveryPictureOpensAPopup(string slug)
@@ -107,10 +109,69 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         Assert.All(buttons, button =>
         {
             var id = button.Groups["id"].Value;
-            var popup = Regex.Match(html, $"<div id=\"{id}\" class=\"whole\" popover[^>]*>.*?</div>\\s*<img[^>]*>", RegexOptions.Singleline);
+            var popup = Regex.Match(html, $"<div id=\"{id}\" class=\"whole\" popover[^>]*>\\s*<div class=\"frame\">\\s*<div class=\"whole-bar\">.*?</div>\\s*<img[^>]*>\\s*</div>", RegexOptions.Singleline);
             Assert.True(popup.Success, $"The picture {id} has no popup.");
             Assert.Matches($"<button type=\"button\" popovertarget=\"{id}\" popovertargetaction=\"hide\" aria-label=\"Close\" autofocus", popup.Value);
         });
+    }
+
+    // A block with more than one picture is a row of its own; the blocks with one picture form one
+    // row together, in page order. The bar shows the title, the count in the row and the close
+    // button, and a row of more than one picture has two arrow buttons, hidden until the script
+    // shows them. A row of one picture has no count and no buttons. The row sizes are literal, so
+    // a wrong grouping rule in AppView.razor cannot pass here.
+    [Theory]
+    [InlineData("rsvp", new[] { 3, 8 })]
+    [InlineData("networth", new[] { 4 })]
+    [InlineData("windowsinstallautomation", new[] { 3 })]
+    [InlineData("tnhealthportal", new[] { 3 })]
+    [InlineData("screendimmer", new[] { 1 })]
+    public async Task Page_PopupRowsShowTheirCountAndHiddenButtons(string slug, int[] expectedRows)
+    {
+        var app = App(slug);
+        var html = await GetHtmlAsync(app.Path);
+
+        // Each popup with the HTML up to the next one, so a check cannot read a neighbour's part.
+        var starts = Regex.Matches(html, "<div id=\"(?<id>[a-z0-9-]+)\" class=\"whole\"")
+            .Select(match => (Id: match.Groups["id"].Value, At: match.Index)).ToList();
+        var bodies = starts.Select((popup, at) =>
+            WebUtility.HtmlDecode(html[popup.At..(at + 1 < starts.Count ? starts[at + 1].At : html.Length)])).ToList();
+
+        var popups = starts.Select((popup, at) => (
+            popup.Id,
+            Row: Regex.Match(bodies[at], "data-row=\"(?<row>[^\"]*)\"").Groups["row"].Value,
+            Body: bodies[at])).ToList();
+        Assert.Equal(app.Features.Sum(feature => feature.Pictures.Count), popups.Count);
+
+        // The rows in the order they first appear, with the number of popups the HTML puts in each.
+        var rows = popups.GroupBy(popup => popup.Row).ToList();
+        Assert.Equal(expectedRows, rows.Select(row => row.Count()).ToArray());
+
+        foreach (var row in rows)
+        {
+            var size = row.Count();
+            foreach (var (at, popup) in row.Index())
+            {
+                // The id is {slug}-{feature}-{picture}, and the slug has no hyphens.
+                var parts = popup.Id.Split('-');
+                var feature = app.Features[int.Parse(parts[1], CultureInfo.InvariantCulture)];
+                var picture = feature.Pictures[int.Parse(parts[2], CultureInfo.InvariantCulture)];
+                Assert.Contains($"aria-label=\"{feature.Title}: {picture.Alt}\" data-row=\"{popup.Row}\"", popup.Body, StringComparison.Ordinal);
+                Assert.Contains($"popovertarget=\"{popup.Id}\" popovertargetaction=\"hide\" aria-label=\"Close\"", popup.Body, StringComparison.Ordinal);
+
+                if (size > 1)
+                {
+                    Assert.Contains($"<span class=\"count\">{at + 1} of {size}</span>", popup.Body, StringComparison.Ordinal);
+                    Assert.Contains("class=\"step previous\" aria-label=\"Previous picture\" hidden", popup.Body, StringComparison.Ordinal);
+                    Assert.Contains("class=\"step next\" aria-label=\"Next picture\" hidden", popup.Body, StringComparison.Ordinal);
+                }
+                else
+                {
+                    Assert.DoesNotContain("class=\"count\"", popup.Body, StringComparison.Ordinal);
+                    Assert.DoesNotContain("class=\"step", popup.Body, StringComparison.Ordinal);
+                }
+            }
+        }
     }
 
     // A small picture is named by its button, the whole picture by its alt text.
