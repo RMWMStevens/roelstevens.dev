@@ -1226,6 +1226,11 @@ dd a:focus-visible {
     margin-bottom: 2.5rem;
 }
 
+/* One tile takes the whole card, so a long value does not wrap while there is room. */
+.facts.one {
+    grid-template-columns: 1fr;
+}
+
 /* The features: a small picture with its text below it, three next to each other, or two by two. */
 .features {
     display: grid;
