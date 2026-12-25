@@ -464,7 +464,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.DoesNotContain(" style=", html, StringComparison.OrdinalIgnoreCase);
     }
 
-    // The app pages are the other exception: they load one script of the site's own, pictures.js,
+    // The app pages load one script of the site's own, pictures.js,
     // for the arrow keys, a swipe and the arrow buttons in the popups, and nothing inline.
     // Every spelling that shows the page loads it, so the policy and the page cannot drift apart.
     [Theory]
