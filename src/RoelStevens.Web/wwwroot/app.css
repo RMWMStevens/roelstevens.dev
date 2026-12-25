@@ -1196,7 +1196,7 @@ dd a:focus-visible {
 
 /* A light red: a darker one is under 4.5:1 on the lighter blues, and under the red from the edges. */
 .noisy.hot::before {
-    color: #ffab99;
+    color: #ffb5a5;
     text-shadow: 0 0 0.7em #ff1f1f;
 }
 
