@@ -85,7 +85,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
     }
 
-    // Blazor runs without its own script files; the home page's nerd version is a static file of its own.
+    // Blazor runs without its own script files; nerd.js and pictures.js are static files of the site's own.
     [Theory]
     [InlineData("/_framework/blazor.web.js")]
     [InlineData("/_framework/blazor.server.js")]
