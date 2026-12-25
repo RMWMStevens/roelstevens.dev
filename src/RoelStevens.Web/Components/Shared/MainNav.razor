@@ -1,0 +1,52 @@
+@inject NavigationManager Navigation
+
+@* The bar of every page: the list of the apps, and the pages about how I work. The browser opens
+   and closes the list itself (a popover), without a script. *@
+<nav class="nav" aria-label="Main">
+    <ul>
+        <li>
+            <button type="button" class="opener" popovertarget="apps-menu" aria-current="@(Items.Any(item => IsHere(item.Url)) ? "true" : null)">Apps &amp; projects<Icon Name="IconName.Down" Size="18" Class="down" /></button>
+            <div class="menu" id="apps-menu" popover>
+                <ul>
+                    @foreach (var item in Items)
+                    {
+                        var away = !item.Url.StartsWith('/');
+                        <li>
+                            <a href="@item.Url" target="@(away ? "_blank" : null)" rel="@(away ? "noopener noreferrer" : null)" aria-describedby="@(away ? "new-tab" : null)" aria-current="@Current(item.Url)">
+                                @if (item.Logo is not null)
+                                {
+                                    <img class="logo" src="/@Assets["logos/" + item.Logo]" alt="" width="40" height="40" loading="lazy" />
+                                }
+                                else if (item.Icon is { } icon)
+                                {
+                                    <span class="glyph"><Icon Name="icon" /></span>
+                                }
+                                <span><strong>@item.Name</strong><span class="what">@item.Line</span></span>
+                                @if (away)
+                                {
+                                    <Icon Name="IconName.Arrow" Size="20" Class="out" />
+                                }
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </li>
+        <li><a href="@HowIWork.Ai.Path" aria-current="@Current(HowIWork.Ai.Path)">AI</a></li>
+        <li><a href="@HowIWork.Principles.Path" aria-current="@Current(HowIWork.Principles.Path)">Principles</a></li>
+    </ul>
+</nav>
+
+@code {
+    // The apps of the home page, in its order: my own apps, then the selected work.
+    private static readonly IReadOnlyList<(string Name, string Line, string Url, string? Logo, IconName? Icon)> Items =
+    [
+        .. Profile.Apps.Select(app => (app.Name, app.Line, app.Url, (string?)app.Logo, (IconName?)null)),
+        .. Profile.SelectedWork.Select(work => (work.Name, work.Line, work.Url, work.Logo, work.Icon)),
+    ];
+
+    private string? Current(string url) => IsHere(url) ? "page" : null;
+
+    // Addresses count in every spelling that shows the page: /rsvp, /RSVP and /rsvp/.
+    private bool IsHere(string url) => string.Equals(new Uri(Navigation.Uri).AbsolutePath.TrimEnd('/'), url, StringComparison.OrdinalIgnoreCase);
+}

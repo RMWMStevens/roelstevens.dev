@@ -534,6 +534,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         [
             "band", "home", "top", "brand", "role", "links", "water", "intro", "app", "timeline",
             "period", "at", "skills", "row", "body", "foot", "contact", "area", "panel",
+            "nav", "menu",
         ];
         Assert.All(parts, part => Assert.Matches($"class=\"[^\"]*\\b{part}\\b[^\"]*\"", html));
     }
@@ -541,23 +542,23 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // Links to other sites and to the API description open a new tab and say so; the mail address
     // and the links within the site do not. A link of another kind fails here until it has a choice.
     [Theory]
-    [InlineData("/", 11)]
-    [InlineData("/ai", 3)]
-    [InlineData("/principles", 3)]
-    [InlineData("/hello", 3)]
-    [InlineData("/not-found", 3)]
-    [InlineData("/rsvp", 3)]
-    [InlineData("/networth", 3)]
-    [InlineData("/windowsinstallautomation", 3)]
-    [InlineData("/tnhealthportal", 3)]
-    [InlineData("/screendimmer", 3)]
+    [InlineData("/", 19)]
+    [InlineData("/ai", 10)]
+    [InlineData("/principles", 10)]
+    [InlineData("/hello", 10)]
+    [InlineData("/not-found", 10)]
+    [InlineData("/rsvp", 10)]
+    [InlineData("/networth", 10)]
+    [InlineData("/windowsinstallautomation", 10)]
+    [InlineData("/tnhealthportal", 10)]
+    [InlineData("/screendimmer", 10)]
     public async Task Links_ToOtherSitesAndTheApiDescription_OpenInANewTab(string path, int sameTab)
     {
-        // Every page has the profile links in its footer. The home page has them in the header and
-        // Contact too, plus RSipe's card and a GitHub icon per app. A project page has one OpenAPI
-        // link, an app page one GitHub button.
+        // Every page has the profile links in its footer, and RSipe in the list of the bar. The home
+        // page has the profile links in the header and Contact too, plus RSipe's card and a GitHub
+        // icon per app. A project page has one OpenAPI link, an app page one GitHub button.
         var appPaths = AppPages.All.Select(app => app.Path).ToList();
-        var newTab = Profile.Links.Count + (path switch
+        var newTab = Profile.Links.Count + 1 + (path switch
         {
             "/" => (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count,
             "/hello" => 1,
@@ -581,7 +582,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             }
             else
             {
-                Assert.True(href is "#" or "#content" or "/" || appPaths.Contains(href) || HowIWork.All.Any(page => page.Path == href) || href.StartsWith("mailto:", StringComparison.Ordinal), $"Choose whether this link opens a new tab: {link}");
+                Assert.True(href is "#" or "#content" or "/" or "/#contact" || appPaths.Contains(href) || HowIWork.All.Any(page => page.Path == href) || href.StartsWith("mailto:", StringComparison.Ordinal), $"Choose whether this link opens a new tab: {link}");
                 Assert.DoesNotContain(" target=", link, StringComparison.Ordinal);
                 Assert.DoesNotContain(" aria-describedby=", link, StringComparison.Ordinal);
                 kept.Add(link);
@@ -663,10 +664,12 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(expectedTypes, types.Distinct().Order(StringComparer.Ordinal));
     }
 
-    [Fact]
-    public async Task Font_OfTheStyleSheet_IsServed()
+    [Theory]
+    [InlineData("/chakra-petch-600.woff2")]
+    [InlineData("/caveat-400.woff2")]
+    public async Task Font_OfTheStyleSheet_IsServed(string path)
     {
-        var response = await factory.CreateClient().GetAsync(new Uri("/chakra-petch-600.woff2", UriKind.Relative), Token);
+        var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("font/woff2", response.Content.Headers.ContentType?.MediaType);

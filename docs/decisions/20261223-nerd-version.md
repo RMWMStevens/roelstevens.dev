@@ -118,6 +118,8 @@ The language button is gone until Dutch is ready: [record 10 of the app pages pa
 
 **Why:** Roel's wish. **Undo:** easy.
 
+**Replaced by** [record 6, The top bar](20261225-top-nav-bar.md#6-where-does-the-nerd-versions-hint-stand-and-how-does-it-look) (2026-12-25): the look and the place; the words stay.
+
 ## 12. How does the red glow move?
 
 **Decision:** the slow pulse, with a tiny flicker (Roel, 2026-12-24).

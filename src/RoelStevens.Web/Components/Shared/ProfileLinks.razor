@@ -1,5 +1,6 @@
-@* The GitHub and LinkedIn buttons: the items of a "links" list. *@
+@* The GitHub and LinkedIn buttons: the items of a "links" list. The header hides the names where
+   it has no room, and a screen reader still reads them. *@
 @foreach (var link in Profile.Links)
 {
-    <li><a href="@link.Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="link.Icon" Size="20" />@link.Label</a></li>
+    <li><a href="@link.Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="link.Icon" Size="20" /><span class="label">@link.Label</span></a></li>
 }

@@ -162,11 +162,11 @@ const wrapped = new Map(), heights = new Map();
 const placeOf = ({ where, real }) => [...document.querySelectorAll(`body > :is(header, main) ${where}`)].find(place => place.textContent.includes(real));
 
 // Keeps each place's height. Before the first tap changes the page: a read after a change would
-// lay the page out again.
+// lay the page out again. offsetHeight, as the box around a turned place grows with its width.
 function measurePlaces() {
     for (const place of swaps.map(placeOf)) {
         if (place) {
-            heights.set(place, place.getBoundingClientRect().height);
+            heights.set(place, place.offsetHeight);
         }
     }
 }
@@ -199,7 +199,7 @@ function keepHeights() {
     }
     // At most two rounds of 0.6 px a call: a place that still does not fit keeps the extra line.
     for (let round = 0; round < 2; round++) {
-        const higher = [...heights].filter(([place, high]) => place.getBoundingClientRect().height > high + 0.5);
+        const higher = [...heights].filter(([place, high]) => place.offsetHeight > high);
         if (!higher.length)
             return;
         for (const [place] of higher) {
@@ -243,8 +243,9 @@ function glitchCandidates() {
                     return NodeFilter.FILTER_REJECT;
                 // Only what is rendered and starts on the first screen, where a tap scrolls to: the
                 // words of the rest of the page need no measuring.
+                // A name that only a screen reader reads has a box of 1 px.
                 const box = parent.getClientRects()[0];
-                if (!box || box.top + scrollY > innerHeight)
+                if (!box || box.width <= 1 || box.top + scrollY > innerHeight)
                     return NodeFilter.FILTER_REJECT;
                 return NodeFilter.FILTER_ACCEPT;
             },
@@ -624,7 +625,8 @@ function headerLines(cols) {
     const text = [
         ...set.name.split('\n').slice(1).map(line => [[line, 'strong']]),
         [], [[read(home, '.role'), '']],
-        [], ...buttons(home.querySelectorAll('.links a'), 34),
+        // Without Contact: the nerd version's header shows the links to other sites.
+        [], ...buttons(home.querySelectorAll('.links a:not([href$="#contact"])'), 34),
     ];
     if (!wide) {
         return [...logo, [], ...text];
@@ -1025,9 +1027,19 @@ function openNerdVersion() {
     show();
 }
 
-// The whole top bar counts as a tap; the links in it keep their own action.
+// A press on the top bar while the list of the apps is open only closes the list. It is read at
+// the press: by the click the browser has closed the list.
+let closingList = false;
+bar.addEventListener('pointerdown', () => {
+    closingList = Boolean(bar.querySelector('.menu:popover-open'));
+});
+
+// The whole top bar counts as a tap; the links in it, and the nav with its list, keep their own action.
 bar.addEventListener('click', event => {
-    if (event.target.closest('a:not(.top)'))
+    // A click from the keyboard has no detail, and never closes the list.
+    const closing = closingList && event.detail > 0;
+    closingList = false;
+    if (closing || event.target.closest('a:not(.top), .nav'))
         return;
     hit(event);
 });
