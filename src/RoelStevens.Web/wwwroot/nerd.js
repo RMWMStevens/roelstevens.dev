@@ -975,7 +975,7 @@ function openNerdVersion() {
                         link.target = source.target;
                         link.setAttribute('aria-describedby', newTab.id);
                     }
-                    // The same name as on the page. The GitHub icon has no text: its name is its aria-label.
+                    // A box or row is named by its title. The GitHub icon has no text: its name is its aria-label.
                     link.setAttribute('aria-label', source.getAttribute('aria-label') ?? (source.querySelector('h3, strong') ?? source).textContent.trim());
                     linkElements.set(source, link);
                 }
