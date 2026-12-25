@@ -176,6 +176,8 @@ The language button is gone until Dutch is ready: [record 10 of the app pages pa
 
 **Why:** "I also want the text to say: 'Congratulations... You figured it out!' (in white). And then: 'What did I tell you?!', after which it starts." **Undo:** easy.
 
+**Replaced by** [record 25](#25-what-does-the-show-type) (2026-12-25): the second sentence is now "You just couldn't resist, could you?".
+
 ## 18. How much space is above the cursor on the nerd page?
 
 **Decision:** more space between the last line of Contact and the cursor (Roel, 2026-12-24).
@@ -249,3 +251,13 @@ The language button is gone until Dutch is ready: [record 10 of the app pages pa
 - All new words: that page does not heal, so the real facts are then only on the normal page.
 
 **Why:** Roel gave no reason. **Undo:** easy.
+
+## 25. What does the show type?
+
+**Decision:** the show types `Congratulations... You figured it out!`, in white, and then `You just couldn't resist, could you?`, after which the drawing starts (Roel, 2026-12-25).
+
+**Alternatives**
+- **You just couldn't resist, could you? (chosen):** his wish.
+- What did I tell you?! (record 17): sounded aggressive.
+
+**Replaces** [record 17](#17-what-does-the-show-type). **Why:** "to be somewhat less aggressive". **Undo:** easy.
