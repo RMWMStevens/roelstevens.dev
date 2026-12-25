@@ -118,10 +118,15 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
     // A block with more than one picture is a row of its own; the blocks with one picture form one
     // row together, in page order. The bar shows the title, the count in the row and the close
     // button, and a row of more than one picture has two arrow buttons, hidden until the script
-    // shows them. A row of one picture has no count and no buttons.
+    // shows them. A row of one picture has no count and no buttons. The row sizes are literal, so
+    // a wrong grouping rule in AppView.razor cannot pass here.
     [Theory]
-    [MemberData(nameof(Slugs))]
-    public async Task Page_PopupRowsShowTheirCountAndHiddenButtons(string slug)
+    [InlineData("rsvp", new[] { 3, 8 })]
+    [InlineData("networth", new[] { 4 })]
+    [InlineData("windowsinstallautomation", new[] { 3 })]
+    [InlineData("tnhealthportal", new[] { 3 })]
+    [InlineData("screendimmer", new[] { 1 })]
+    public async Task Page_PopupRowsShowTheirCountAndHiddenButtons(string slug, int[] expectedRows)
     {
         var app = App(slug);
         var html = await GetHtmlAsync(app.Path);
@@ -132,33 +137,38 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         var bodies = starts.Select((popup, at) =>
             WebUtility.HtmlDecode(html[popup.At..(at + 1 < starts.Count ? starts[at + 1].At : html.Length)])).ToList();
 
-        var rows = app.Features.Index()
-            .GroupBy(feature => feature.Item.Pictures.Count > 1
-                ? feature.Index.ToString(CultureInfo.InvariantCulture)
-                : "singles")
-            .ToList();
+        var popups = starts.Select((popup, at) => (
+            popup.Id,
+            Row: Regex.Match(bodies[at], "data-row=\"(?<row>[^\"]*)\"").Groups["row"].Value,
+            Body: bodies[at])).ToList();
+        Assert.Equal(app.Features.Sum(feature => feature.Pictures.Count), popups.Count);
+
+        // The rows in the order they first appear, with the number of popups the HTML puts in each.
+        var rows = popups.GroupBy(popup => popup.Row).ToList();
+        Assert.Equal(expectedRows, rows.Select(row => row.Count()).ToArray());
 
         foreach (var row in rows)
         {
-            var pictures = row.SelectMany(feature => feature.Item.Pictures.Index()
-                .Select(picture => (Id: $"{slug}-{feature.Index}-{picture.Index}", feature.Item.Title, picture.Item.Alt))).ToList();
-            foreach (var (at, picture) in pictures.Index())
+            var size = row.Count();
+            foreach (var (at, popup) in row.Index())
             {
-                var body = Assert.Single(bodies, candidate =>
-                    candidate.StartsWith($"<div id=\"{picture.Id}\" class=\"whole\"", StringComparison.Ordinal));
-                Assert.Contains($"aria-label=\"{picture.Title}: {picture.Alt}\" data-row=\"{row.Key}\"", body, StringComparison.Ordinal);
-                Assert.Contains($"popovertarget=\"{picture.Id}\" popovertargetaction=\"hide\" aria-label=\"Close\"", body, StringComparison.Ordinal);
+                // The id is {slug}-{feature}-{picture}, and the slug has no hyphens.
+                var parts = popup.Id.Split('-');
+                var feature = app.Features[int.Parse(parts[1], CultureInfo.InvariantCulture)];
+                var picture = feature.Pictures[int.Parse(parts[2], CultureInfo.InvariantCulture)];
+                Assert.Contains($"aria-label=\"{feature.Title}: {picture.Alt}\" data-row=\"{popup.Row}\"", popup.Body, StringComparison.Ordinal);
+                Assert.Contains($"popovertarget=\"{popup.Id}\" popovertargetaction=\"hide\" aria-label=\"Close\"", popup.Body, StringComparison.Ordinal);
 
-                if (pictures.Count > 1)
+                if (size > 1)
                 {
-                    Assert.Contains($"<span class=\"count\">{at + 1} of {pictures.Count}</span>", body, StringComparison.Ordinal);
-                    Assert.Contains("class=\"step previous\" aria-label=\"Previous picture\" hidden", body, StringComparison.Ordinal);
-                    Assert.Contains("class=\"step next\" aria-label=\"Next picture\" hidden", body, StringComparison.Ordinal);
+                    Assert.Contains($"<span class=\"count\">{at + 1} of {size}</span>", popup.Body, StringComparison.Ordinal);
+                    Assert.Contains("class=\"step previous\" aria-label=\"Previous picture\" hidden", popup.Body, StringComparison.Ordinal);
+                    Assert.Contains("class=\"step next\" aria-label=\"Next picture\" hidden", popup.Body, StringComparison.Ordinal);
                 }
                 else
                 {
-                    Assert.DoesNotContain("class=\"count\"", body, StringComparison.Ordinal);
-                    Assert.DoesNotContain("class=\"step", body, StringComparison.Ordinal);
+                    Assert.DoesNotContain("class=\"count\"", popup.Body, StringComparison.Ordinal);
+                    Assert.DoesNotContain("class=\"step", popup.Body, StringComparison.Ordinal);
                 }
             }
         }
