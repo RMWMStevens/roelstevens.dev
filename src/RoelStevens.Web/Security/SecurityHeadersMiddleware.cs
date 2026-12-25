@@ -1,4 +1,3 @@
-using RoelStevens.Web.Content;
 using RoelStevens.Web.Hosting;
 
 namespace RoelStevens.Web.Security;
@@ -7,17 +6,17 @@ namespace RoelStevens.Web.Security;
 /// Adds security headers to every response, including error responses.
 /// </summary>
 /// <remarks>
-/// The home page and the app pages send one script of the site's own (the nerd version and the
-/// picture navigation), so their policy also allows scripts from the site itself. Every other page
-/// sends no JavaScript, and no page sends inline styles or scripts. JSON responses allow nothing at all.
+/// Every page runs one script of the site's own (menu.js, which closes the list of the bar), the
+/// home page also the nerd version and the app pages also the picture navigation, so every page's
+/// policy allows scripts from the site itself. Inline scripts and scripts from elsewhere stay
+/// blocked, no page sends inline styles, and JSON responses allow nothing at all. A CSP header on
+/// a file response has no effect: a policy applies to documents only.
 /// </remarks>
 public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
-    public const string PageContentSecurityPolicy =
-        "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; " +
+    public const string ScriptContentSecurityPolicy =
+        "script-src 'self'; default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; " +
         "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
-
-    public const string ScriptContentSecurityPolicy = "script-src 'self'; " + PageContentSecurityPolicy;
 
     public const string ApiContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
 
@@ -46,9 +45,7 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         var path = context.Request.Path;
         headers.ContentSecurityPolicy = ApiPaths.IsApi(path)
             ? ApiContentSecurityPolicy
-            : path == "/" || IsAppPage(path)
-                ? ScriptContentSecurityPolicy
-                : PageContentSecurityPolicy;
+            : ScriptContentSecurityPolicy;
         headers.XContentTypeOptions = "nosniff";
         headers.XFrameOptions = "DENY";
         headers["Referrer-Policy"] = "no-referrer";
@@ -60,14 +57,5 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         {
             headers.StrictTransportSecurity = StrictTransportSecurity;
         }
-    }
-
-    // An app page runs one script of the site's own (pictures.js), so its policy allows scripts
-    // from the site itself. Every spelling of the page counts: /rsvp, /RSVP and /rsvp/. A longer
-    // path is not the page and keeps the strict policy.
-    private static bool IsAppPage(PathString path)
-    {
-        var segments = path.Value?.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        return segments is [var slug] && AppPages.TryGet(slug, out _);
     }
 }

@@ -85,7 +85,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
     }
 
-    // Blazor runs without its own script files; nerd.js and pictures.js are static files of the site's own.
+    // Blazor runs without its own script files; menu.js, nerd.js and pictures.js are static files of the site's own.
     [Theory]
     [InlineData("/_framework/blazor.web.js")]
     [InlineData("/_framework/blazor.server.js")]
@@ -482,44 +482,52 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(path == "/", addresses.Count > 0);
     }
 
+    // Every page but the home page and the app pages loads one script of the site's own, menu.js,
+    // which closes the list of the bar, and nothing inline.
     [Theory]
     [InlineData("/hello")]
     [InlineData("/not-found")]
+    [InlineData("/a/b/c")]
+    [InlineData("/Error")]
     [MemberData(nameof(StoryPaths))]
-    public async Task Pages_ContainNoScriptsOrInlineStyles(string path)
+    public async Task Pages_LoadOnlyTheMenuScript(string path)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
 
-        Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
+        var scripts = Regex.Matches(html, "<script[^>]*>", RegexOptions.IgnoreCase).Cast<Match>().ToList();
+        var script = Assert.Single(scripts);
+        Assert.Matches(@"^<script type=""module"" src=""/menu(\.[a-z0-9]+)?\.js"">$", script.Value);
         Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(" style=", html, StringComparison.OrdinalIgnoreCase);
     }
 
-    // The app pages load one script of the site's own, pictures.js,
-    // for the arrow keys, a swipe and the arrow buttons in the popups, and nothing inline.
-    // Every spelling that shows the page loads it, so the policy and the page cannot drift apart.
+    // The app pages load two scripts of the site's own, pictures.js for the arrow keys, a swipe
+    // and the arrow buttons in the popups, and menu.js for the list of the bar, and nothing inline.
+    // Every spelling that shows the page loads them, so the policy and the page cannot drift apart.
     [Theory]
     [MemberData(nameof(AppPathSpellings))]
-    public async Task AppPages_LoadOnlyTheirOwnScript(string path)
+    public async Task AppPages_LoadOnlyTheirOwnScripts(string path)
     {
         var html = await GetHtmlAsync(path);
 
-        var scripts = Regex.Matches(html, "<script[^>]*>", RegexOptions.IgnoreCase).Cast<Match>().ToList();
-        var script = Assert.Single(scripts);
-        Assert.Matches(@"^<script type=""module"" src=""/pictures(\.[a-z0-9]+)?\.js"">$", script.Value);
+        var scripts = Regex.Matches(html, "<script[^>]*>", RegexOptions.IgnoreCase).Select(match => match.Value).ToList();
+        Assert.Equal(2, scripts.Count);
+        Assert.Contains(scripts, script => Regex.IsMatch(script, @"^<script type=""module"" src=""/pictures(\.[a-z0-9]+)?\.js"">$"));
+        Assert.Contains(scripts, script => Regex.IsMatch(script, @"^<script type=""module"" src=""/menu(\.[a-z0-9]+)?\.js"">$"));
         Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(" style=", html, StringComparison.OrdinalIgnoreCase);
     }
 
-    // The home page loads one script of the site's own, the nerd version, and nothing inline.
+    // The home page loads two scripts of the site's own, the nerd version and menu.js, and nothing inline.
     [Fact]
-    public async Task Home_LoadsOnlyItsOwnScript()
+    public async Task Home_LoadsOnlyItsOwnScripts()
     {
         var html = await GetHtmlAsync("/");
 
-        var scripts = Regex.Matches(html, "<script[^>]*>", RegexOptions.IgnoreCase).Cast<Match>().ToList();
-        var script = Assert.Single(scripts);
-        Assert.Matches(@"^<script type=""module"" src=""/nerd(\.[a-z0-9]+)?\.js"">$", script.Value);
+        var scripts = Regex.Matches(html, "<script[^>]*>", RegexOptions.IgnoreCase).Select(match => match.Value).ToList();
+        Assert.Equal(2, scripts.Count);
+        Assert.Contains(scripts, script => Regex.IsMatch(script, @"^<script type=""module"" src=""/nerd(\.[a-z0-9]+)?\.js"">$"));
+        Assert.Contains(scripts, script => Regex.IsMatch(script, @"^<script type=""module"" src=""/menu(\.[a-z0-9]+)?\.js"">$"));
         Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(" style=", html, StringComparison.OrdinalIgnoreCase);
     }
@@ -570,29 +578,29 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.All(parts, part => Assert.Matches($"class=\"[^\"]*\\b{part}\\b[^\"]*\"", html));
     }
 
-    // Links to other sites and to the API description open a new tab and say so; the mail address
+    // Only links to other sites open a new tab and say so; the mail address, the API description
     // and the links within the site do not. A link of another kind fails here until it has a choice.
     [Theory]
     [InlineData("/", 19)]
     [InlineData("/ai", 10)]
     [InlineData("/principles", 10)]
-    [InlineData("/hello", 10)]
+    [InlineData("/hello", 11)]
     [InlineData("/not-found", 10)]
     [InlineData("/rsvp", 10)]
     [InlineData("/networth", 10)]
     [InlineData("/windowsinstallautomation", 10)]
     [InlineData("/tnhealthportal", 10)]
     [InlineData("/screendimmer", 10)]
-    public async Task Links_ToOtherSitesAndTheApiDescription_OpenInANewTab(string path, int sameTab)
+    public async Task Links_ToOtherSites_OpenInANewTab(string path, int sameTab)
     {
         // Every page has the profile links in its footer, and RSipe in the list of the bar. The home
         // page has the profile links in the header and Contact too, plus RSipe's card and a GitHub
-        // icon per app. A project page has one OpenAPI link, an app page one GitHub button.
+        // icon per app. An app page has one GitHub button; a project page's OpenAPI link stays in
+        // the same tab, like every link within the site.
         var appPaths = AppPages.All.Select(app => app.Path).ToList();
         var newTab = Profile.Links.Count + 1 + (path switch
         {
             "/" => (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count,
-            "/hello" => 1,
             _ => appPaths.Contains(path) ? 1 : 0,
         });
 
@@ -604,7 +612,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         foreach (var link in links)
         {
             var href = Regex.Match(link, "\\shref=\"(?<href>[^\"]*)\"").Groups["href"].Value;
-            if (href.StartsWith("https://", StringComparison.Ordinal) || href.StartsWith("/openapi/", StringComparison.Ordinal))
+            if (href.StartsWith("https://", StringComparison.Ordinal))
             {
                 Assert.Contains(" target=\"_blank\"", link, StringComparison.Ordinal);
                 Assert.Contains(" rel=\"noopener noreferrer\"", link, StringComparison.Ordinal);
@@ -613,7 +621,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             }
             else
             {
-                Assert.True(href is "#" or "#content" or "/" or "/#contact" || appPaths.Contains(href) || HowIWork.All.Any(page => page.Path == href) || href.StartsWith("mailto:", StringComparison.Ordinal), $"Choose whether this link opens a new tab: {link}");
+                Assert.True(href is "#" or "#content" or "/" or "/#contact" || appPaths.Contains(href) || HowIWork.All.Any(page => page.Path == href) || href.StartsWith("mailto:", StringComparison.Ordinal) || href.StartsWith("/openapi/", StringComparison.Ordinal), $"Choose whether this link opens a new tab: {link}");
                 Assert.DoesNotContain(" target=", link, StringComparison.Ordinal);
                 Assert.DoesNotContain(" aria-describedby=", link, StringComparison.Ordinal);
                 kept.Add(link);
@@ -665,14 +673,14 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // Every address of a file on a page starts at the root, so it also works on /a/b/c.
     [Theory]
     [InlineData("/", new[] { "image/jpeg", "image/svg+xml", "text/css", "text/javascript" })]
-    [InlineData("/a/b/c", new[] { "image/svg+xml", "text/css" })]
+    [InlineData("/a/b/c", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/rsvp", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
     [InlineData("/networth", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
     [InlineData("/windowsinstallautomation", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
     [InlineData("/tnhealthportal", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
     [InlineData("/screendimmer", new[] { "image/svg+xml", "text/css", "text/javascript" })]
-    [InlineData("/ai", new[] { "image/svg+xml", "text/css" })]
-    [InlineData("/principles", new[] { "image/svg+xml", "text/css" })]
+    [InlineData("/ai", new[] { "image/svg+xml", "text/css", "text/javascript" })]
+    [InlineData("/principles", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     public async Task Pages_LinkOnlyFilesThatAreServed(string path, string[] expectedTypes)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
@@ -824,15 +832,18 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Contains("API key", html, StringComparison.Ordinal);
     }
 
-    // The OpenAPI address is a button in its tile: the link carries the arrow that points out.
+    // The OpenAPI address is a button in its tile: the link stays in the same tab and carries the
+    // arrow that points right, like the links to a page of the site.
     [Fact]
-    public async Task ProjectPage_OpenApiLink_HasTheArrowOfAButton()
+    public async Task ProjectPage_OpenApiLink_HasTheArrowOfALinkWithinTheSite()
     {
         var html = await GetHtmlAsync("/hello");
 
         var link = Regex.Match(html, "<dd><a href=\"/openapi/hello\\.json\"[^>]*>.*?</a>", RegexOptions.Singleline);
         Assert.True(link.Success, "The OpenAPI address is a link in its tile.");
-        Assert.Contains("M7 17 17 7M9 7h8v8", link.Value, StringComparison.Ordinal);
+        Assert.Contains("M4 12h16M13 5l7 7-7 7", link.Value, StringComparison.Ordinal);
+        Assert.DoesNotContain(" target=", link.Value, StringComparison.Ordinal);
+        Assert.DoesNotContain(" aria-describedby=", link.Value, StringComparison.Ordinal);
     }
 
     // The request ID stands in a tile of its own, with its label above it, not in a loose line.

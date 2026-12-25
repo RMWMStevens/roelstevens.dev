@@ -16,7 +16,7 @@
 6. **Options pattern.** Bind the project's section to an `Options` class in `AddServices` and inject `IOptions<T>`, never `IConfiguration`.
 7. All I/O is async, with the `CancellationToken` passed through. Outbound HTTP uses `IHttpClientFactory` (`AddHttpClient<T>`).
 8. **Endpoint names are global.** Start every `WithName(...)` with the slug: `hello-get-greeting`.
-9. **No JavaScript and no interactivity, except the home page's nerd version and the app pages' picture navigation.** Blazor runs as static server-side rendering only: no `@rendermode`, no `blazor.web.js`, no CSS framework. The home page loads one static script of its own (`wwwroot/nerd.js`) and the app pages load one (`wwwroot/pictures.js`); no other page gets a script.
+9. **No JavaScript and no interactivity beyond the site's own small scripts.** Blazor runs as static server-side rendering only: no `@rendermode`, no `blazor.web.js`, no CSS framework. Every page loads one static script of its own (`wwwroot/menu.js`, which closes the list of the bar when a link is followed or the page is left), the home page also `wwwroot/nerd.js` and the app pages also `wwwroot/pictures.js`; no inline scripts.
 
 ## Names
 
