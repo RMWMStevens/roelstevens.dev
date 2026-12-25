@@ -30,8 +30,11 @@
     --water: #183a72;
     --accent: #ff7a59;
     --ripple: #ff5a40;
-    --sunset: linear-gradient(90deg, #ffa24a, #ff7040 50%, #ff4d42);
+    --sunset-colours: #ffa24a, #ff7040 50%, #ff4d42;
+    --sunset: linear-gradient(90deg, var(--sunset-colours));
     --mono: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+    --title-font: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+    --text-font: system-ui, "Segoe UI", Roboto, sans-serif;
     color-scheme: dark;
 }
 
@@ -49,14 +52,14 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 400 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+    font: 400 1rem/1.5 var(--text-font);
 }
 
 h1,
 h2,
 h3,
 .name {
-    font-family: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+    font-family: var(--title-font);
     font-weight: 600;
     overflow-wrap: anywhere;
 }
@@ -116,8 +119,12 @@ dl {
     z-index: 2;
     left: -99rem;
     padding: 0.75rem 1rem;
+    border-radius: 10px;
     background: var(--panel);
     color: var(--text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
 }
 
 .skip:focus {
@@ -506,12 +513,32 @@ section {
     margin-bottom: 2.5rem;
 }
 
+/* The text at the top of a page: on the background, with a line in the sunset colours at its left. */
+.intro,
+.about section {
+    padding-left: min(1.25rem, 5vw);
+    border-left: 3px solid;
+    border-image: linear-gradient(180deg, var(--sunset-colours)) 1;
+}
+
 .intro {
     display: grid;
     gap: 0.75rem;
     max-width: 44rem;
     margin-bottom: 2.5rem;
     font-size: 1.125rem;
+}
+
+/* The introduction of the home page: wider, and its first paragraph larger. */
+div.intro {
+    gap: 1rem;
+    max-width: 48rem;
+    font-size: 1.0625rem;
+}
+
+div.intro p:first-child {
+    font-size: 1.375rem;
+    line-height: 1.45;
 }
 
 .muted {
@@ -616,10 +643,12 @@ section {
     line-height: 1.2;
 }
 
-/* The technologies of a work row. */
+/* The technologies of a work row are labels, as the skills are. */
 .foot {
-    color: var(--muted);
-    font-size: 0.875rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
 }
 
 .app p {
@@ -672,8 +701,24 @@ a.app:focus-visible,
     overflow-wrap: anywhere;
 }
 
+/* A title in a row, in the list of the apps and in the bar of a picture has the font of all titles. */
+.body strong,
+.menu strong,
+.whole-bar {
+    font-family: var(--title-font);
+    font-weight: 600;
+}
+
 .body strong {
-    font-size: 1.0625rem;
+    margin-bottom: 0.125rem;
+    font-size: 1.125rem;
+    line-height: 1.35;
+}
+
+/* The text below a title is muted, on every page. */
+.body > span:not(.foot),
+.timeline .at ~ p {
+    color: var(--muted);
 }
 
 .timeline > li {
@@ -695,8 +740,12 @@ a.app:focus-visible,
 
 .period,
 .at {
-    color: var(--muted);
     font-size: 0.9375rem;
+}
+
+/* Only the period is grey; the employer or school stays white, so it stands out from the text below it. */
+.period {
+    color: var(--muted);
 }
 
 /* The first period of every list has the accent. */
@@ -712,7 +761,10 @@ a.app:focus-visible,
     margin-top: 0.75rem;
 }
 
-.skills li {
+/* A label: a skill, a technology of a work row, the note that the pictures are made up. */
+.skills li,
+.foot > span,
+.tag {
     padding: 0.125rem 0.625rem;
     border-radius: 6px;
     background: var(--soft);
@@ -743,7 +795,6 @@ dt {
 dd {
     display: flex;
     align-items: center;
-    min-height: 44px;
     margin: 0;
     font-weight: 600;
 }
@@ -752,15 +803,23 @@ dd code {
     font-weight: 400;
 }
 
-/* At least 44px high to tap. */
+/* A link in a tile is a button, at least 44 px high to tap. */
 dd a {
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-width: 44px;
     min-height: 44px;
-    /* Room between the text and its outline, with the text still under its label. */
-    margin-inline: -0.5rem;
-    padding-inline: 0.5rem;
+    margin: 0.25rem 0 0;
+    padding-inline: 1rem;
+    border-radius: 10px;
+    background: var(--soft);
+    color: var(--text);
+    text-decoration: none;
+}
+
+dd a:hover {
+    background: var(--soft-hover);
 }
 
 /* The label is right above the link, so the outline goes inside the link. */
@@ -811,6 +870,11 @@ dd a:focus-visible {
     font-size: 0.9375rem;
 }
 
+/* "X-Api-Key" stays on one line. */
+.note code {
+    white-space: nowrap;
+}
+
 .console {
     margin: 0;
     padding: 1.125rem 1.25rem;
@@ -824,6 +888,12 @@ dd a:focus-visible {
     margin-bottom: 0.75rem;
     color: var(--accent);
     font-weight: 400;
+}
+
+/* What a command does is not its output: the line below it has the normal font. */
+.console .caption {
+    color: var(--muted);
+    font: 400 1rem/1.5 var(--text-font);
 }
 
 /* The home page leaves room above the logo for the hint. */
@@ -861,6 +931,10 @@ dd a:focus-visible {
 @media (max-width: 40rem) {
     h1 {
         font-size: 2rem;
+    }
+
+    div.intro p:first-child {
+        font-size: 1.25rem;
     }
 
     .band .inner {
@@ -996,6 +1070,11 @@ dd a:focus-visible {
         padding: 0.875rem 1rem;
     }
 
+    /* Smaller, so a long name fits on one line on most phones. */
+    .body strong {
+        font-size: 1rem;
+    }
+
     .timeline > li {
         grid-template-columns: 1fr;
         padding: 1rem;
@@ -1119,15 +1198,33 @@ dd a:focus-visible {
     margin-bottom: 0.5rem;
 }
 
-/* Says that the data in the pictures is made up. */
-.made-up {
-    margin: 0 0 0.75rem;
-    color: var(--muted);
+/* A label next to a heading: that the data in the pictures is made up. */
+.headed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.375rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.headed h2 {
+    margin: 0;
+}
+
+/* On a phone the label can take two lines of about the same length. */
+.tag {
+    text-wrap: balance;
 }
 
 .facts.three {
     grid-template-columns: repeat(3, 1fr);
     margin-bottom: 2.5rem;
+}
+
+/* One tile takes the whole card, so a long value does not wrap while there is room. */
+.facts.one {
+    grid-template-columns: 1fr;
 }
 
 /* The features: a small picture with its text below it, three next to each other, or two by two. */
@@ -1215,7 +1312,7 @@ dd a:focus-visible {
 .how p,
 .steps div p,
 .never p,
-.never + p {
+.notice {
     color: var(--muted);
 }
 
@@ -1258,8 +1355,10 @@ dd a:focus-visible {
     font-size: 1.375rem;
 }
 
-.never + p {
+/* The line below the four cards is a card too. */
+.notice {
     margin-top: 1rem;
+    padding: 1rem 1.25rem;
 }
 
 /* The popup: the frame with the bar and the picture, and an arrow button on both sides of it.
@@ -1324,12 +1423,14 @@ dd a:focus-visible {
     min-height: 56px;
     padding: 0 0.375rem 0 1rem;
     background: var(--tile);
-    font-weight: 600;
+    font-size: 1.125rem;
 }
 
 .whole-bar .count {
     margin-left: auto;
     color: var(--muted);
+    font-family: var(--text-font);
+    font-size: 1rem;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -1388,6 +1489,11 @@ dd a:focus-visible {
 }
 
 @media (max-width: 40rem) {
+    /* On a phone the title is 1rem, as the row titles are, so the bar keeps its height of 56 px. */
+    .whole-bar {
+        font-size: 1rem;
+    }
+
     /* No room beside the picture: the arrows stand in the bar, between the count and the close button. */
     .whole .step {
         position: absolute;
@@ -1490,6 +1596,11 @@ dd a:focus-visible {
     .about,
     .facts.three {
         grid-template-columns: 1fr;
+    }
+
+    /* Smaller, so the label fits on one line on most phones. */
+    .tag {
+        font-size: 0.8125rem;
     }
 
     .features {

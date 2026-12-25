@@ -8,7 +8,12 @@
 
     @if (!string.IsNullOrEmpty(_requestId))
     {
-        <p class="muted">Request ID: <code>@_requestId</code></p>
+        <dl class="panel facts one">
+            <div>
+                <dt>Request ID</dt>
+                <dd><code>@_requestId</code></dd>
+            </div>
+        </dl>
     }
 </PageFrame>
 

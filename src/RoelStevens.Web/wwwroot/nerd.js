@@ -671,7 +671,7 @@ const sectionLines = {
         return rows.flatMap((row, i) => {
             // A row of How I work has no code. The button stands on a line of its own.
             const repo = row.parentElement.querySelector('.repo') ? [[], repoButton(row)] : [];
-            const body = [...paragraph(read(row, '.body > span'), cols - 2), ...paragraph(read(row, '.foot'), cols - 2, 'soft'), ...repo];
+            const body = [...paragraph(read(row, '.body > span'), cols - 2), ...labels(readAll(row, '.foot > span'), cols - 2, 'warm1'), ...repo];
             return [...(i ? [[]] : []), ...linked([
                 [...pad([['* ', 'threat'], [read(row, 'strong'), 'strong']], cols - 2), [row.href ? '->' : '', 'threat']],
                 ...body.map(line => [['  ', ''], ...line]),
