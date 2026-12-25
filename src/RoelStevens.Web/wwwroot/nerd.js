@@ -31,7 +31,7 @@ const swaps = [
     { tap: 2, where: '.hint', real: "don't tap me", words: "don't tap me", last: 'again', red: true },
     { tap: 2, where: '.role', real: 'Software Engineer', words: 'I Warned You', red: true },
     { tap: 2, where: '.intro p', real: 'and I like it fast', words: 'and I am a little upset with you right now', red: true },
-    { tap: 2, where: '.intro p', real: 'Claude writes most of the code', words: 'Claude has stopped answering me', red: true },
+    { tap: 2, where: '.intro p', real: 'Claude Code and Vibe write most of the code', words: 'Claude has stopped answering me', red: true },
 ];
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');

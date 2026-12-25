@@ -99,3 +99,12 @@ Source: the feature "AI page and principles on the site"; only Roel's decisions 
 No other options were weighed: Roel's wish.
 
 **Why:** Roel gave no reason. **Undo:** easy.
+
+## 10. Which tools does the introduction on the home page name?
+
+**Decision:** both, as "How I work" does: "Claude Code and Vibe write most of the code" (chosen by Roel, 2026-12-25).
+
+**Alternatives**
+No other options were weighed: Roel's wish.
+
+**Why:** the paragraph stood just above a row that names both. **Undo:** easy.
