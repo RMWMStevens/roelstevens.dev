@@ -47,14 +47,14 @@ public static class Profile
         new(
             Name: AppPages.Rsvp.Name,
             Line: "Calendar widget for Android",
-            Description:"An Android widget that puts my calendar on the home screen, in several looks. No internet access: your appointments are none of my business.",
+            Description: "An Android widget that puts my calendar on the home screen, in several looks. No internet access: your appointments are none of my business.",
             Logo: AppPages.Rsvp.Logo!,
             Url: AppPages.Rsvp.Path,
             GitHub: AppPages.Rsvp.GitHub),
         new(
             Name: AppPages.NetWorth.Name,
             Line: "Keeps track of my money, on Windows",
-            Description:"A desktop app to keep track of my money: net worth, spending and fixed costs. Everything is in an encrypted database on my own PC.",
+            Description: "A desktop app to keep track of my money: net worth, spending and fixed costs. Everything is in an encrypted database on my own PC.",
             Logo: AppPages.NetWorth.Logo!,
             Url: AppPages.NetWorth.Path,
             GitHub: AppPages.NetWorth.GitHub),
@@ -109,7 +109,7 @@ public static class Profile
         new(
             Name: AppPages.WindowsInstallAutomation.Name,
             Line: "Sets up a new Windows PC",
-            Description:"A script that turns a fresh Windows install into a PC I want to use. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
+            Description: "A script that turns a fresh Windows install into a PC I want to use. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
             Technologies: "PowerShell",
             Logo: AppPages.WindowsInstallAutomation.Logo,
             Url: AppPages.WindowsInstallAutomation.Path,
@@ -117,7 +117,7 @@ public static class Profile
         new(
             Name: AppPages.HealthPortal.Name,
             Line: "Farm information for vets",
-            Description:"A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so vets and analysts speak the same language. Built around a multi-layered architecture and design patterns.",
+            Description: "A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so vets and analysts speak the same language. Built around a multi-layered architecture and design patterns.",
             Technologies: "C# · Entity Framework · Blazor",
             Icon: AppPages.HealthPortal.Icon,
             Url: AppPages.HealthPortal.Path,
@@ -125,7 +125,7 @@ public static class Profile
         new(
             Name: AppPages.ScreenDimmer.Name,
             Line: "Dims the other screens",
-            Description:"A tray app that dims secondary screens and uses very little memory.",
+            Description: "A tray app that dims secondary screens and uses very little memory.",
             Technologies: "C#",
             Logo: AppPages.ScreenDimmer.Logo,
             Url: AppPages.ScreenDimmer.Path,

@@ -197,13 +197,12 @@ dl {
     gap: 0.5rem 1rem;
 }
 
-/* The one hint of the nerd version, written by hand above the logo, with an arrow to it. It takes
-   no room in the header. */
+/* The one hint of the nerd version, written by hand above the logo, with an arrow to it. It floats
+   there, in the header's top padding: on a desktop the header gets no higher for it. */
 .hint {
     position: absolute;
     top: -1.125rem;
     left: 6.75rem;
-    margin: 0;
     color: var(--text);
     font: 400 1.5rem/1 "Hand", cursive;
     white-space: nowrap;
@@ -824,6 +823,31 @@ dd a:focus-visible {
     margin-bottom: 0.75rem;
     color: var(--accent);
     font-weight: 400;
+}
+
+/* The home page leaves room above the logo for the hint. */
+@media (min-width: 40.01rem) {
+    .band:not(.small) .inner {
+        padding-top: 2.25rem;
+    }
+}
+
+/* Below this width there is no room for the names and the bar on one line: the header's buttons
+   show only their icons, and a screen reader still reads the names. */
+@media (max-width: 60rem) {
+    .band .links .label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .band .links a {
+        justify-content: center;
+        min-width: 44px;
+        padding-inline: 0;
+    }
 }
 
 /* Three cards next to each other need this width; below it they stand under each other. */
@@ -1906,31 +1930,6 @@ dd a:focus-visible {
 .sentence .first,
 .sentence .second {
     display: block;
-}
-
-/* The home page leaves room above the logo for the hint. */
-@media (min-width: 40.01rem) {
-    .band:not(.small) .inner {
-        padding-top: 2.25rem;
-    }
-}
-
-/* Below this width there is no room for the names and the bar on one line: the header's buttons
-   show only their icons, and a screen reader still reads the names. */
-@media (max-width: 60rem) {
-    .band .links .label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-    }
-
-    .band .links a {
-        justify-content: center;
-        min-width: 44px;
-        padding-inline: 0;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {

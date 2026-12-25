@@ -45,7 +45,7 @@
         .. Profile.SelectedWork.Select(work => (work.Name, work.Line, work.Url, work.Logo, work.Icon)),
     ];
 
-    private string Current(string url) => IsHere(url) ? "page" : null!;
+    private string? Current(string url) => IsHere(url) ? "page" : null;
 
     // Addresses count in every spelling that shows the page: /rsvp, /RSVP and /rsvp/.
     private bool IsHere(string url) => string.Equals(new Uri(Navigation.Uri).AbsolutePath.TrimEnd('/'), url, StringComparison.OrdinalIgnoreCase);

@@ -1034,9 +1034,10 @@ bar.addEventListener('pointerdown', () => {
     closingList = Boolean(bar.querySelector('.menu:popover-open'));
 });
 
-// The whole top bar counts as a tap; the links in it, and the bar with its list, keep their own action.
+// The whole top bar counts as a tap; the links in it, and the nav with its list, keep their own action.
 bar.addEventListener('click', event => {
-    const closing = closingList;
+    // A click from the keyboard has no detail, and never closes the list.
+    const closing = closingList && event.detail > 0;
     closingList = false;
     if (closing || event.target.closest('a:not(.top), .nav'))
         return;

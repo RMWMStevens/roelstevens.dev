@@ -10,7 +10,7 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     public static TheoryData<string> OtherPaths => new(
-        AppPages.All.Select(app => app.Path).Concat(HowIWork.All.Select(page => page.Path)).Concat(["/hello", "/not-found", "/a/b/c"]));
+        AppPages.All.Select(app => app.Path).Concat(HowIWork.All.Select(page => page.Path)).Concat(["/hello", "/not-found", "/a/b/c", "/Error"]));
 
     public static TheoryData<string> Paths => new(new[] { "/" }.Concat(OtherPaths.Select(path => path.Data)));
 
@@ -47,9 +47,8 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [Fact]
     public async Task List_HoldsEveryAppWithItsLogoNameAndLine()
     {
-        var items = await GetListAsync("/");
+        var items = await GetListAsync();
 
-        Assert.Equal(6, items.Count);
         foreach (var (item, (name, line, url)) in items.Zip(Listed))
         {
             Assert.Contains($"href=\"{url}\"", item, StringComparison.Ordinal);
@@ -62,7 +61,7 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [Fact]
     public async Task List_OpensOnlyAnotherSiteInANewTab()
     {
-        var items = await GetListAsync("/");
+        var items = await GetListAsync();
 
         Assert.All(items.Zip(Listed), pair =>
         {
@@ -149,11 +148,14 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Matches("<main id=\"content\" class=\"inner\">\\s*<div class=\"title\">(?:(?!</div>).)*?<h1>", Regex.Replace(html, "\\s+", " "));
     }
 
-    private async Task<List<string>> GetListAsync(string path)
+    // The items of the home page's list: one for every app, so a check on each of them checks all.
+    private async Task<List<string>> GetListAsync()
     {
-        var header = await GetHeaderAsync(path);
+        var header = await GetHeaderAsync("/");
         var list = Regex.Match(header, "<div class=\"menu\"[^>]*>(?<list>.*?)</div>", RegexOptions.Singleline).Groups["list"].Value;
-        return Regex.Matches(list, "<a [^>]*>.*?</a>", RegexOptions.Singleline).Select(match => match.Value).ToList();
+        var items = Regex.Matches(list, "<a [^>]*>.*?</a>", RegexOptions.Singleline).Select(match => match.Value).ToList();
+        Assert.Equal(Listed.Count, items.Count);
+        return items;
     }
 
     private async Task<string> GetHeaderAsync(string path) =>
