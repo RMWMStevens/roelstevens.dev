@@ -303,7 +303,12 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             }
 
             Assert.DoesNotContain("·", row, StringComparison.Ordinal);
-            Assert.Equal(work.NameWords.Count - 1, Regex.Matches(row, "<wbr ?/?>").Count);
+
+            // The name stands in one piece of text, with a <wbr> between its words and no spaces:
+            // nerd.js reads the row as text and would show the spaces. The split pattern is repeated
+            // here on purpose, as the oracle: reusing WordSplit would let a broken split pass.
+            var brokenName = Regex.Replace(work.Name, "(?<=[a-z.])(?=[A-Z])", "<wbr>");
+            Assert.Contains($"<strong>{brokenName}</strong>", row, StringComparison.Ordinal);
         }
     }
 

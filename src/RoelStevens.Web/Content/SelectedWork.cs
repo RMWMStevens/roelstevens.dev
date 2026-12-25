@@ -9,10 +9,4 @@ namespace RoelStevens.Web.Content;
 /// <param name="GitHub">The code, for the GitHub icon on the row.</param>
 /// <param name="Logo">The file name of its logo in wwwroot/logos. Null when the row shows a line icon instead.</param>
 /// <param name="Icon">The line icon of the row. Null when the row shows a logo instead.</param>
-public sealed record SelectedWork(string Name, string Line, string Description, IReadOnlyList<string> Technologies, string Url, string GitHub, string? Logo = null, IconName? Icon = null)
-{
-    /// <summary>
-    /// Returns the words of the name, where a long name may break: Windows, Install, Automation.
-    /// </summary>
-    public IReadOnlyList<string> NameWords => WordSplit.WordsOf(Name);
-}
+public sealed record SelectedWork(string Name, string Line, string Description, IReadOnlyList<string> Technologies, string Url, string GitHub, string? Logo = null, IconName? Icon = null);

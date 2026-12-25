@@ -27,9 +27,4 @@ public sealed record AppPage(
     public string Path => "/" + Slug;
 
     public string Summary => FirstSentence.Of(What);
-
-    /// <summary>
-    /// Returns the words of the name, where a long name may break: Windows, Install, Automation.
-    /// </summary>
-    public IReadOnlyList<string> NameWords => WordSplit.WordsOf(Name);
 }

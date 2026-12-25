@@ -63,14 +63,7 @@
                 }
                 else
                 {
-                    @foreach (var (index, word) in App.NameWords.Index())
-                    {
-                        if (index > 0)
-                        {
-                            <wbr />
-                        }
-                        @word
-                    }
+                    <BrokenName Name="@App.Name" />
                 }
             </h1>
             @if (App is not null)

@@ -1,0 +1,15 @@
+@* A name that breaks only between its words: Windows, Install, Automation. Without spaces,
+   so the nerd version reads the name as one word. *@
+@foreach (var (index, word) in WordSplit.WordsOf(Name).Index())
+{
+    if (index > 0)
+    {
+        <wbr />
+    }
+    @word
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = string.Empty;
+}
