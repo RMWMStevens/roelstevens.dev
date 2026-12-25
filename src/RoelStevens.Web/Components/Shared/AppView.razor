@@ -1,4 +1,3 @@
-@using System.Globalization
 @* The body of an app's page. Each small picture is a button that opens the whole picture in a
    popover: the browser opens and closes it, and pictures.js adds the arrow keys, a swipe and the
    arrow buttons to go through the pictures of a row. *@
@@ -71,11 +70,20 @@
     </ul>
 </section>
 
+@{
+    // The blocks with one picture form one row together, in page order.
+    var singles = Page.Features.Where(feature => feature.Pictures.Count == 1).ToList();
+}
 @foreach (var (number, feature) in Page.Features.Index())
 {
     @foreach (var (index, picture) in feature.Pictures.Index())
     {
-        var (row, position, size) = Popups[PopupId(number, index)];
+        // A block with more than one picture is a row of its own. The row's key goes into
+        // data-row, where the script reads it.
+        var ownRow = feature.Pictures.Count > 1;
+        var row = ownRow ? $"{number}" : "singles";
+        var position = ownRow ? index + 1 : singles.IndexOf(feature) + 1;
+        var size = ownRow ? feature.Pictures.Count : singles.Count;
         <div id="@PopupId(number, index)" class="whole" popover role="dialog" aria-label="@feature.Title: @picture.Alt" data-row="@row">
             <div class="frame">
                 <div class="whole-bar">
@@ -107,33 +115,6 @@
     private static string Shape(AppPicture picture) => picture.Height > picture.Width ? "tall" : "wide";
 
     private string PopupId(int feature, int picture) => $"{Page.Slug}-{feature}-{picture}";
-
-    private Dictionary<string, (string Row, int Position, int Size)>? _popups;
-
-    // The popups by id, with their row, their position in it and the row's size.
-    private Dictionary<string, (string Row, int Position, int Size)> Popups => _popups ??= BuildPopups();
-
-    // A block with more than one picture is a row of its own; the blocks with one picture form one
-    // row together, in page order. The row's key goes into data-row, where the script reads it.
-    private string RowOf(int feature) => Page.Features[feature].Pictures.Count > 1
-        ? feature.ToString(CultureInfo.InvariantCulture)
-        : "singles";
-
-    private Dictionary<string, (string Row, int Position, int Size)> BuildPopups()
-    {
-        var popups = new Dictionary<string, (string Row, int Position, int Size)>();
-        foreach (var row in Page.Features.Index().GroupBy(feature => RowOf(feature.Index)))
-        {
-            var ids = row.SelectMany(feature => feature.Item.Pictures.Index()
-                .Select(picture => PopupId(feature.Index, picture.Index))).ToList();
-            for (var at = 0; at < ids.Count; at++)
-            {
-                popups[ids[at]] = (row.Key, at + 1, ids.Count);
-            }
-        }
-
-        return popups;
-    }
 
     // The fingerprinted address of a picture in wwwroot/pictures.
     private string Address(AppPicture picture) => "/" + Assets[$"pictures/{Page.Slug}/{picture.File}"];
