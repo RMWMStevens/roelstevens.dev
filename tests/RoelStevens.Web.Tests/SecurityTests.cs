@@ -127,28 +127,34 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
     }
 
     [Theory]
-    [InlineData("/", false)]
-    [InlineData("/hello", false)]
-    [InlineData("/does-not-exist", false)]
-    [InlineData("/hello/api/greetings/en", true)]
-    [InlineData("/hello/api/nope", true)]
-    [InlineData(WhoAmIPath, true)]
-    [InlineData("/openapi/hello.json", true)]
-    [InlineData("/rsvp", false)]
-    [InlineData("/networth", false)]
-    [InlineData("/windowsinstallautomation", false)]
-    [InlineData("/tnhealthportal", false)]
-    [InlineData("/screendimmer", false)]
-    [InlineData("/ai", false)]
-    [InlineData("/principles", false)]
-    public async Task Response_HasSecurityHeaders(string path, bool isApi)
+    [InlineData("/", false, true)]
+    [InlineData("/hello", false, false)]
+    [InlineData("/does-not-exist", false, false)]
+    [InlineData("/hello/api/greetings/en", true, false)]
+    [InlineData("/hello/api/nope", true, false)]
+    [InlineData(WhoAmIPath, true, false)]
+    [InlineData("/openapi/hello.json", true, false)]
+    [InlineData("/rsvp", false, true)]
+    [InlineData("/RSVP", false, true)]
+    [InlineData("/rsvp/", false, true)]
+    [InlineData("/rsvp/extra", false, false)]
+    [InlineData("/rsvp/api/ping", true, false)]
+    [InlineData("/not-found", false, false)]
+    [InlineData("/Error", false, false)]
+    [InlineData("/networth", false, true)]
+    [InlineData("/windowsinstallautomation", false, true)]
+    [InlineData("/tnhealthportal", false, true)]
+    [InlineData("/screendimmer", false, true)]
+    [InlineData("/ai", false, false)]
+    [InlineData("/principles", false, false)]
+    public async Task Response_HasSecurityHeaders(string path, bool isApi, bool runsAScript)
     {
         var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
 
         var policy = Assert.Single(response.Headers.GetValues("Content-Security-Policy"));
-        // The home page also allows the site's own script; every other page keeps the strict policy.
+        // The home page and the app pages also allow the site's own script; every other page keeps the strict policy.
         var expected = isApi ? SecurityHeadersMiddleware.ApiContentSecurityPolicy
-            : path == "/" ? SecurityHeadersMiddleware.HomeContentSecurityPolicy
+            : runsAScript ? SecurityHeadersMiddleware.ScriptContentSecurityPolicy
             : SecurityHeadersMiddleware.PageContentSecurityPolicy;
         Assert.Equal(expected, policy);
         Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));

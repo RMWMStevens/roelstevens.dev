@@ -1,6 +1,6 @@
 # roelstevens.dev
 
-Roel's portfolio site on his own VPS. Its main job is hosting the APIs of small side projects at `https://roelstevens.dev/{slug}/api`. The site itself is plain: Blazor static server-side rendering, one style sheet, and one script of its own on the home page only (`wwwroot/nerd.js`, the nerd version); no JavaScript anywhere else.
+Roel's portfolio site on his own VPS. Its main job is hosting the APIs of small side projects at `https://roelstevens.dev/{slug}/api`. The site itself is plain: Blazor static server-side rendering, one style sheet, and one script of its own on the home page (`wwwroot/nerd.js`, the nerd version) and on the app pages (`wwwroot/pictures.js`, the arrow keys through the pictures); no JavaScript anywhere else.
 
 **Security comes first.** The site is public and runs on a server Roel owns. When security and convenience conflict, security wins, and you ask Roel before you trade any of it away.
 
@@ -58,7 +58,7 @@ How the host treats each project:
 - **Never connect to the VPS or production.** No `ssh`, `scp`, `sftp`, `rsync` or remoting; the hook blocks them. When something must happen on the server, give Roel the exact commands and let Roel run them.
 - **No secrets in the repo, and never read secret files.** Production secrets live only in `/etc/roelstevens-dev/app.env` on the VPS and in the GitHub `production` environment.
 - **Never weaken a security control to make something work.**
-- **Ask before adding a NuGet package, a GitHub Action or any further JavaScript** (the home page has one script, `nerd.js`), and before any change to `.github/workflows/`.
+- **Ask before adding a NuGet package, a GitHub Action or any further JavaScript** (the home page has `nerd.js`, the app pages have `pictures.js`), and before any change to `.github/workflows/`.
 - **Never put personal data on the site** beyond Roel's name, photo, work history, education, hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn and info@roelstevens.dev. Never a street address, phone number, date of birth, another e-mail address or references.
 - For a change to endpoints, auth, `deploy/`, `.github/` or `.claude/`, a fresh subagent also does a security pass on it. Do not run the built-in `/security-review`.
 

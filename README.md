@@ -2,7 +2,7 @@
 
 The source code for https://roelstevens.dev/: a small portfolio site that also hosts the APIs of my side projects, each at `https://roelstevens.dev/{project}/api`.
 
-- **.NET 10 / C#**, Blazor static server-side rendering: plain HTML, one style sheet, one script on the home page only (the nerd version), no JavaScript elsewhere.
+- **.NET 10 / C#**, Blazor static server-side rendering: plain HTML, one style sheet, one script on the home page (the nerd version) and one on the app pages (the arrow keys through the pictures), no JavaScript elsewhere.
 - Every project is its own class library in `src/Projects/`, registered with one line in `Program.cs`.
 - Project APIs need an API key unless an endpoint is public on purpose.
 - Each project has a page at `/{project}` and an OpenAPI document at `/openapi/{project}.json`.

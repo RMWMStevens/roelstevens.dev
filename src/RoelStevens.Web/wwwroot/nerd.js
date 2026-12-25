@@ -879,7 +879,7 @@ function openNerdVersion() {
         if (calm.matches) {
             // Both sentences stand at once, then the whole page.
             cursor.before('Congratulations... You figured it out!');
-            second.append('What did I tell you?!', cursor);
+            second.append("You just couldn't resist, could you?", cursor);
             await wait(4000);
         } else {
             await wait(thinkTime);
@@ -894,7 +894,7 @@ function openNerdVersion() {
             // The second sentence is a line of its own, in the red with glow.
             second.append(cursor);
             cursor.classList.add('steady');
-            await type('What did I tell you?!', 65);
+            await type("You just couldn't resist, could you?", 65);
             cursor.classList.remove('steady');
             await wait(1200);
         }
@@ -1021,7 +1021,7 @@ function openNerdVersion() {
     dialog.focus();
     // A screen reader announces a status only when its text changes after the region exists,
     // so the sentence goes in a moment after the dialog opens, not in the same step.
-    setTimeout(() => { said.textContent = 'Congratulations... You figured it out! What did I tell you?!'; }, 250);
+    setTimeout(() => { said.textContent = "Congratulations... You figured it out! You just couldn't resist, could you?"; }, 250);
     show();
 }
 
