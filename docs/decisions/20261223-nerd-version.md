@@ -183,3 +183,14 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 - None (the first version).
 
 **Why:** "There should also be some more space in the nerd mode between the 'cursor' in the chat and the bottom of the 'contact' block." **Undo:** easy.
+
+## 19. How much does the page corrupt on the first two taps?
+
+**Decision:** the page tears, with a little less broken text than in the mockup (chosen by Roel, 2026-12-24). The build breaks 15% of the words on the first screen, then 40%.
+
+**Alternatives**
+- **The page tears (chosen, the advice):** broken words and card edges, plus strips that slide sideways and red from the edges. The most code.
+- Corrupted text and cards: symbols, red words and `+-----+` edges, no strips.
+- More words and dashes: only more of what was there. The least code.
+
+**Adds to** [record 16](#16-what-breaks-besides-the-logo). **Why:** "the site should corrupt more when the logo is clicked"; "I like C best, but turn it down a little bit on the text." **Undo:** easy.

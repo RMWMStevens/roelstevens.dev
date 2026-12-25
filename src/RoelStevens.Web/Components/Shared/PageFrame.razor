@@ -1,5 +1,7 @@
 @* The top band and the main part of every page. Without a title it shows the home page's band. *@
 <a class="skip" href="#content">Skip to content</a>
+@* What a screen reader says after a link that opens a new tab: those links point here with aria-describedby. *@
+<p id="new-tab" hidden>Opens in a new tab</p>
 <header class="@(Title is null ? "band" : "band small")">
     <div class="inner">
         @if (Title is null)
@@ -15,7 +17,7 @@
                     <ul class="links">
                         @foreach (var link in Profile.Links)
                         {
-                            <li><a href="@link.Url" rel="noopener noreferrer"><Icon Name="link.Icon" Size="20" />@link.Label</a></li>
+                            <li><a href="@link.Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="link.Icon" Size="20" />@link.Label</a></li>
                         }
                     </ul>
                     @* A button, not a link: it only shows the message below it. *@
