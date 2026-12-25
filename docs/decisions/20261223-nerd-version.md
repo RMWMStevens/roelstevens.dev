@@ -265,3 +265,13 @@ The language button is gone until Dutch is ready: [record 10 of the app pages pa
 - What did I tell you?! (record 17): sounded aggressive.
 
 **Replaces** [record 17](#17-what-does-the-show-type). **Why:** "to be somewhat less aggressive". **Undo:** easy.
+
+## 26. Where does the GitHub button of an app stand?
+
+**Decision:** in the bottom edge of the app's box, at the right, as the name stands in the top edge (chosen by Roel, 2026-12-25).
+
+**Alternatives**
+- **In the bottom edge (chosen):** more compact, but its press area also covers a part of the last line of text.
+- On a line of its own in the box (the advice): the same look as in Selected work and the header, but each box gets two lines higher.
+
+**Adds to** [record 8](#8-can-you-click-things-in-the-nerd-version). **Why:** Roel gave no reason. **Undo:** easy.

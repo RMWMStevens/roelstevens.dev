@@ -572,14 +572,16 @@ function labels(texts, width, className) {
     return texts.length ? lines : [];
 }
 
-// What is a link on the page is one here too: its texts carry the link they came from.
-const linked = (lines, source) => (source.href ? lines.map(line => line.map(([text, className]) => [text, className, source])) : lines);
+// What is a link on the page is one here too: its texts carry the link they came from. A text that
+// has a link already, such as the GitHub button of a box, keeps it.
+const linked = (lines, source) => (source.href ? lines.map(line => line.map(([text, className, own]) => [text, className, own ?? source])) : lines);
 
 // Links next to each other. Two empty lines between the rows keep them far enough apart for a finger.
 function buttons(links, width) {
     const lines = [[]];
     for (const link of links) {
-        const label = plain(link.textContent);
+        // The GitHub link of a card is only an icon, so it has no text.
+        const label = plain(link.textContent) || 'GitHub';
         if (lengthOf(lines.at(-1)) + label.length + 4 > width && lines.at(-1).length) {
             lines.push([], [], []);
         }
@@ -635,13 +637,23 @@ function headerLines(cols) {
     return sideBySide([logo, [...Array(above).fill([]), ...text]], [46, cols - 48], 2);
 }
 
+// The GitHub button of a card or row: the link that stands next to it on the page.
+const repoButton = (card, width) => buttons([card.parentElement.querySelector('.repo')], width)[0];
+
 const sectionLines = {
     '.app'(apps, cols) {
         const side = cols >= 90, width = side ? Math.floor((cols - 2 * (apps.length - 1)) / apps.length) : cols;
         const content = apps.map(app => paragraph(read(app, 'p'), width - 4));
         const height = side ? Math.max(...content.map(lines => lines.length)) : 0;
-        const boxes = apps.map((app, i) => linked(box(read(app, 'h3'), app.href ? ' -> ' : '', content[i], width, height), app));
-        return side ? sideBySide(boxes, boxes.map(() => width), 2) : boxes.flat();
+        const boxes = apps.map((app, i) => {
+            const drawn = box(read(app, 'h3'), app.href ? ' -> ' : '', content[i], width, height);
+            // The GitHub button stands in the bottom edge, at the right, as the name stands in the top edge.
+            const button = repoButton(app, width).slice(0, -1);
+            drawn[drawn.length - 1] = [[`+${'-'.repeat(width - 3 - lengthOf(button))}`, 'edge'], ...button, ['-+', 'edge']];
+            return linked(drawn, app);
+        });
+        // Boxes below each other get an empty line between them: a button is higher than its line.
+        return side ? sideBySide(boxes, boxes.map(() => width), 2) : boxes.flatMap((lines, i) => (i ? [[], ...lines] : lines));
     },
     '.timeline > li'(entries, cols) {
         return entries.flatMap((entry, i) => {
@@ -654,10 +666,15 @@ const sectionLines = {
         });
     },
     '.row'(rows, cols) {
-        return rows.flatMap((row, i) => [...(i ? [[]] : []), ...linked([
-            [...pad([['* ', 'threat'], [read(row, 'strong'), 'strong']], cols - 2), [row.href ? '->' : '', 'threat']],
-            ...[...paragraph(read(row, '.body > span'), cols - 2), ...paragraph(read(row, '.foot'), cols - 2, 'soft')].map(line => [['  ', ''], ...line]),
-        ], row)]);
+        return rows.flatMap((row, i) => {
+            // A row of How I work has no code. The button stands on a line of its own.
+            const code = row.parentElement.querySelector('.repo') ? [[], repoButton(row, cols - 2)] : [];
+            const body = [...paragraph(read(row, '.body > span'), cols - 2), ...paragraph(read(row, '.foot'), cols - 2, 'soft'), ...code];
+            return [...(i ? [[]] : []), ...linked([
+                [...pad([['* ', 'threat'], [read(row, 'strong'), 'strong']], cols - 2), [row.href ? '->' : '', 'threat']],
+                ...body.map(line => [['  ', ''], ...line]),
+            ], row)];
+        });
     },
     '.contact'([contact], cols) {
         return [...paragraph(read(contact, '.area'), cols), [], ...buttons(contact.querySelectorAll('.links a'), cols)];
@@ -943,7 +960,11 @@ function openNerdVersion() {
             for (const [source, { left, right, top, bottom }] of areas) {
                 let link = linkElements.get(source);
                 if (!link) {
-                    link = element('a', 'link', layer);
+                    link = element('a', 'link', null);
+                    link.source = source;
+                    // Tab follows the order of the page: a GitHub button is drawn after the boxes next to
+                    // its own, so its link goes in before theirs. No link moves, so the focus stays.
+                    layer.insertBefore(link, [...layer.children].find(other => source.compareDocumentPosition(other.source) & Node.DOCUMENT_POSITION_FOLLOWING) ?? null);
                     link.href = source.href;
                     link.rel = source.rel;
                     // As on the page: a link to another site opens a new tab and says so.
@@ -951,7 +972,8 @@ function openNerdVersion() {
                         link.target = source.target;
                         link.setAttribute('aria-describedby', newTab.id);
                     }
-                    link.setAttribute('aria-label', (source.querySelector('h3, strong') ?? source).textContent.trim());
+                    // The name of the page: the GitHub icon has a label, as it has no text.
+                    link.setAttribute('aria-label', source.getAttribute('aria-label') ?? (source.querySelector('h3, strong') ?? source).textContent.trim());
                     linkElements.set(source, link);
                 }
                 const height = Math.max(44, (bottom - top) * high);

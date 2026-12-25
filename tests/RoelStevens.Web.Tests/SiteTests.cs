@@ -534,7 +534,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         [
             "band", "home", "top", "brand", "role", "links", "water", "intro", "app", "timeline",
             "period", "at", "skills", "row", "body", "foot", "contact", "area", "panel",
-            "nav", "menu",
+            "nav", "menu", "repo",
         ];
         Assert.All(parts, part => Assert.Matches($"class=\"[^\"]*\\b{part}\\b[^\"]*\"", html));
     }
