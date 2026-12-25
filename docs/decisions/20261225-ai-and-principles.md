@@ -110,3 +110,16 @@ No other options were weighed: Roel's wish.
 **Why:** "How I work", further down the same page, names both. **Undo:** easy.
 
 **Replaces** the phrase "Claude writes most of the code" in [record 22 of the nerd version page](20261223-nerd-version.md#22-which-other-facts-change).
+
+## 11. How is the promise about locks worded?
+
+**Decision:** heading "No paywalls", text "If something is locked, you open it by making progress in the app, never by paying. I don't build something and then switch it off until you pay." (chosen by Roel, 2026-12-25; also the advice).
+
+**Alternatives**
+- **This heading and text (chosen, the advice):** progress in the app may unlock, paying never may.
+- Heading "No paying to unlock": the plainest words, a bit longer.
+- Keep "No artificial locks": a reader who sees only the heading may think nothing is ever locked.
+- Text with a game as example: easier to picture, but only about games.
+- Short text "What is locked opens by playing, never by paying.": drops the second sentence, only fits games.
+
+**Why:** "Open all songs should be earned with progress in-app, not payments. That's what the text on the site should say/mean." **Undo:** easy to edit, but a public promise is hard to take back.

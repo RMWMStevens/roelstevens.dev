@@ -98,7 +98,7 @@ public static class HowIWork
     [
         new("No ads", "Not in the app, not in your mail, and not \"just one small banner\" either."),
         new("No micro-transactions", "No coins, no gems, no packs. There is nothing to buy inside."),
-        new("No artificial locks", "If a feature is there, you can use it. I don't build something and then switch it off until you pay."),
+        new("No paywalls", "If something is locked, you open it by making progress in the app, never by paying. I don't build something and then switch it off until you pay."),
         new("No subscriptions", "No trial that quietly turns into a monthly bill."),
     ];
 
