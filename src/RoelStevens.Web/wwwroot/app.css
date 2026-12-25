@@ -264,7 +264,8 @@ dl {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    /* Contact stays at the right, also on a line of its own. */
+    justify-content: flex-end;
     gap: 1rem;
 }
 
