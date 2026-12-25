@@ -239,7 +239,7 @@ function glitchCandidates() {
                 const parent = node.parentElement;
                 if (!parent || !node.textContent.trim())
                     return NodeFilter.FILTER_REJECT;
-                if (parent.closest('.glitch, .swap, button, .water, .ascii-edge, script, style'))
+                if (parent.closest('.glitch, .swap, .water, .ascii-edge, script, style'))
                     return NodeFilter.FILTER_REJECT;
                 // Only what is rendered and starts on the first screen, where a tap scrolls to: the
                 // words of the rest of the page need no measuring.
@@ -636,7 +636,7 @@ function headerLines(cols) {
 const sectionLines = {
     '.app'(apps, cols) {
         const side = cols >= 90, width = side ? Math.floor((cols - 2 * (apps.length - 1)) / apps.length) : cols;
-        const content = apps.map(app => [...paragraph(read(app, '.status'), width - 4, 'soft'), ...paragraph(read(app, 'p'), width - 4)]);
+        const content = apps.map(app => paragraph(read(app, 'p'), width - 4));
         const height = side ? Math.max(...content.map(lines => lines.length)) : 0;
         const boxes = apps.map((app, i) => linked(box(read(app, 'h3'), app.href ? ' -> ' : '', content[i], width, height), app));
         return side ? sideBySide(boxes, boxes.map(() => width), 2) : boxes.flat();
@@ -1025,9 +1025,9 @@ function openNerdVersion() {
     show();
 }
 
-// The whole top bar counts as a tap; the links and buttons in it keep their own action.
+// The whole top bar counts as a tap; the links in it keep their own action.
 bar.addEventListener('click', event => {
-    if (event.target.closest('a:not(.top), button, [popover]'))
+    if (event.target.closest('a:not(.top)'))
         return;
     hit(event);
 });

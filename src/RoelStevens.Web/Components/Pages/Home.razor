@@ -18,15 +18,10 @@
                 <li class="panel">
                     <CardLink Class="app" Url="@app.Url">
                         <img class="logo" src="@LogoUrl(app.Logo)" alt="" width="48" height="48" />
-                        <div>
-                            <h3>@app.Name</h3>
-                            @if (app.Status is not null)
-                            {
-                                <span class="status">@app.Status</span>
-                            }
-                        </div>
+                        <h3>@app.Name</h3>
                         <p>@app.Description</p>
                     </CardLink>
+                    <GitHubLink Name="@app.Name" Url="@app.GitHub" />
                 </li>
             }
         </ul>
@@ -63,6 +58,7 @@
                             <span class="foot">@work.Technologies</span>
                         </span>
                     </CardLink>
+                    <GitHubLink Name="@work.Name" Url="@work.GitHub" />
                 </li>
             }
         </ul>

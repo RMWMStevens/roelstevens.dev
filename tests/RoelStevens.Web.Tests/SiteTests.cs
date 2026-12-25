@@ -17,6 +17,9 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     private ProjectRegistry Registry => factory.Services.GetRequiredService<ProjectRegistry>();
 
+    // The site-wide tests also run on every app page.
+    public static TheoryData<string> AppPaths => new(AppPages.All.Select(app => app.Path));
+
     // The deploy job reads the commit from the end of this line.
     [Fact]
     public async Task Health_ReturnsHealthyWithVersionAndCommit()
@@ -42,6 +45,11 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/hello", HttpStatusCode.OK)]
     [InlineData("/does-not-exist", HttpStatusCode.NotFound)]
     [InlineData("/a/b/c", HttpStatusCode.NotFound)]
+    [InlineData("/rsvp", HttpStatusCode.OK)]
+    [InlineData("/networth", HttpStatusCode.OK)]
+    [InlineData("/windowsinstallautomation", HttpStatusCode.OK)]
+    [InlineData("/tnhealthportal", HttpStatusCode.OK)]
+    [InlineData("/screendimmer", HttpStatusCode.OK)]
     public async Task Head_OnAPage_AnswersAsGet(string path, HttpStatusCode expected)
     {
         using var request = new HttpRequestMessage(HttpMethod.Head, path);
@@ -57,6 +65,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/")]
     [InlineData("/hello")]
     [InlineData("/not-found")]
+    [MemberData(nameof(AppPaths))]
     public async Task Post_OnAPage_Returns405(string path)
     {
         using var content = new FormUrlEncodedContent([]);
@@ -124,9 +133,47 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
         Assert.Equal(Profile.Apps.Count + Profile.SelectedWork.Count, cards.Count);
         Assert.All(cards, card => Assert.Contains("class=\"icon arrow\"", card.Value, StringComparison.Ordinal));
-        Assert.Contains(cards, card => card.Value.Contains("href=\"https://rsipe.com/\"", StringComparison.Ordinal));
-        Assert.Contains(cards, card => card.Value.Contains("href=\"https://github.com/RMWMStevens/RSVP\"", StringComparison.Ordinal));
-        Assert.Contains(cards, card => card.Value.Contains("href=\"https://github.com/RMWMStevens/NetWorth\"", StringComparison.Ordinal));
+    }
+
+    // RSipe has its own site: its card opens it in a new tab, with the arrow that points out. Every
+    // other card and row goes to its page here, in the same tab, with the arrow that points right.
+    [Fact]
+    public async Task Home_CardsAndRowsGoToTheirPage()
+    {
+        var html = await GetHtmlAsync("/");
+
+        var cards = Regex.Matches(html, CardPattern, RegexOptions.Singleline).Select(card => card.Value).ToList();
+        var pages = AppPages.All.Select(app => app.Path).ToList();
+
+        var local = cards.Where(card => card.Contains("href=\"/", StringComparison.Ordinal)).ToList();
+        Assert.Equal(pages.Order(), local.Select(card => Regex.Match(card, "href=\"([^\"]*)\"").Groups[1].Value).Order());
+        Assert.All(local, card =>
+        {
+            Assert.DoesNotContain(" target=", card, StringComparison.Ordinal);
+            Assert.Contains("M4 12h16M13 5l7 7-7 7", card, StringComparison.Ordinal);
+        });
+
+        var away = Assert.Single(cards.Except(local));
+        Assert.Contains("href=\"https://rsipe.com/\" target=\"_blank\"", away, StringComparison.Ordinal);
+        Assert.Contains("M7 17 17 7M9 7h8v8", away, StringComparison.Ordinal);
+    }
+
+    // The icon is a link of its own next to the card's link, never inside it.
+    [Fact]
+    public async Task Home_EveryCardAndRow_HasAGitHubIcon()
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync("/"));
+
+        var icons = Regex.Matches(html, "<a class=\"repo\"[^>]*>").Select(match => match.Value).ToList();
+        var expected = Profile.Apps.Select(app => (app.Name, app.GitHub))
+            .Concat(Profile.SelectedWork.Select(work => (work.Name, work.GitHub)))
+            .ToList();
+
+        Assert.Equal(6, icons.Count);
+        Assert.All(expected, app => Assert.Single(icons, icon =>
+            icon.Contains($"href=\"{app.GitHub}\"", StringComparison.Ordinal)
+            && icon.Contains($"aria-label=\"{app.Name} on GitHub\"", StringComparison.Ordinal)));
+        Assert.All(Regex.Matches(html, CardPattern, RegexOptions.Singleline), card => Assert.DoesNotContain("class=\"repo\"", card.Value, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -166,7 +213,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     }
 
     [Fact]
-    public async Task Home_AppCardsShowNameStateAndLink()
+    public async Task Home_AppCardsShowNameTextAndLink()
     {
         var html = WebUtility.HtmlDecode(await GetHtmlAsync("/"));
 
@@ -177,11 +224,23 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             var card = Assert.Single(cards, card => card.Value.Contains($"<h3>{app.Name}</h3>", StringComparison.Ordinal));
             Assert.Contains($"href=\"{app.Url}\"", card.Value, StringComparison.Ordinal);
             Assert.Contains(app.Description, card.Value, StringComparison.Ordinal);
-            if (app.Status is not null)
-            {
-                Assert.Contains(app.Status, card.Value, StringComparison.Ordinal);
-            }
         }
+
+        Assert.Contains("A desktop app to keep track of my money: net worth, spending and fixed costs.", html, StringComparison.Ordinal);
+    }
+
+    // The site describes each app as it will be, never what is missing.
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/hello")]
+    [InlineData("/not-found")]
+    [MemberData(nameof(AppPaths))]
+    public async Task Pages_SayNothingIsUnfinished(string path)
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(path, allowNotFound: true));
+
+        string[] phrases = ["work in progress", "in development", "early version", "so far", "coming soon", "class=\"status\""];
+        Assert.All(phrases, phrase => Assert.DoesNotContain(phrase, html, StringComparison.OrdinalIgnoreCase));
     }
 
     // Each card and row shows its project's own logo, or the line icon when it has none.
@@ -263,6 +322,11 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/", true)]
     [InlineData("/hello", false)]
     [InlineData("/a/b/c", false)]
+    [InlineData("/rsvp", false)]
+    [InlineData("/networth", false)]
+    [InlineData("/windowsinstallautomation", false)]
+    [InlineData("/tnhealthportal", false)]
+    [InlineData("/screendimmer", false)]
     public async Task Photo_IsOnlyOnTheHomePage(string path, bool expected)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
@@ -274,36 +338,17 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         }
     }
 
+    // There is one language until the Dutch page exists, so no page offers a choice.
     [Theory]
-    [InlineData("/", true)]
-    [InlineData("/hello", false)]
-    [InlineData("/a/b/c", false)]
-    public async Task LanguageButton_IsOnlyOnTheHomePage(string path, bool expected)
+    [InlineData("/")]
+    [InlineData("/hello")]
+    [InlineData("/a/b/c")]
+    public async Task Pages_HaveNoLanguageButton(string path)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
 
-        Assert.Equal(expected, html.Contains("class=\"language\"", StringComparison.Ordinal));
-    }
-
-    // The message shows and hides through the popover attributes alone, not through the nerd version's script.
-    [Fact]
-    public async Task Home_LanguageButton_ShowsComingSoonWithoutScript()
-    {
-        var html = await GetHtmlAsync("/");
-
-        var button = Regex.Match(html, "<button[^>]*class=\"language\"[^>]*>.*?</button>", RegexOptions.Singleline);
-        Assert.True(button.Success, "The home page has the language button.");
-        Assert.Contains("type=\"button\"", button.Value, StringComparison.Ordinal);
-        Assert.Contains("popovertarget=\"soon\"", button.Value, StringComparison.Ordinal);
-        Assert.Contains("lang=\"nl\"", button.Value, StringComparison.Ordinal);
-        Assert.Contains("aria-label=\"NL, Nederlands\"", button.Value, StringComparison.Ordinal);
-        Assert.Contains("<span class=\"long\">Nederlands</span>", button.Value, StringComparison.Ordinal);
-        Assert.Contains("<span class=\"short\">NL</span>", button.Value, StringComparison.Ordinal);
-        // The flag is a picture only: the button's name says what it does.
-        Assert.Contains("class=\"flag\"", button.Value, StringComparison.Ordinal);
-        Assert.Contains("aria-hidden=\"true\"", button.Value, StringComparison.Ordinal);
-
-        Assert.Contains("<p id=\"soon\" class=\"soon\" popover>Coming soon</p>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("class=\"language\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Nederlands", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -378,6 +423,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/")]
     [InlineData("/hello")]
     [InlineData("/a/b/c")]
+    [MemberData(nameof(AppPaths))]
     public async Task Pages_HoldNoEmailAddressButTheContactOne(string path)
     {
         var html = WebUtility.HtmlDecode(await GetHtmlAsync(path, allowNotFound: true));
@@ -394,6 +440,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [Theory]
     [InlineData("/hello")]
     [InlineData("/not-found")]
+    [MemberData(nameof(AppPaths))]
     public async Task Pages_ContainNoScriptsOrInlineStyles(string path)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
@@ -456,7 +503,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
         string[] parts =
         [
-            "band", "home", "top", "brand", "role", "links", "water", "intro", "app", "status", "timeline",
+            "band", "home", "top", "brand", "role", "links", "water", "intro", "app", "timeline",
             "period", "at", "skills", "row", "body", "foot", "contact", "area", "panel",
         ];
         Assert.All(parts, part => Assert.Matches($"class=\"[^\"]*\\b{part}\\b[^\"]*\"", html));
@@ -465,17 +512,24 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // Links to other sites and to the API description open a new tab and say so; the mail address
     // and the links within the site do not. A link of another kind fails here until it has a choice.
     [Theory]
-    [InlineData("/", 4)]
+    [InlineData("/", 9)]
     [InlineData("/hello", 3)]
     [InlineData("/not-found", 3)]
+    [InlineData("/rsvp", 3)]
+    [InlineData("/networth", 3)]
+    [InlineData("/windowsinstallautomation", 3)]
+    [InlineData("/tnhealthportal", 3)]
+    [InlineData("/screendimmer", 3)]
     public async Task Links_ToOtherSitesAndTheApiDescription_OpenInANewTab(string path, int sameTab)
     {
-        // The home page has the profile links twice (header and Contact), a project page one OpenAPI link.
+        // The home page has the profile links twice (header and Contact), RSipe's card and a GitHub
+        // icon per app. A project page has one OpenAPI link, an app page one GitHub button.
+        var appPaths = AppPages.All.Select(app => app.Path).ToList();
         var newTab = path switch
         {
-            "/" => (2 * Profile.Links.Count) + Profile.Apps.Count + Profile.SelectedWork.Count,
+            "/" => (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count,
             "/hello" => 1,
-            _ => 0,
+            _ => appPaths.Contains(path) ? 1 : 0,
         };
 
         var html = await GetHtmlAsync(path, allowNotFound: true);
@@ -495,7 +549,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             }
             else
             {
-                Assert.True(href is "#" or "#content" or "/" || href.StartsWith("mailto:", StringComparison.Ordinal), $"Choose whether this link opens a new tab: {link}");
+                Assert.True(href is "#" or "#content" or "/" || appPaths.Contains(href) || href.StartsWith("mailto:", StringComparison.Ordinal), $"Choose whether this link opens a new tab: {link}");
                 Assert.DoesNotContain(" target=", link, StringComparison.Ordinal);
                 Assert.DoesNotContain(" aria-describedby=", link, StringComparison.Ordinal);
                 kept.Add(link);
@@ -510,12 +564,17 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [Theory]
     [InlineData("/", new[] { "image/jpeg", "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/a/b/c", new[] { "image/svg+xml", "text/css" })]
+    [InlineData("/rsvp", new[] { "image/svg+xml", "image/webp", "text/css" })]
+    [InlineData("/networth", new[] { "image/svg+xml", "image/webp", "text/css" })]
+    [InlineData("/windowsinstallautomation", new[] { "image/svg+xml", "image/webp", "text/css" })]
+    [InlineData("/tnhealthportal", new[] { "image/svg+xml", "image/webp", "text/css" })]
+    [InlineData("/screendimmer", new[] { "image/svg+xml", "text/css" })]
     public async Task Pages_LinkOnlyFilesThatAreServed(string path, string[] expectedTypes)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
         var client = factory.CreateClient();
 
-        var files = Regex.Matches(html, "(?:src|href)=\"(?<file>[^\"]+\\.(?:css|svg|jpg|js))\"")
+        var files = Regex.Matches(html, "(?:src|href)=\"(?<file>[^\"]+\\.(?:css|svg|jpg|js|webp))\"")
             .Select(match => match.Groups["file"].Value)
             .Distinct()
             .ToList();

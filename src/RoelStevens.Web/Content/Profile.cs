@@ -41,19 +41,20 @@ public static class Profile
             Name: "RSipe",
             Description: "A recipe app for family and friends, with a cooking mode, a week plan and a shopping list. It also works offline, for kitchens with bad Wi-Fi.",
             Logo: "rsipe.svg",
-            Url: "https://rsipe.com/"),
+            Url: "https://rsipe.com/",
+            GitHub: "https://github.com/RMWMStevens/RSipe"),
         new(
-            Name: "RSVP",
+            Name: AppPages.Rsvp.Name,
             Description: "An Android widget that puts my calendar on the home screen, in several looks. No internet access: your appointments are none of my business.",
-            Logo: "rsvp.svg",
-            Url: "https://github.com/RMWMStevens/RSVP",
-            Status: "In development"),
+            Logo: AppPages.Rsvp.Logo!,
+            Url: AppPages.Rsvp.Path,
+            GitHub: AppPages.Rsvp.GitHub),
         new(
-            Name: "NetWorth",
-            Description: "A desktop app to keep track of my money, in an encrypted database on my own PC. So far its net worth is mostly empty screens.",
-            Logo: "networth.svg",
-            Url: "https://github.com/RMWMStevens/NetWorth",
-            Status: "Work in progress"),
+            Name: AppPages.NetWorth.Name,
+            Description: "A desktop app to keep track of my money: net worth, spending and fixed costs. Everything is in an encrypted database on my own PC.",
+            Logo: AppPages.NetWorth.Logo!,
+            Url: AppPages.NetWorth.Path,
+            GitHub: AppPages.NetWorth.GitHub),
     ];
 
     public static IReadOnlyList<TimelineEntry> Experience { get; } =
@@ -103,22 +104,25 @@ public static class Profile
     public static IReadOnlyList<SelectedWork> SelectedWork { get; } =
     [
         new(
-            Name: "WindowsInstallAutomation",
+            Name: AppPages.WindowsInstallAutomation.Name,
             Description: "A script that turns a fresh Windows install into a PC I want to use. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
             Technologies: "PowerShell",
-            Logo: "windows-install-automation.svg",
-            Url: "https://github.com/RMWMStevens/WindowsInstallAutomation"),
+            Logo: AppPages.WindowsInstallAutomation.Logo,
+            Url: AppPages.WindowsInstallAutomation.Path,
+            GitHub: AppPages.WindowsInstallAutomation.GitHub),
         new(
-            Name: "TN.HealthPortal",
+            Name: AppPages.HealthPortal.Name,
             Description: "A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so vets and analysts speak the same language. Built around a multi-layered architecture and design patterns.",
             Technologies: "C# · Entity Framework · Blazor",
-            Icon: IconName.Clipboard,
-            Url: "https://github.com/RMWMStevens/TN.HealthPortal"),
+            Icon: AppPages.HealthPortal.Icon,
+            Url: AppPages.HealthPortal.Path,
+            GitHub: AppPages.HealthPortal.GitHub),
         new(
-            Name: "ScreenDimmer",
+            Name: AppPages.ScreenDimmer.Name,
             Description: "A tray app that dims secondary screens and uses very little memory.",
             Technologies: "C#",
-            Logo: "screendimmer.svg",
-            Url: "https://github.com/RMWMStevens/ScreenDimmer"),
+            Logo: AppPages.ScreenDimmer.Logo,
+            Url: AppPages.ScreenDimmer.Path,
+            GitHub: AppPages.ScreenDimmer.GitHub),
     ];
 }
