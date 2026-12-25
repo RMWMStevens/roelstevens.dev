@@ -9,12 +9,11 @@ namespace RoelStevens.Web.Security;
 /// Every page runs one script of the site's own (menu.js, which closes the list of the bar), the
 /// home page also the nerd version and the app pages also the picture navigation, so every page's
 /// policy allows scripts from the site itself. Inline scripts and scripts from elsewhere stay
-/// blocked, no page sends inline styles, and JSON responses allow nothing at all. A CSP header on
-/// a file response has no effect: a policy applies to documents only.
+/// blocked, no page sends inline styles, and JSON responses allow nothing at all.
 /// </remarks>
 public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
-    public const string ScriptContentSecurityPolicy =
+    public const string PageContentSecurityPolicy =
         "script-src 'self'; default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; " +
         "base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
@@ -45,7 +44,7 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
         var path = context.Request.Path;
         headers.ContentSecurityPolicy = ApiPaths.IsApi(path)
             ? ApiContentSecurityPolicy
-            : ScriptContentSecurityPolicy;
+            : PageContentSecurityPolicy;
         headers.XContentTypeOptions = "nosniff";
         headers.XFrameOptions = "DENY";
         headers["Referrer-Policy"] = "no-referrer";

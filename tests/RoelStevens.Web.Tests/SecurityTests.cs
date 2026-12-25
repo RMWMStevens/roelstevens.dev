@@ -155,7 +155,7 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
         // Every page runs a script of the site's own (menu.js), so every page allows scripts from
         // the site itself; inline scripts and scripts from elsewhere stay blocked. JSON allows nothing.
         var expected = isApi ? SecurityHeadersMiddleware.ApiContentSecurityPolicy
-            : SecurityHeadersMiddleware.ScriptContentSecurityPolicy;
+            : SecurityHeadersMiddleware.PageContentSecurityPolicy;
         Assert.Equal(expected, policy);
         Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
         Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
