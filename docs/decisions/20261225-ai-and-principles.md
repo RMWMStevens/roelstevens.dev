@@ -24,6 +24,8 @@ Source: the feature "AI page and principles on the site"; only Roel's decisions 
 
 **Why:** Roel gave no reason. **Undo:** easy.
 
+**Replaces** [record 13 of the site page](20261222-site.md#13-in-which-order-are-the-sections).
+
 ## 3. What is the title of the principles page?
 
 **Decision:** "No ads, no catch" (chosen by Roel, 2026-12-25; also the advice).

@@ -2,7 +2,7 @@
 
 <StoryView Page="HowIWork.Ai">
     <dl class="panel facts three">
-        @foreach (var fact in HowIWork.Ai.Facts)
+        @foreach (var fact in HowIWork.AiFacts)
         {
             <div>
                 <dt>@fact.Title</dt>
@@ -12,9 +12,9 @@
     </dl>
 
     <section>
-        <h2>@HowIWork.Ai.StepsHeading</h2>
+        <h2>@HowIWork.AiStepsHeading</h2>
         <ol class="panel steps">
-            @foreach (var step in HowIWork.Ai.Steps)
+            @foreach (var step in HowIWork.AiSteps)
             {
                 <li>
                     <p class="who">@step.Who</p>

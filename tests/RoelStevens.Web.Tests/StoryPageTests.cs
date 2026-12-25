@@ -11,21 +11,17 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
     [Fact]
     public async Task AiPage_ShowsEveryTextInOrder()
     {
-        var page = HowIWork.Ai;
-
         await AssertInOrderAsync(
-            page,
-            [.. page.Facts.SelectMany(fact => new[] { fact.Title, fact.Text }), page.StepsHeading, .. page.Steps.SelectMany(step => new[] { step.Who, step.Title, step.Text })]);
+            HowIWork.Ai,
+            [.. HowIWork.AiFacts.SelectMany(fact => new[] { fact.Title, fact.Text }), HowIWork.AiStepsHeading, .. HowIWork.AiSteps.SelectMany(step => new[] { step.Who, step.Title, step.Text })]);
     }
 
     [Fact]
     public async Task PrinciplesPage_ShowsEveryTextInOrder()
     {
-        var page = HowIWork.Principles;
-
         await AssertInOrderAsync(
-            page,
-            [page.NeverHeading, .. page.Never.SelectMany(never => new[] { never.Title, never.Text }), page.NeverNote]);
+            HowIWork.Principles,
+            [HowIWork.NeverHeading, .. HowIWork.Never.SelectMany(never => new[] { never.Title, never.Text }), HowIWork.NeverNote]);
     }
 
     [Theory]
@@ -47,7 +43,7 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
         var html = await GetHtmlAsync("/ai");
 
         var headings = Regex.Matches(html, "<h2>(?<title>[^<]+)</h2>").Select(match => match.Groups["title"].Value).ToList();
-        Assert.Equal("Only for my own projects", headings[headings.IndexOf(HowIWork.Ai.StepsHeading) + 1]);
+        Assert.Equal("Only for my own projects", headings[headings.IndexOf(HowIWork.AiStepsHeading) + 1]);
         Assert.Contains("I only work this way on my hobby and personal projects.", html, StringComparison.Ordinal);
         Assert.Contains("At work I do it the traditional way. Nothing merges by itself, and every deploy is planned well, every time.", html, StringComparison.Ordinal);
     }
@@ -71,7 +67,7 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
             Assert.Contains($"<a class=\"row\" href=\"{page.Path}\">", row, StringComparison.Ordinal);
             Assert.Contains("<span class=\"glyph\">", row, StringComparison.Ordinal);
             Assert.Contains($"<strong>{page.Title}</strong>", row, StringComparison.Ordinal);
-            Assert.Contains($"<span>{page.Teaser}</span>", row, StringComparison.Ordinal);
+            Assert.Contains($"<span>{page.Description}</span>", row, StringComparison.Ordinal);
             Assert.Contains("M4 12h16M13 5l7 7-7 7", row, StringComparison.Ordinal);
             Assert.DoesNotContain("class=\"repo\"", row, StringComparison.Ordinal);
             Assert.DoesNotContain(" target=", row, StringComparison.Ordinal);
