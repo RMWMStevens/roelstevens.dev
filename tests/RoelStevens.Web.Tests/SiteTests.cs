@@ -534,15 +534,15 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/screendimmer", 3)]
     public async Task Links_ToOtherSitesAndTheApiDescription_OpenInANewTab(string path, int sameTab)
     {
-        // The home page has the profile links three times (header, Contact and the footer), RSipe's card
-        // and a GitHub icon per app. A project page has one OpenAPI link, an app page one GitHub button.
-        // Every page also has the footer's two buttons.
+        // Every page has the profile links in its footer. The home page has them in the header and
+        // Contact too, plus RSipe's card and a GitHub icon per app. A project page has one OpenAPI
+        // link, an app page one GitHub button.
         var appPaths = AppPages.All.Select(app => app.Path).ToList();
-        var newTab = path switch
+        var newTab = Profile.Links.Count + path switch
         {
-            "/" => (3 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count,
-            "/hello" => 1 + Profile.Links.Count,
-            _ => appPaths.Contains(path) ? 1 + Profile.Links.Count : Profile.Links.Count,
+            "/" => (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count,
+            "/hello" => 1,
+            _ => appPaths.Contains(path) ? 1 : 0,
         };
 
         var html = await GetHtmlAsync(path, allowNotFound: true);
