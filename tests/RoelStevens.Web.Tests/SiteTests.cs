@@ -269,17 +269,41 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
         foreach (var work in Profile.SelectedWork)
         {
-            var row = Assert.Single(cards, card => card.Value.Contains($"<strong>{work.Name}</strong>", StringComparison.Ordinal));
+            var row = RowByName(cards, work.Name);
             if (work.Logo is not null)
             {
-                Assert.Matches(LogoPattern(work.Logo), row.Value);
-                Assert.DoesNotContain("class=\"glyph\"", row.Value, StringComparison.Ordinal);
+                Assert.Matches(LogoPattern(work.Logo), row);
+                Assert.DoesNotContain("class=\"glyph\"", row, StringComparison.Ordinal);
             }
             else
             {
-                Assert.Contains("class=\"glyph\"", row.Value, StringComparison.Ordinal);
-                Assert.DoesNotContain("class=\"logo\"", row.Value, StringComparison.Ordinal);
+                Assert.Contains("class=\"glyph\"", row, StringComparison.Ordinal);
+                Assert.DoesNotContain("class=\"logo\"", row, StringComparison.Ordinal);
             }
+        }
+    }
+
+    // A row is found by its name, which may carry a <wbr> between its words.
+    private static string RowByName(MatchCollection cards, string name) =>
+        Assert.Single(cards, card => Regex.Replace(card.Value, "<wbr ?/?>|\\s", string.Empty).Contains($"<strong>{name}</strong>", StringComparison.Ordinal)).Value;
+
+    // The technologies of a work row are labels, and a long name breaks between its words, not in one.
+    [Fact]
+    public async Task Home_WorkRowsShowLabelsAndBreakLongNamesBetweenWords()
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync("/"));
+        var cards = Regex.Matches(html, CardPattern, RegexOptions.Singleline);
+
+        foreach (var work in Profile.SelectedWork)
+        {
+            var row = RowByName(cards, work.Name);
+            foreach (var technology in work.Technologies)
+            {
+                Assert.Contains($"<span>{technology}</span>", row, StringComparison.Ordinal);
+            }
+
+            Assert.DoesNotContain("·", row, StringComparison.Ordinal);
+            Assert.Equal(work.NameWords.Count - 1, Regex.Matches(row, "<wbr ?/?>").Count);
         }
     }
 
@@ -791,6 +815,27 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Contains("/hello/api/whoami", html, StringComparison.Ordinal);
         Assert.Contains("Public", html, StringComparison.Ordinal);
         Assert.Contains("API key", html, StringComparison.Ordinal);
+    }
+
+    // The OpenAPI address is a button in its tile: the link carries the arrow that points out.
+    [Fact]
+    public async Task ProjectPage_OpenApiLink_HasTheArrowOfAButton()
+    {
+        var html = await GetHtmlAsync("/hello");
+
+        var link = Regex.Match(html, "<dd><a href=\"/openapi/hello\\.json\"[^>]*>.*?</a>", RegexOptions.Singleline);
+        Assert.True(link.Success, "The OpenAPI address is a link in its tile.");
+        Assert.Contains("M7 17 17 7M9 7h8v8", link.Value, StringComparison.Ordinal);
+    }
+
+    // The request ID stands in a tile of its own, with its label above it, not in a loose line.
+    [Fact]
+    public async Task ErrorPage_RequestIdStandsInATile()
+    {
+        var html = await GetHtmlAsync("/Error");
+
+        Assert.Matches("<dl class=\"panel facts one\">\\s*<div>\\s*<dt>Request ID</dt>\\s*<dd><code>[^<]+</code></dd>\\s*</div>\\s*</dl>", html);
+        Assert.DoesNotContain("Request ID:", html, StringComparison.Ordinal);
     }
 
     // Reads the dimensions from the SOF marker and checks that the file holds nothing extra.

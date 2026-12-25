@@ -1,5 +1,3 @@
-using System.Text.RegularExpressions;
-
 namespace RoelStevens.Web.Content;
 
 /// <summary>
@@ -9,9 +7,9 @@ namespace RoelStevens.Web.Content;
 /// <param name="Why">Why the app was made.</param>
 /// <param name="Logo">The file name of its logo in wwwroot/logos. Null when the page shows a line icon instead.</param>
 /// <param name="Icon">The line icon of the app. Null when the page shows a logo instead.</param>
-/// <param name="PictureNote">A line above the pictures, such as that their data is made up.</param>
+/// <param name="PictureNote">The note that the data in the pictures is made up, as a label next to the heading above them.</param>
 /// <param name="Example">A command to try the app with. Null when there is none.</param>
-public sealed partial record AppPage(
+public sealed record AppPage(
     string Slug,
     string Name,
     string GitHub,
@@ -33,8 +31,5 @@ public sealed partial record AppPage(
     /// <summary>
     /// Returns the words of the name, where a long name may break: Windows, Install, Automation.
     /// </summary>
-    public IReadOnlyList<string> NameWords => WordStart().Split(Name);
-
-    [GeneratedRegex("(?<=[a-z.])(?=[A-Z])", RegexOptions.CultureInvariant)]
-    private static partial Regex WordStart();
+    public IReadOnlyList<string> NameWords => WordSplit.WordsOf(Name);
 }

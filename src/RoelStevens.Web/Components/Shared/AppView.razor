@@ -23,10 +23,16 @@
 </dl>
 
 <section>
-    <h2>What it does</h2>
     @if (Page.PictureNote is not null)
     {
-        <p class="made-up">@Page.PictureNote</p>
+        <div class="headed">
+            <h2>What it does</h2>
+            <p class="tag">@Page.PictureNote</p>
+        </div>
+    }
+    else
+    {
+        <h2>What it does</h2>
     }
     <ul class="features">
         @foreach (var (number, feature) in Page.Features.Index())
@@ -53,7 +59,7 @@
 {
     <section>
         <h2>Try it</h2>
-        <pre class="console"><code><b>@example.Command</b>@example.Caption</code></pre>
+        <pre class="console"><code><b>@example.Command</b></code><span class="caption">@example.Caption</span></pre>
     </section>
 }
 

@@ -71,9 +71,23 @@
                             <span class="glyph"><Icon Name="icon" /></span>
                         }
                         <span class="body">
-                            <strong>@work.Name</strong>
+                            <strong>
+                                @foreach (var (index, word) in work.NameWords.Index())
+                                {
+                                    if (index > 0)
+                                    {
+                                        <wbr />
+                                    }
+                                    @word
+                                }
+                            </strong>
                             <span>@work.Description</span>
-                            <span class="foot">@work.Technologies</span>
+                            <span class="foot">
+                                @foreach (var technology in work.Technologies)
+                                {
+                                    <span>@technology</span>
+                                }
+                            </span>
                         </span>
                     </CardLink>
                     <GitHubLink Name="@work.Name" Url="@work.GitHub" />

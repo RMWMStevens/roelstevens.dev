@@ -77,6 +77,16 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         Assert.Contains("<b>& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -WhatIf</b>", html, StringComparison.Ordinal);
     }
 
+    // What the command does stands below it, outside the code, in the normal font.
+    [Fact]
+    public async Task WindowsInstallAutomation_CaptionStandsOutsideTheCode()
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync("/windowsinstallautomation"));
+        var example = App("windowsinstallautomation").Example!;
+
+        Assert.Matches($"<code><b>{Regex.Escape(example.Command)}</b></code><span class=\"caption\">{Regex.Escape(example.Caption)}</span>", html);
+    }
+
     [Theory]
     [MemberData(nameof(Slugs))]
     public async Task Page_HasItsOwnTitleAndDescription(string slug)
