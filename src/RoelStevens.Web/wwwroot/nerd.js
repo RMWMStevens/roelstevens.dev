@@ -197,7 +197,7 @@ function keepHeights() {
     for (const [place, high] of heights) {
         place.style.minHeight = `${high}px`;
     }
-    // Two rounds of 0.6 px: more than that would make the letters hard to read.
+    // At most two rounds of 0.6 px a call: a place that still does not fit keeps the extra line.
     for (let round = 0; round < 2; round++) {
         const higher = [...heights].filter(([place, high]) => place.getBoundingClientRect().height > high + 0.5);
         if (!higher.length)
