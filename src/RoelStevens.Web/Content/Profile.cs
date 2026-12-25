@@ -31,7 +31,7 @@ public static class Profile
 
     public static IReadOnlyList<ExternalLink> Links { get; } =
     [
-        new("GitHub", IconName.Code, "https://github.com/RMWMStevens"),
+        new("GitHub", IconName.GitHub, "https://github.com/RMWMStevens"),
         new("LinkedIn", IconName.Person, "https://www.linkedin.com/in/rmwmstevens/"),
     ];
 

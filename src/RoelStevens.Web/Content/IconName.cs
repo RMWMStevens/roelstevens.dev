@@ -11,7 +11,6 @@ public enum IconName
     Chip,
     Clipboard,
     Close,
-    Code,
     Forward,
     GitHub,
     Globe,

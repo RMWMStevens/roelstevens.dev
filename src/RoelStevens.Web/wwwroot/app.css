@@ -8,17 +8,17 @@
 }
 
 :root {
-    --bg: #0b1a38;
-    --panel: #152a52;
-    --line: #2c4677;
+    --bg: #10264f;
+    --panel: #1a3668;
+    --line: #35558f;
     --text: #edf3fc;
     --muted: #b0c0db;
-    --soft: #203a6b;
-    --soft-hover: #2a4880;
-    --tile: #0d1c3d;
-    --console: #081228;
-    --sky: linear-gradient(180deg, #0c1d42, #1c4080);
-    --water: #142f5e;
+    --soft: #25457e;
+    --soft-hover: #2e5190;
+    --tile: #0f2348;
+    --console: #0b1a38;
+    --sky: linear-gradient(180deg, #10264f, #1c4080);
+    --water: #183a72;
     --accent: #ff7a59;
     --ripple: #ff5a40;
     --sunset: linear-gradient(90deg, #ffa24a, #ff7040 50%, #ff4d42);
@@ -32,7 +32,11 @@
     box-sizing: border-box;
 }
 
+/* The page is at least as high as the window, so the footer stands at its bottom. */
 body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
     margin: 0;
     background: var(--bg);
     color: var(--text);
@@ -261,7 +265,34 @@ dl {
         var(--water);
 }
 
+/* The water closes the page too, with two red lines in place of the header's four. */
+.end {
+    background:
+        linear-gradient(var(--ripple), var(--ripple)) 0 0 / 100% 2px no-repeat,
+        linear-gradient(var(--ripple), var(--ripple)) 0 8px / 100% 1px no-repeat,
+        var(--water);
+}
+
+.end .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding-block: 1.75rem 1.25rem;
+}
+
+.end .links {
+    align-self: center;
+}
+
+.end p {
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
 main {
+    flex: 1 0 auto;
     padding-block: 2.5rem 3rem;
 }
 
