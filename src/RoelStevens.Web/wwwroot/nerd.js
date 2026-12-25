@@ -1,5 +1,6 @@
 // The nerd version of the home page, behind three taps on the top bar.
-// The script reads its texts from the page, so they are only in Profile.cs.
+// The ASCII page reads its texts from the page. Only `swaps` repeats some: change a phrase there too
+// when you edit it in Profile.cs or PageFrame.razor.
 
 const thinkTime = 3000;
 const clicksToBreak = 3;
@@ -157,19 +158,26 @@ const glitchSaved = new Map();
 // The wrapper of each real phrase of `swaps`, and the height its place had before the first tap.
 const wrapped = new Map(), heights = new Map();
 
-// Wraps each real phrase of `swaps` in a span of its own.
-function wrapPhrases() {
-    const places = swaps.map(({ where, real }) => [...document.querySelectorAll(`body > :is(header, main) ${where}`)].find(place => place.textContent.includes(real)));
-    // All heights before the first change: a read after one would lay the page out again.
-    for (const place of places) {
+// The place on the page that holds the real phrase of a swap.
+const placeOf = ({ where, real }) => [...document.querySelectorAll(`body > :is(header, main) ${where}`)].find(place => place.textContent.includes(real));
+
+// Keeps each place's height. Before the first tap changes the page: a read after a change would
+// lay the page out again.
+function measurePlaces() {
+    for (const place of swaps.map(placeOf)) {
         if (place) {
             heights.set(place, place.getBoundingClientRect().height);
         }
     }
-    swaps.forEach(({ real }, i) => {
-        if (!places[i] || wrapped.has(real))
-            return;
-        const walker = document.createTreeWalker(places[i], NodeFilter.SHOW_TEXT);
+}
+
+// Wraps each real phrase of `swaps` in a span of its own.
+function wrapPhrases() {
+    for (const swap of swaps) {
+        const place = placeOf(swap), { real } = swap;
+        if (!place || wrapped.has(real))
+            continue;
+        const walker = document.createTreeWalker(place, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
             const start = node.data.indexOf(real);
             if (start < 0)
@@ -177,24 +185,25 @@ function wrapPhrases() {
             const span = wrapWord({ node, start, end: start + real.length, word: real });
             span.className = 'swap';
             wrapped.set(real, span);
-            return;
+            break;
         }
-    });
+    }
 }
 
-// Longer words must not push the page down, and shorter ones must not pull it up. The places
-// are handled together, as each round lays the page out once.
-function fit() {
+// Longer words must not push the page down, and shorter ones must not pull it up. It runs before
+// the glitches pick their words, and again after them, as their spans can wrap a line differently.
+// The places are handled together, as each round lays the page out once.
+function keepHeights() {
     for (const [place, high] of heights) {
         place.style.minHeight = `${high}px`;
     }
-    // Five rounds of 0.3 px: more than that would make the letters hard to read.
-    for (let round = 0; round < 5; round++) {
+    // Two rounds of 0.6 px: more than that would make the letters hard to read.
+    for (let round = 0; round < 2; round++) {
         const higher = [...heights].filter(([place, high]) => place.getBoundingClientRect().height > high + 0.5);
         if (!higher.length)
             return;
         for (const [place] of higher) {
-            place.style.letterSpacing = `${(parseFloat(place.style.letterSpacing) || 0) - 0.3}px`;
+            place.style.letterSpacing = `${(parseFloat(place.style.letterSpacing) || 0) - 0.6}px`;
         }
     }
 }
@@ -217,7 +226,7 @@ function changeWords(tap) {
         }
         span.replaceChildren(element('span', 'real', null, real), drawn);
     }
-    fit();
+    keepHeights();
 }
 
 // Words on the first screen that a tap can turn into the nerd version's mono font.
@@ -273,7 +282,7 @@ function noiseFor(word, share) {
     return letters.join('');
 }
 
-// Wraps one word in a span of its own.
+// Wraps one word or phrase in a span of its own.
 function wrapWord({ node, start, end, word }) {
     const parent = node.parentElement;
     if (!glitchSaved.has(parent)) {
@@ -395,13 +404,14 @@ function tear({ strips, high, shift: [least, most], alarm }) {
     const places = Array.from({ length: strips }, (_, i) => {
         const height = random(14, high);
         const top = Math.max(0, (i + random(0.15, 0.85)) * step - height / 2);
-        if (free(top, height))
-            return { height, top };
-        // It moves to the nearest free place, or is left out when there is none.
-        for (let away = 4; away < innerHeight; away += 4) {
-            const near = [top - away, top + away].find(other => other >= 0 && other + height <= innerHeight && free(other, height));
-            if (near !== undefined)
+        // On a new word, or on a strip before it, it moves to the nearest free place, or is left
+        // out when there is none.
+        for (let away = 0; away < innerHeight; away += 4) {
+            const near = [top - away, top + away].find(other => other >= 0 && (!away || other + height <= innerHeight) && free(other, height));
+            if (near !== undefined) {
+                taken.push([near, near + height]);
                 return { height, top: near };
+            }
         }
         return null;
     }).filter(Boolean);
@@ -462,6 +472,7 @@ function hit(event) {
     // Before the next copies of the page are made, for the next strips or for the void.
     removeTear();
     if (clicks === 1) {
+        measurePlaces();
         breakLogo();
     }
     if (clicks < clicksToBreak) {
@@ -470,6 +481,7 @@ function hit(event) {
         // The words first, so the glitches, card edges and strips are made of the changed page.
         changeWords(clicks);
         breakWords(tap);
+        keepHeights();
         breakWater(tap.water);
         breakCards(tap.cards);
         moveShards(clicks);

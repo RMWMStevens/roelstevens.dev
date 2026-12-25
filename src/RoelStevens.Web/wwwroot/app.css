@@ -798,14 +798,9 @@ dd a:focus-visible {
     white-space: nowrap;
 }
 
-/* The words the first two taps change. The real ones stay for a screen reader, the new ones are
-   only drawn. */
+/* The words the first two taps change. The real ones stay for a screen reader (the rule of .said,
+   further down), the new ones are only drawn. */
 .swap .real {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
     white-space: nowrap;
 }
 
@@ -1068,8 +1063,9 @@ dd a:focus-visible {
     background: #2e0b09;
 }
 
-/* For a screen reader; the drawing itself is hidden for it. */
-.said {
+/* For a screen reader only: what the show says, and the real words behind the new ones. */
+.said,
+.swap .real {
     position: absolute;
     width: 1px;
     height: 1px;
