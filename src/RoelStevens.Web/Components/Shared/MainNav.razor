@@ -1,7 +1,8 @@
 @inject NavigationManager Navigation
 
 @* The bar of every page: the list of the apps, and the pages about how I work. The browser opens
-   and closes the list itself (a popover), without a script. *@
+   and closes the list itself (a popover); menu.js closes it when a link is followed or the page
+   is left, where the browser would leave it open. *@
 <nav class="nav" aria-label="Main">
     <ul>
         <li>
@@ -36,6 +37,9 @@
         <li><a href="@HowIWork.Principles.Path" aria-current="@Current(HowIWork.Principles.Path)">Principles</a></li>
     </ul>
 </nav>
+
+@* Without this script the list still opens and every link works, but the list stays open after going back. *@
+<script type="module" src="/@Assets["menu.js"]"></script>
 
 @code {
     // The apps of the home page, in its order: my own apps, then the selected work.
