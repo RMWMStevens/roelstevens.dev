@@ -107,4 +107,6 @@ No other options were weighed: Roel's wish.
 **Alternatives**
 No other options were weighed: Roel's wish.
 
-**Why:** the paragraph stood just above a row that names both. **Undo:** easy.
+**Why:** "How I work", further down the same page, names both. **Undo:** easy.
+
+**Replaces** the phrase "Claude writes most of the code" in [record 22 of the nerd version page](20261223-nerd-version.md#22-which-other-facts-change).
