@@ -283,9 +283,11 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         }
     }
 
-    // A row is found by its name, which may carry a <wbr> between its words.
+    // A row is found by its name, which may carry a <wbr> between its words. Only the tag is
+    // stripped, never whitespace: a name rendered with spaces must not match, because nerd.js
+    // reads the row as text and would show the spaces.
     private static string RowByName(MatchCollection cards, string name) =>
-        Assert.Single(cards, card => Regex.Replace(card.Value, "<wbr ?/?>|\\s", string.Empty).Contains($"<strong>{name}</strong>", StringComparison.Ordinal)).Value;
+        Assert.Single(cards, card => Regex.Replace(card.Value, "<wbr ?/?>", string.Empty).Contains($"<strong>{name}</strong>", StringComparison.Ordinal)).Value;
 
     // The technologies of a work row are labels, and a long name breaks between its words, not in one.
     [Fact]
