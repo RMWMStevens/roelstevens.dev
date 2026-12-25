@@ -1530,6 +1530,13 @@ dd a:focus-visible {
     overflow: visible;
     border-radius: 0;
     background: none;
+    /* A click in the empty strips beside the frame looks like a click on the dark background, so
+       it must close the popup: only the frame and the buttons take clicks. */
+    pointer-events: none;
+}
+
+.whole > * {
+    pointer-events: auto;
 }
 
 .whole:popover-open {
