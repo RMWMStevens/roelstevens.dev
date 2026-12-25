@@ -194,3 +194,54 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 - More words and dashes: only more of what was there. The least code.
 
 **Adds to** [record 16](#16-what-breaks-besides-the-logo). **Why:** "the site should corrupt more when the logo is clicked"; "I like C best, but turn it down a little bit on the text." **Undo:** easy.
+
+## 20. What does the hint say after each tap?
+
+**Decision:** "Whatever you do, don't tap me twice" with "twice" in bold after the first tap, and "don't tap me again" with "again" in red after the second (Roel, 2026-12-24).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Adds to** [record 11](#11-what-hints-at-the-nerd-version). **Why:** Roel gave no reason. **Undo:** easy.
+
+## 21. What does "Software Engineer" under the name turn into?
+
+**Decision:** "I Warned You", in red (chosen by Roel, 2026-12-24).
+
+**Alternatives**
+- **I Warned You (chosen):** answers the hint; close to "What did I tell you?!", which the show types a moment later.
+- Your New Admin (the advice): as if someone else took over the page.
+- Software Reaper: closest to the real title, more a word joke than a threat.
+
+**Why:** Roel wants it "to say something else when the page goes all insane", and gave no reason for these words. **Undo:** easy.
+
+## 22. Which other facts change?
+
+**Decision:** "and I like it fast" becomes "and I am a little upset with you right now" (Roel's words), "opinions about laptops" becomes "opinions about you", "optimising" becomes "dismantling", and "Claude writes most of the code" becomes "Claude has stopped answering me" (chosen by Roel, 2026-12-24).
+
+**Alternatives**
+- **These four (chosen, three of them the advice).**
+- Also "I still don't like being tapped" instead of "I still don't like bloat" (advised, not chosen).
+
+**Why:** "I want certain words/facts about me to change to more 'intimidating' words". **Undo:** easy.
+
+## 23. On which tap do the words change?
+
+**Decision:** they build up: the hint and two quiet facts on the first tap, the title and the rest in red on the second (chosen by Roel, 2026-12-24).
+
+**Alternatives**
+- **Build up (chosen, the advice):** only who reads sees the first changes.
+- All on the second tap: the first tap changes only the hint.
+- Red words on the third tap: only in view while the page tears open, and never with motion turned off.
+
+**Why:** Roel gave no reason. **Undo:** easy.
+
+## 24. What does the nerd version say?
+
+**Decision:** the real texts (chosen by Roel, 2026-12-24).
+
+**Alternatives**
+- **Real texts (chosen, the advice):** it stays a page about Roel that a visitor can read and click through.
+- Only the title changed.
+- All new words: that page does not heal, so the real facts are then only on the normal page.
+
+**Why:** Roel gave no reason. **Undo:** easy.
