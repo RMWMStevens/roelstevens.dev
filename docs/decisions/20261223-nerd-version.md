@@ -226,6 +226,8 @@ The language button is gone until Dutch is ready: [record 10 of the app pages pa
 
 **Why:** "I want certain words/facts about me to change to more 'intimidating' words". **Undo:** easy.
 
+**Replaced by** [record 10 of the AI page and principles page](20261225-ai-and-principles.md#10-which-tools-does-the-introduction-on-the-home-page-name) (2026-12-25): the phrase that changes is now "Claude Code and Vibe write most of the code"; the new words stay.
+
 ## 23. On which tap do the words change?
 
 **Decision:** they build up: the hint and two quiet facts on the first tap, the title and the rest in red on the second (chosen by Roel, 2026-12-24).

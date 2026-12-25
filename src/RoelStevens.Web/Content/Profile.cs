@@ -25,7 +25,7 @@ public static class Profile
     [
         "I'm a software engineer at Salta Group, a group of education and training companies in the Netherlands. I build back-end and integration software in C# and .NET on Microsoft Azure, and I like it fast.",
         "It started with hardware and games. I build PCs, have opinions about laptops, and will happily spend an evening optimising something that was already fine. The software came after that. I still don't like bloat.",
-        "For a long time, work and everything else left no room for apps of my own. Claude Code got me building them again: I say what they should do, pick the designs, make the decisions and run the servers, and Claude writes most of the code.",
+        "For a long time, work and everything else left no room for apps of my own. Claude Code got me building them again: I say what they should do, pick the designs, make the decisions and run the servers, and Claude Code and Vibe write most of the code.",
         "Away from the screen I'm a scout leader and percussion instructor, two hobbies that are noticeably louder than software.",
     ];
 
