@@ -258,6 +258,6 @@ The language button is gone until Dutch is ready: [record 10 of the app pages pa
 
 **Alternatives**
 - **You just couldn't resist, could you? (chosen):** his wish.
-- What did I tell you?! (record 17, the first version): sounded aggressive.
+- What did I tell you?! (record 17): sounded aggressive.
 
 **Replaces** [record 17](#17-what-does-the-show-type). **Why:** "to be somewhat less aggressive". **Undo:** easy.
