@@ -503,7 +503,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     // The app pages load two scripts of the site's own, pictures.js for the arrow keys, a swipe
     // and the arrow buttons in the popups, and menu.js for the list of the bar, and nothing inline.
-    // Every spelling that shows the page loads them, so the policy and the page cannot drift apart.
+    // Every spelling that shows the page loads them.
     [Theory]
     [MemberData(nameof(AppPathSpellings))]
     public async Task AppPages_LoadOnlyTheirOwnScripts(string path)
