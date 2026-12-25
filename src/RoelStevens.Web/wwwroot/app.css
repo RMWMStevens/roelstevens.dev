@@ -891,13 +891,16 @@ dd a:focus-visible {
 
 .feature h3,
 .how h3,
-.steps h3 {
+.steps h3,
+.never h3 {
     margin-bottom: 0.25rem;
 }
 
 .feature p,
 .how p,
-.steps div p {
+.steps div p,
+.never p,
+.never + p {
     color: var(--muted);
 }
 
@@ -937,13 +940,7 @@ dd a:focus-visible {
 }
 
 .never h3 {
-    margin-bottom: 0.25rem;
     font-size: 1.375rem;
-}
-
-.never p,
-.never + p {
-    color: var(--muted);
 }
 
 .never + p {
