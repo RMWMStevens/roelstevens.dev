@@ -313,9 +313,9 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Single(Regex.Matches(body, "href=\"https://github.com/RMWMStevens\""));
         Assert.Single(Regex.Matches(body, "href=\"https://www.linkedin.com/in/rmwmstevens/\""));
 
-        // The header keeps its own GitHub and LinkedIn buttons, next to the ones of the Contact section.
-        Assert.Equal(2, Regex.Matches(html, "href=\"https://github.com/RMWMStevens\"").Count);
-        Assert.Equal(2, Regex.Matches(html, "href=\"https://www.linkedin.com/in/rmwmstevens/\"").Count);
+        // The header, the Contact section and the footer each keep their own GitHub and LinkedIn buttons.
+        Assert.Equal(3, Regex.Matches(html, "href=\"https://github.com/RMWMStevens\"").Count);
+        Assert.Equal(3, Regex.Matches(html, "href=\"https://www.linkedin.com/in/rmwmstevens/\"").Count);
     }
 
     [Fact]
@@ -553,15 +553,16 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/screendimmer", 3)]
     public async Task Links_ToOtherSitesAndTheApiDescription_OpenInANewTab(string path, int sameTab)
     {
-        // The home page has the profile links twice (header and Contact), RSipe's card and a GitHub
-        // icon per app. A project page has one OpenAPI link, an app page one GitHub button.
+        // Every page has the profile links in its footer. The home page has them in the header and
+        // Contact too, plus RSipe's card and a GitHub icon per app. A project page has one OpenAPI
+        // link, an app page one GitHub button.
         var appPaths = AppPages.All.Select(app => app.Path).ToList();
-        var newTab = path switch
+        var newTab = Profile.Links.Count + (path switch
         {
             "/" => (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count,
             "/hello" => 1,
             _ => appPaths.Contains(path) ? 1 : 0,
-        };
+        });
 
         var html = await GetHtmlAsync(path, allowNotFound: true);
 
@@ -589,6 +590,44 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
         Assert.Equal((newTab, sameTab), (opened.Count, kept.Count));
         Assert.Single(Regex.Matches(html, "<p id=\"new-tab\" hidden(=\"\")?>Opens in a new tab</p>"));
+    }
+
+    // Every page has one footer with the name and the GitHub and LinkedIn buttons.
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/hello")]
+    [InlineData("/not-found")]
+    [InlineData("/a/b/c")]
+    [MemberData(nameof(AppPaths))]
+    [MemberData(nameof(StoryPaths))]
+    public async Task Pages_EndInOneFooterWithNameAndButtons(string path)
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(path, allowNotFound: true));
+
+        var footer = Assert.Single(Regex.Matches(html, "<footer class=\"end\">.*?</footer>", RegexOptions.Singleline));
+        Assert.Contains($"<p>© {Profile.Name}</p>", footer.Value, StringComparison.Ordinal);
+        Assert.Equal(Profile.Links.Count, Regex.Matches(footer.Value, "<li><a ").Count);
+        foreach (var link in Profile.Links)
+        {
+            Assert.Contains($"href=\"{link.Url}\" target=\"_blank\" rel=\"noopener noreferrer\" aria-describedby=\"new-tab\"", footer.Value, StringComparison.Ordinal);
+        }
+    }
+
+    // GitHub's own mark stands on every link to GitHub.
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/hello")]
+    [InlineData("/not-found")]
+    [InlineData("/a/b/c")]
+    [MemberData(nameof(AppPaths))]
+    [MemberData(nameof(StoryPaths))]
+    public async Task Pages_ShowGitHubMarkOnEveryGitHubLink(string path)
+    {
+        var html = await GetHtmlAsync(path, allowNotFound: true);
+
+        var gitHubLinks = Regex.Matches(html, "<a [^>]*href=\"https://github\\.com/RMWMStevens[^\"]*\"[^>]*>.*?</a>", RegexOptions.Singleline);
+        Assert.NotEmpty(gitHubLinks);
+        Assert.All(gitHubLinks, link => Assert.Contains("M10.226", link.Value, StringComparison.Ordinal));
     }
 
     // Every address of a file on a page starts at the root, so it also works on /a/b/c.

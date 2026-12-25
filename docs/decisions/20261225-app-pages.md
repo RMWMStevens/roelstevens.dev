@@ -47,6 +47,8 @@ Source: the features "App pages on roelstevens.dev" and "Arrow keys through imag
 
 **Why:** Roel gave no reason. **Undo:** easy.
 
+**Replaced by** [record 18](#18-which-icon-links-to-github) (2026-12-25): GitHub's own logo now stands on every GitHub link, also the profile links.
+
 ## 5. Does RSipe's card get the GitHub icon too?
 
 **Decision:** yes, like the others (chosen by Roel, 2026-12-25; also the advice).
@@ -182,3 +184,16 @@ No other options were weighed: Roel's wish.
 - Keys only.
 
 **Why:** Roel's own choice. **Undo:** easy.
+
+## 18. Which icon links to GitHub?
+
+**Decision:** GitHub's own logo on every GitHub link, also the profile links (chosen by Roel, 2026-12-25).
+
+**Alternatives**
+- **The logo everywhere (chosen):** one look for every GitHub link.
+- The logo only on the cards, rows and app pages, with `</>` on the profile links (chosen earlier that day).
+- `</>` everywhere: no brand, but less clear.
+
+**Why:** "I do want the GitHub logo in all places on the site, not the </>". **Undo:** easy.
+
+**Replaces** [record 4](#4-which-icon-links-to-github).

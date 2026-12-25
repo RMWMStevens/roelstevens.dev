@@ -1,4 +1,4 @@
-@* The top band and the main part of every page. Without a title it shows the home page's band. *@
+@* The top band, the main part and the footer of every page. Without a title it shows the home page's band. *@
 <HeadContent>
     <meta name="description" content="@(Description ?? App?.Summary ?? Profile.Tagline)" />
 </HeadContent>
@@ -18,10 +18,7 @@
                 </div>
                 <p class="hint"><span aria-hidden="true">↑</span> Whatever you do, don't tap me</p>
                 <ul class="links">
-                    @foreach (var link in Profile.Links)
-                    {
-                        <li><a href="@link.Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="link.Icon" Size="20" />@link.Label</a></li>
-                    }
+                    <ProfileLinks />
                 </ul>
             </div>
         }
@@ -72,6 +69,16 @@
 <main id="content" class="inner">
     @ChildContent
 </main>
+
+@* The water closes the page too, with the name and the GitHub and LinkedIn buttons. *@
+<footer class="end">
+    <div class="inner">
+        <p>© @Profile.Name</p>
+        <ul class="links">
+            <ProfileLinks />
+        </ul>
+    </div>
+</footer>
 
 @code {
     [Parameter]

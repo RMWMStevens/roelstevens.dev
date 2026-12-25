@@ -45,6 +45,7 @@ public sealed class ErrorHandlingTests
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
         Assert.Contains("Something went wrong", body, StringComparison.Ordinal);
+        Assert.Contains("<footer class=\"end\">", body, StringComparison.Ordinal);
         Assert.DoesNotContain(SecretDetail, body, StringComparison.Ordinal);
         Assert.DoesNotContain(nameof(InvalidOperationException), body, StringComparison.Ordinal);
     }
