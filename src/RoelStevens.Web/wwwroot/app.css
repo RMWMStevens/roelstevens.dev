@@ -1485,6 +1485,11 @@ dd a:focus-visible {
 }
 
 @media (max-width: 40rem) {
+    /* On a phone the title is 1rem, as the row titles are, so the bar keeps its height of 56 px. */
+    .whole-bar {
+        font-size: 1rem;
+    }
+
     /* No room beside the picture: the arrows stand in the bar, between the count and the close button. */
     .whole .step {
         position: absolute;
