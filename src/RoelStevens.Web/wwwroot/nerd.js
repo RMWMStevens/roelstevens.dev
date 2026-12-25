@@ -239,7 +239,7 @@ function glitchCandidates() {
                 const parent = node.parentElement;
                 if (!parent || !node.textContent.trim())
                     return NodeFilter.FILTER_REJECT;
-                if (parent.closest('.glitch, .swap, button, .water, .ascii-edge, script, style'))
+                if (parent.closest('.glitch, .swap, .water, .ascii-edge, script, style'))
                     return NodeFilter.FILTER_REJECT;
                 // Only what is rendered and starts on the first screen, where a tap scrolls to: the
                 // words of the rest of the page need no measuring.

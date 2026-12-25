@@ -46,13 +46,13 @@ public static class Profile
         new(
             Name: AppPages.Rsvp.Name,
             Description: "An Android widget that puts my calendar on the home screen, in several looks. No internet access: your appointments are none of my business.",
-            Logo: "rsvp.svg",
+            Logo: AppPages.Rsvp.Logo!,
             Url: AppPages.Rsvp.Path,
             GitHub: AppPages.Rsvp.GitHub),
         new(
             Name: AppPages.NetWorth.Name,
             Description: "A desktop app to keep track of my money: net worth, spending and fixed costs. Everything is in an encrypted database on my own PC.",
-            Logo: "networth.svg",
+            Logo: AppPages.NetWorth.Logo!,
             Url: AppPages.NetWorth.Path,
             GitHub: AppPages.NetWorth.GitHub),
     ];
@@ -114,7 +114,7 @@ public static class Profile
             Name: AppPages.HealthPortal.Name,
             Description: "A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so vets and analysts speak the same language. Built around a multi-layered architecture and design patterns.",
             Technologies: "C# · Entity Framework · Blazor",
-            Icon: IconName.Clipboard,
+            Icon: AppPages.HealthPortal.Icon,
             Url: AppPages.HealthPortal.Path,
             GitHub: AppPages.HealthPortal.GitHub),
         new(
