@@ -573,7 +573,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Single(Regex.Matches(html, "<p id=\"new-tab\" hidden(=\"\")?>Opens in a new tab</p>"));
     }
 
-    // Every page ends in one footer with the name and the same buttons as the header.
+    // Every page has one footer with the name and the GitHub and LinkedIn buttons.
     [Theory]
     [InlineData("/")]
     [InlineData("/hello")]
