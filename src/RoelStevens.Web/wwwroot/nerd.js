@@ -314,7 +314,7 @@ function tear({ strips, high, shift: [least, most], alarm }) {
         return { height, top: Math.max(0, (i + random(0.15, 0.85)) * step - height / 2) };
     });
     // All copies first: a strip in the page would make the next copy lay out the page again. A copy
-    // holds nothing that starts below its strip, so there is less to lay out.
+    // hides the sections that start below its strip, so there is less to lay out.
     const copies = places.map(({ top, height }) => copyOfPage(pageWidth, top + height));
     copies.forEach((copy, i) => {
         const { top, height } = places[i];
