@@ -743,6 +743,7 @@ a.app:focus-visible,
     font-size: 0.9375rem;
 }
 
+/* Only the period is grey; the employer or school stays white, so it stands out from the text below it. */
 .period {
     color: var(--muted);
 }
