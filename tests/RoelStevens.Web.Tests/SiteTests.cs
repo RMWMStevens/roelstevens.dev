@@ -538,12 +538,12 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         // Contact too, plus RSipe's card and a GitHub icon per app. A project page has one OpenAPI
         // link, an app page one GitHub button.
         var appPaths = AppPages.All.Select(app => app.Path).ToList();
-        var newTab = Profile.Links.Count + path switch
+        var newTab = Profile.Links.Count + (path switch
         {
             "/" => (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count,
             "/hello" => 1,
             _ => appPaths.Contains(path) ? 1 : 0,
-        };
+        });
 
         var html = await GetHtmlAsync(path, allowNotFound: true);
 
