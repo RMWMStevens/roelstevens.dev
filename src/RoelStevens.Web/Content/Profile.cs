@@ -32,26 +32,29 @@ public static class Profile
     public static IReadOnlyList<ExternalLink> Links { get; } =
     [
         new("GitHub", IconName.GitHub, "https://github.com/RMWMStevens"),
-        new("LinkedIn", IconName.Person, "https://www.linkedin.com/in/rmwmstevens/"),
+        new("LinkedIn", IconName.LinkedIn, "https://www.linkedin.com/in/rmwmstevens/"),
     ];
 
     public static IReadOnlyList<OwnApp> Apps { get; } =
     [
         new(
             Name: "RSipe",
+            Line: "Recipe app for family and friends",
             Description: "A recipe app for family and friends, with a cooking mode, a week plan and a shopping list. It also works offline, for kitchens with bad Wi-Fi.",
             Logo: "rsipe.svg",
             Url: "https://rsipe.com/",
             GitHub: "https://github.com/RMWMStevens/RSipe"),
         new(
             Name: AppPages.Rsvp.Name,
-            Description: "An Android widget that puts my calendar on the home screen, in several looks. No internet access: your appointments are none of my business.",
+            Line: "Calendar widget for Android",
+            Description:"An Android widget that puts my calendar on the home screen, in several looks. No internet access: your appointments are none of my business.",
             Logo: AppPages.Rsvp.Logo!,
             Url: AppPages.Rsvp.Path,
             GitHub: AppPages.Rsvp.GitHub),
         new(
             Name: AppPages.NetWorth.Name,
-            Description: "A desktop app to keep track of my money: net worth, spending and fixed costs. Everything is in an encrypted database on my own PC.",
+            Line: "Keeps track of my money, on Windows",
+            Description:"A desktop app to keep track of my money: net worth, spending and fixed costs. Everything is in an encrypted database on my own PC.",
             Logo: AppPages.NetWorth.Logo!,
             Url: AppPages.NetWorth.Path,
             GitHub: AppPages.NetWorth.GitHub),
@@ -105,21 +108,24 @@ public static class Profile
     [
         new(
             Name: AppPages.WindowsInstallAutomation.Name,
-            Description: "A script that turns a fresh Windows install into a PC I want to use. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
+            Line: "Sets up a new Windows PC",
+            Description:"A script that turns a fresh Windows install into a PC I want to use. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
             Technologies: "PowerShell",
             Logo: AppPages.WindowsInstallAutomation.Logo,
             Url: AppPages.WindowsInstallAutomation.Path,
             GitHub: AppPages.WindowsInstallAutomation.GitHub),
         new(
             Name: AppPages.HealthPortal.Name,
-            Description: "A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so vets and analysts speak the same language. Built around a multi-layered architecture and design patterns.",
+            Line: "Farm information for vets",
+            Description:"A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so vets and analysts speak the same language. Built around a multi-layered architecture and design patterns.",
             Technologies: "C# · Entity Framework · Blazor",
             Icon: AppPages.HealthPortal.Icon,
             Url: AppPages.HealthPortal.Path,
             GitHub: AppPages.HealthPortal.GitHub),
         new(
             Name: AppPages.ScreenDimmer.Name,
-            Description: "A tray app that dims secondary screens and uses very little memory.",
+            Line: "Dims the other screens",
+            Description:"A tray app that dims secondary screens and uses very little memory.",
             Technologies: "C#",
             Logo: AppPages.ScreenDimmer.Logo,
             Url: AppPages.ScreenDimmer.Path,

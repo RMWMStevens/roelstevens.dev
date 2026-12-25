@@ -13,13 +13,17 @@ public sealed class ThirdPartyNoticesTests
             $"Add a row to THIRD-PARTY-NOTICES.md for each of these, with the licence its .nuspec names: {string.Join(", ", missing)}");
     }
 
-    // The icon is copied code, so no lock file names it.
-    [Fact]
-    public void File_NamesTheGitHubMark()
+    // Copied icons and fonts are in no lock file, so nothing else names them.
+    [Theory]
+    [InlineData("The GitHub mark from Octicons")]
+    [InlineData("The LinkedIn logo from Bootstrap Icons")]
+    [InlineData("The font Chakra Petch")]
+    [InlineData("The font Caveat")]
+    public void File_NamesWhatIsCopiedIn(string part)
     {
         var notices = File.ReadAllText(Path.Combine(RepositoryRoot(), "THIRD-PARTY-NOTICES.md"));
 
-        Assert.Contains("The GitHub mark from Octicons", notices, StringComparison.Ordinal);
+        Assert.Contains(part, notices, StringComparison.Ordinal);
     }
 
     private static SortedSet<string> LockedPackages()

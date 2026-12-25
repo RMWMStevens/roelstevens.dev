@@ -16,10 +16,15 @@
                     <h1><a class="top" href="#">@Profile.Name</a></h1>
                     <p class="role">@Profile.Role</p>
                 </div>
-                <p class="hint"><span aria-hidden="true">↑</span> Whatever you do, don't tap me</p>
-                <ul class="links">
-                    <ProfileLinks />
-                </ul>
+                @* The words stay in one piece of text, where the nerd version's script looks for them. *@
+                <p class="hint">Whatever you do, don't tap me<svg viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M33 5C21 3 11 11 10 28M2 20l8 9 8-7" /></svg></p>
+                <div class="tools">
+                    <ul class="links">
+                        <ProfileLinks />
+                        @ContactLink
+                    </ul>
+                    <MainNav />
+                </div>
             </div>
         }
         else
@@ -29,44 +34,53 @@
                     <img class="brand" src="/@Assets["logo.svg"]" alt="" width="126" height="124" />
                     <span class="name">@Profile.Name</span>
                 </a>
-                <a class="back" href="/"><Icon Name="IconName.Back" Size="20" />Home</a>
+                <MainNav />
+                <ul class="links">
+                    @ContactLink
+                </ul>
             </div>
-            if (App is null)
-            {
-                <h1>@Title</h1>
-            }
-            else
-            {
-                <div class="title">
-                    @if (App.Logo is not null)
-                    {
-                        <img class="logo" src="/@Assets["logos/" + App.Logo]" alt="" width="64" height="64" />
-                    }
-                    else if (App.Icon is { } icon)
-                    {
-                        <span class="glyph"><Icon Name="icon" /></span>
-                    }
-                    <h1>
-                        @foreach (var (index, word) in App.NameWords.Index())
-                        {
-                            if (index > 0)
-                            {
-                                <wbr />
-                            }
-                            @word
-                        }
-                    </h1>
-                    <ul class="links">
-                        <li><a href="@App.GitHub" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" />GitHub</a></li>
-                    </ul>
-                </div>
-            }
         }
     </div>
     <span class="water" aria-hidden="true"></span>
 </header>
 
 <main id="content" class="inner">
+    @if (Title is not null)
+    {
+        <div class="title">
+            @if (App?.Logo is { } logo)
+            {
+                <img class="logo" src="/@Assets["logos/" + logo]" alt="" width="64" height="64" />
+            }
+            else if (App?.Icon is { } icon)
+            {
+                <span class="glyph"><Icon Name="icon" /></span>
+            }
+            <h1>
+                @if (App is null)
+                {
+                    @Title
+                }
+                else
+                {
+                    @foreach (var (index, word) in App.NameWords.Index())
+                    {
+                        if (index > 0)
+                        {
+                            <wbr />
+                        }
+                        @word
+                    }
+                }
+            </h1>
+            @if (App is not null)
+            {
+                <ul class="links">
+                    <li><a href="@App.GitHub" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" /><span class="label">GitHub</span></a></li>
+                </ul>
+            }
+        </div>
+    }
     @ChildContent
 </main>
 
@@ -84,7 +98,7 @@
     [Parameter]
     public string? Title { get; set; }
 
-    /// <summary>The app of this page: its band shows the logo, the name and a button to GitHub.</summary>
+    /// <summary>The app of this page: its title shows the logo, the name and a button to GitHub.</summary>
     [Parameter]
     public AppPage? App { get; set; }
 
@@ -94,4 +108,7 @@
 
     [Parameter, EditorRequired]
     public RenderFragment? ChildContent { get; set; }
+
+    // The button to the Contact section of the home page, an item of a "links" list.
+    private static RenderFragment ContactLink => @<li><a href="/#contact"><Icon Name="IconName.Person" Size="20" /><span class="label">Contact</span></a></li>;
 }

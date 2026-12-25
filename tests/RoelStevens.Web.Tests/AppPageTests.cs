@@ -36,7 +36,7 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
 
         // The logo, or the icon of an app without one, comes before the name.
         var mark = app.Logo is null ? "<span class=\"glyph\">" : "<img class=\"logo\"";
-        List<string> parts = [mark, "<h1>", ">GitHub</a>", "<h2>What it is</h2>", $"<h2>{app.WhyHeading}</h2>", "<dl class=\"panel facts three\">", "<h2>What it does</h2>"];
+        List<string> parts = [mark, "<h1>", ">GitHub</span></a>", "<h2>What it is</h2>", $"<h2>{app.WhyHeading}</h2>", "<dl class=\"panel facts three\">", "<h2>What it does</h2>"];
         if (app.Example is not null)
         {
             parts.Add("<h2>Try it</h2>");

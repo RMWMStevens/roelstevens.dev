@@ -1,0 +1,169 @@
+using System.Text.RegularExpressions;
+using RoelStevens.Web.Content;
+using RoelStevens.Web.Tests.Support;
+
+namespace RoelStevens.Web.Tests;
+
+// The bar of every page, and the header around it.
+public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public static TheoryData<string> OtherPaths => new(
+        AppPages.All.Select(app => app.Path).Concat(HowIWork.All.Select(page => page.Path)).Concat(["/hello", "/not-found", "/a/b/c"]));
+
+    public static TheoryData<string> Paths => new(new[] { "/" }.Concat(OtherPaths.Select(path => path.Data)));
+
+    // The list of apps, in the order of the home page.
+    private static List<(string Name, string Line, string Url)> Listed =>
+    [
+        .. Profile.Apps.Select(app => (app.Name, app.Line, app.Url)),
+        .. Profile.SelectedWork.Select(work => (work.Name, work.Line, work.Url)),
+    ];
+
+    [Theory]
+    [MemberData(nameof(Paths))]
+    public async Task Page_HasOneBarWithTheListAiAndPrinciples(string path)
+    {
+        var header = await GetHeaderAsync(path);
+
+        var bar = Assert.Single(Regex.Matches(header, "<nav class=\"nav\" aria-label=\"Main\">.*?</nav>", RegexOptions.Singleline)).Value;
+        Assert.Matches("<button type=\"button\" class=\"opener\" popovertarget=\"apps-menu\"[^>]*>Apps &amp; projects<", bar);
+        Assert.Matches("<div class=\"menu\" id=\"apps-menu\" popover(=\"\")?>", bar);
+        Assert.Matches("<a href=\"/ai\"[^>]*>AI</a>", bar);
+        Assert.Matches("<a href=\"/principles\"[^>]*>Principles</a>", bar);
+        Assert.DoesNotContain(">Home<", header, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [MemberData(nameof(OtherPaths))]
+    public async Task Page_OtherThanHome_LinksItsLogoAndNameHome(string path)
+    {
+        var header = await GetHeaderAsync(path);
+
+        Assert.Matches("<a class=\"own\" href=\"/\">\\s*<img class=\"brand\"[^>]*>\\s*<span class=\"name\">", header);
+    }
+
+    [Fact]
+    public async Task List_HoldsEveryAppWithItsLogoNameAndLine()
+    {
+        var items = await GetListAsync("/");
+
+        Assert.Equal(6, items.Count);
+        foreach (var (item, (name, line, url)) in items.Zip(Listed))
+        {
+            Assert.Contains($"href=\"{url}\"", item, StringComparison.Ordinal);
+            Assert.Contains($"<strong>{name}</strong><span class=\"what\">{line}</span>", item, StringComparison.Ordinal);
+            Assert.Matches("class=\"(logo|glyph)\"", item);
+        }
+    }
+
+    // Only an app with a site of its own leaves this one, and its item says so.
+    [Fact]
+    public async Task List_OpensOnlyAnotherSiteInANewTab()
+    {
+        var items = await GetListAsync("/");
+
+        Assert.All(items.Zip(Listed), pair =>
+        {
+            var (item, app) = pair;
+            var away = app.Url.StartsWith("https://", StringComparison.Ordinal);
+            Assert.Equal(away, item.Contains("target=\"_blank\" rel=\"noopener noreferrer\" aria-describedby=\"new-tab\"", StringComparison.Ordinal));
+            Assert.Equal(away, item.Contains("class=\"icon out\"", StringComparison.Ordinal));
+        });
+    }
+
+    [Theory]
+    [InlineData("/ai", "/ai")]
+    [InlineData("/AI/", "/ai")]
+    [InlineData("/principles", "/principles")]
+    public async Task Bar_OnAStoryPage_MarksItsLink(string path, string marked)
+    {
+        var header = await GetHeaderAsync(path);
+
+        var current = Assert.Single(Regex.Matches(header, "<[^>]*aria-current=[^>]*>")).Value;
+        Assert.Contains($"href=\"{marked}\" aria-current=\"page\"", current, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/screendimmer", "/screendimmer")]
+    [InlineData("/RSVP", "/rsvp")]
+    [InlineData("/rsvp/", "/rsvp")]
+    public async Task Bar_OnAnAppPage_MarksTheListAndTheApp(string path, string marked)
+    {
+        var header = await GetHeaderAsync(path);
+
+        var current = Regex.Matches(header, "<[^>]*aria-current=[^>]*>").Select(match => match.Value).ToList();
+        Assert.Equal(2, current.Count);
+        Assert.Contains("popovertarget=\"apps-menu\" aria-current=\"true\"", current[0], StringComparison.Ordinal);
+        Assert.Contains($"href=\"{marked}\"", current[1], StringComparison.Ordinal);
+        Assert.Contains("aria-current=\"page\"", current[1], StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/hello")]
+    [InlineData("/a/b/c")]
+    public async Task Bar_OnAPageThatIsNotInIt_MarksNothing(string path)
+    {
+        var header = await GetHeaderAsync(path);
+
+        Assert.DoesNotContain("aria-current", header, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [MemberData(nameof(Paths))]
+    public async Task Header_LinksToTheContactSection(string path)
+    {
+        var header = await GetHeaderAsync(path);
+
+        Assert.Single(Regex.Matches(header, "<a href=\"/#contact\">.*?<span class=\"label\">Contact</span></a>", RegexOptions.Singleline));
+    }
+
+    [Fact]
+    public async Task Home_HasTheContactSectionTheHeaderLinksTo()
+    {
+        var html = await GetHtmlAsync("/");
+
+        Assert.Matches("<section id=\"contact\">\\s*<h2>Contact</h2>", html);
+    }
+
+    // The header, the Contact section and the footer.
+    [Fact]
+    public async Task Home_ShowsLinkedInsOwnLogoOnEveryLinkedInLink()
+    {
+        var html = await GetHtmlAsync("/");
+
+        var links = Regex.Matches(html, "<a [^>]*href=\"https://www\\.linkedin\\.com/[^\"]*\"[^>]*>.*?</a>", RegexOptions.Singleline);
+        Assert.Equal(3, links.Count);
+        Assert.All(links, link => Assert.Contains("M0 1.146C0", link.Value, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [MemberData(nameof(OtherPaths))]
+    public async Task Page_OtherThanHome_HasItsTitleBelowTheHeader(string path)
+    {
+        var html = await GetHtmlAsync(path);
+
+        Assert.DoesNotContain("<h1", await GetHeaderAsync(path), StringComparison.Ordinal);
+        Assert.Matches("<main id=\"content\" class=\"inner\">\\s*<div class=\"title\">(?:(?!</div>).)*?<h1>", Regex.Replace(html, "\\s+", " "));
+    }
+
+    private async Task<List<string>> GetListAsync(string path)
+    {
+        var header = await GetHeaderAsync(path);
+        var list = Regex.Match(header, "<div class=\"menu\"[^>]*>(?<list>.*?)</div>", RegexOptions.Singleline).Groups["list"].Value;
+        return Regex.Matches(list, "<a [^>]*>.*?</a>", RegexOptions.Singleline).Select(match => match.Value).ToList();
+    }
+
+    private async Task<string> GetHeaderAsync(string path) =>
+        Regex.Match(await GetHtmlAsync(path), "<header.*?</header>", RegexOptions.Singleline).Value;
+
+    // The unknown pages answer 404 with a page of their own, which has the same header.
+    private async Task<string> GetHtmlAsync(string path)
+    {
+        var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+        return await response.Content.ReadAsStringAsync(Token);
+    }
+}

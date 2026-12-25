@@ -7,6 +7,15 @@
     src: url("chakra-petch-600.woff2") format("woff2");
 }
 
+/* The handwriting of the hint: Caveat, with only the letters of the hint and of the words the
+   nerd version adds to it. */
+@font-face {
+    font-family: "Hand";
+    font-weight: 400;
+    font-display: swap;
+    src: url("caveat-400.woff2") format("woff2");
+}
+
 :root {
     --bg: #10264f;
     --panel: #1a3668;
@@ -146,8 +155,9 @@ dl {
     height: auto;
 }
 
-/* The home page: the logo, with the name and the links next to it. */
+/* The home page: the logo, with the name, and below the role the buttons and the bar. */
 .home {
+    position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: end;
@@ -178,15 +188,37 @@ dl {
     user-select: none;
 }
 
-/* The one hint of the nerd version, under the logo. It spans the grid so its text cannot
-   widen the logo's column and squeeze the name at large text. */
+/* The buttons at the left, below the role, and the bar at the far right of the same line. */
+.home .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
+/* The one hint of the nerd version, written by hand above the logo, with an arrow to it. It takes
+   no room in the header. */
 .hint {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    margin-top: 0.5rem;
-    color: var(--muted);
-    font-size: 0.75rem;
+    position: absolute;
+    top: -1.125rem;
+    left: 6.75rem;
+    margin: 0;
+    color: var(--text);
+    font: 400 1.5rem/1 "Hand", cursive;
+    white-space: nowrap;
     overflow-wrap: anywhere;
+    rotate: -3deg;
+    transform-origin: left bottom;
+    pointer-events: none;
+}
+
+.hint svg {
+    position: absolute;
+    top: 0.375rem;
+    right: calc(100% + 0.25rem);
+    width: 2.25rem;
+    height: 2rem;
 }
 
 .links {
@@ -196,8 +228,12 @@ dl {
     gap: 0.5rem;
 }
 
-.links a,
-.back {
+.home .links,
+.bar .links {
+    align-self: center;
+}
+
+.links a {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
@@ -211,8 +247,7 @@ dl {
     text-decoration: none;
 }
 
-.links a:hover,
-.back:hover {
+.links a:hover {
     background: var(--soft-hover);
 }
 
@@ -225,20 +260,20 @@ dl {
     overflow-wrap: anywhere;
 }
 
-/* Other pages: a small logo with the name, the way back home, and the title below. */
+/* Other pages: a small logo with the name at the left, the bar and Contact at the right. */
 .bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 1.25rem;
 }
 
 .own {
     display: flex;
     align-items: center;
     gap: 0.875rem;
+    margin-right: auto;
     color: var(--text);
     text-decoration: none;
 }
@@ -250,6 +285,177 @@ dl {
 .name {
     font-size: 1.5rem;
     line-height: 1.2;
+}
+
+/* The bar of every page. */
+.nav > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.nav > ul > li > a,
+.nav .opener {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 3px 0.875rem 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 10px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nav .opener {
+    background: var(--panel);
+}
+
+.nav > ul > li > a:hover,
+.nav .opener:hover {
+    background: var(--soft-hover);
+}
+
+/* The page you are on: a line below it, so not by colour alone. */
+.nav > ul > li > [aria-current] {
+    border-bottom-color: var(--accent);
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.nav .down {
+    transition: rotate 0.15s;
+}
+
+.nav li:has(:popover-open) .down {
+    rotate: 180deg;
+}
+
+/* The list of the apps. The browser opens and closes it, without a script. */
+.menu {
+    /* The space beside the page's content, as .inner has it: the list ends where the content ends. */
+    --side: max(clamp(1rem, 4vw, 2rem), 50% - 29rem);
+    --below: 13rem;
+    position: absolute;
+    inset: var(--below) var(--side) auto auto;
+    width: min(42rem, 100% - 2 * var(--side));
+    margin: 0;
+    padding: min(0.75rem, 3vw);
+    border: 1px solid var(--muted);
+    border-radius: 12px;
+    background: var(--tile);
+    color: var(--text);
+    box-shadow: 0 1rem 2.5rem rgb(5 12 28 / 60%);
+}
+
+.bar .menu {
+    --below: 6rem;
+}
+
+/* Right below its button. A browser without this keeps the place above. */
+@supports (top: anchor(bottom)) {
+    .nav .opener {
+        anchor-name: --opener;
+    }
+
+    .nav .menu {
+        position-anchor: --opener;
+        top: calc(anchor(bottom) + 0.5rem);
+    }
+}
+
+/* The nerd version draws copies of the header: the list must not open at one of their buttons. */
+.copy .opener {
+    anchor-name: none;
+}
+
+.menu ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+}
+
+/* The vw cap keeps the words inside their item when the text is large, and there the words go
+   below the logo. */
+.menu a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: min(0.75rem, 3vw);
+    height: 100%;
+    min-height: 56px;
+    padding: 0.5rem min(0.75rem, 3vw);
+    border-left: 3px solid transparent;
+    border-radius: 8px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.menu a:hover {
+    background: var(--soft);
+}
+
+.menu a:focus-visible {
+    outline-offset: -3px;
+}
+
+.menu [aria-current] {
+    border-left-color: var(--accent);
+    background: var(--panel);
+}
+
+.menu .logo,
+.menu .glyph {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 8px;
+}
+
+.menu .glyph {
+    background: var(--panel);
+}
+
+.menu span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.menu a > span:not(.glyph) {
+    flex: 1 1 6rem;
+}
+
+.menu strong {
+    display: block;
+    line-height: 1.3;
+}
+
+.menu .what {
+    display: block;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.35;
+}
+
+.menu .out {
+    flex: none;
+    margin-left: auto;
+    color: var(--accent);
+}
+
+/* A browser without popovers cannot open the list. The apps are on the home page too. */
+@supports not selector(:popover-open) {
+    .nav .menu,
+    .nav .opener {
+        display: none;
+    }
 }
 
 /* The water below the sky: four lines, with more space between them towards the bottom. */
@@ -642,8 +848,18 @@ dd a:focus-visible {
         column-gap: 1rem;
     }
 
+    /* The buttons stay next to the logo, and the bar gets a row of its own, below the hint. */
+    .home .tools {
+        display: contents;
+    }
+
     .home > .top {
-        grid-row: 1;
+        grid-row: 1 / 3;
+        align-self: end;
+    }
+
+    .home > div {
+        grid-column: 2;
     }
 
     .home .brand {
@@ -656,14 +872,57 @@ dd a:focus-visible {
     }
 
     .home .links {
-        grid-column: 1 / -1;
-        grid-row: 3;
-        margin-top: 1rem;
+        grid-column: 2;
+        grid-row: 2;
+        margin-top: 0.5rem;
     }
 
-    /* On a phone the hint stands under the logo, not under the buttons: the arrow points at the logo. */
+    .home .nav {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        margin-top: 0.75rem;
+    }
+
+    /* On a phone the hint stands below the logo, with the arrow bent up to it. */
     .hint {
-        grid-row: 2;
+        position: relative;
+        top: auto;
+        left: auto;
+        grid-area: 3 / 1 / auto / -1;
+        margin-top: 1.125rem;
+        padding-left: 3.375rem;
+        font-size: 1.25rem;
+        white-space: normal;
+    }
+
+    .hint svg {
+        top: -0.875rem;
+        right: auto;
+        left: 0.875rem;
+        scale: 1 -1;
+    }
+
+    /* The bar gets a row below the name and Contact. */
+    .bar .nav {
+        order: 1;
+        width: 100%;
+    }
+
+    .menu {
+        --below: 15rem;
+    }
+
+    .bar .menu {
+        --below: 9.5rem;
+    }
+
+    .menu ul {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .menu a {
+        min-height: 48px;
+        padding-block: 0.25rem;
     }
 
     /* The photo and the home town share a row, and the buttons get the full width. With large
@@ -698,10 +957,6 @@ dd a:focus-visible {
 
     .contact .links {
         flex-basis: 100%;
-    }
-
-    .bar {
-        margin-bottom: 1rem;
     }
 
     .own .brand {
@@ -795,12 +1050,16 @@ dd a:focus-visible {
     outline-offset: -3px;
 }
 
-/* The top of an app page: the logo next to the name, and the button to GitHub. */
+/* The title of every page but home, below the header, with a line as wide as the page's content.
+   An app page has the logo next to the name, and the button to GitHub. */
 .title {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem 1.25rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--ripple);
 }
 
 .title h1 {
@@ -1180,6 +1439,29 @@ dd a:focus-visible {
         height: 3rem;
     }
 
+    /* The title's button shows only its icon, so the logo, the name and it fit on one line. */
+    .title {
+        column-gap: 0.75rem;
+    }
+
+    .title h1 {
+        min-width: min(100%, 9.5rem);
+    }
+
+    .title .links .label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .title .links a {
+        justify-content: center;
+        min-width: 44px;
+        padding-inline: 0;
+    }
+
     .about,
     .facts.three {
         grid-template-columns: 1fr;
@@ -1242,10 +1524,6 @@ dd a:focus-visible {
    further down), the new ones are only drawn. */
 .swap .real {
     white-space: nowrap;
-}
-
-.hint .drawn {
-    color: var(--text);
 }
 
 /* A light red, lighter still on the blues of the header: both are over 4.5:1. */
@@ -1630,9 +1908,38 @@ dd a:focus-visible {
     display: block;
 }
 
+/* The home page leaves room above the logo for the hint. */
+@media (min-width: 40.01rem) {
+    .band:not(.small) .inner {
+        padding-top: 2.25rem;
+    }
+}
+
+/* Below this width there is no room for the names and the bar on one line: the header's buttons
+   show only their icons, and a screen reader still reads the names. */
+@media (max-width: 60rem) {
+    .band .links .label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .band .links a {
+        justify-content: center;
+        min-width: 44px;
+        padding-inline: 0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .cursor,
     .stage:has(.screen)::before {
         animation: none;
+    }
+
+    .nav .down {
+        transition: none;
     }
 }
