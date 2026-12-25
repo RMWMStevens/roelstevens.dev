@@ -1,5 +1,7 @@
+@using System.Globalization
 @* The body of an app's page. Each small picture is a button that opens the whole picture in a
-   popover: the browser opens and closes it, without a script. *@
+   popover: the browser opens and closes it, and pictures.js adds the arrow keys, a swipe and the
+   arrow buttons to go through the pictures of a row. *@
 <div class="about">
     <section>
         <h2>What it is</h2>
@@ -73,15 +75,30 @@
 {
     @foreach (var (index, picture) in feature.Pictures.Index())
     {
-        <div id="@PopupId(number, index)" class="whole" popover role="dialog" aria-label="@feature.Title">
-            <div class="whole-bar">
-                @feature.Title
-                <button type="button" popovertarget="@PopupId(number, index)" popovertargetaction="hide" aria-label="Close" autofocus><Icon Name="IconName.Close" /></button>
+        var (row, position, size) = Popups[PopupId(number, index)];
+        <div id="@PopupId(number, index)" class="whole" popover role="dialog" aria-label="@feature.Title: @picture.Alt" data-row="@row">
+            <div class="frame">
+                <div class="whole-bar">
+                    @feature.Title
+                    @if (size > 1)
+                    {
+                        <span class="count">@position of @size</span>
+                    }
+                    <button type="button" popovertarget="@PopupId(number, index)" popovertargetaction="hide" aria-label="Close" autofocus><Icon Name="IconName.Close" /></button>
+                </div>
+                <img class="@Shape(picture)" src="@Address(picture)" alt="@picture.Alt" width="@picture.Width" height="@picture.Height" loading="lazy" />
             </div>
-            <img class="@Shape(picture)" src="@Address(picture)" alt="@picture.Alt" width="@picture.Width" height="@picture.Height" loading="lazy" />
+            @if (size > 1)
+            {
+                <button type="button" class="step previous" aria-label="Previous picture" hidden><Icon Name="IconName.Back" /></button>
+                <button type="button" class="step next" aria-label="Next picture" hidden><Icon Name="IconName.Forward" /></button>
+            }
         </div>
     }
 }
+
+@* The arrow keys, a swipe and the arrow buttons in the popups: one script of the site's own, on the app pages only. *@
+<script type="module" src="/@Assets["pictures.js"]"></script>
 
 @code {
     [Parameter, EditorRequired]
@@ -90,6 +107,33 @@
     private static string Shape(AppPicture picture) => picture.Height > picture.Width ? "tall" : "wide";
 
     private string PopupId(int feature, int picture) => $"{Page.Slug}-{feature}-{picture}";
+
+    private Dictionary<string, (string Row, int Position, int Size)>? _popups;
+
+    // The popups by id, with their row, their position in it and the row's size.
+    private Dictionary<string, (string Row, int Position, int Size)> Popups => _popups ??= BuildPopups();
+
+    // A block with more than one picture is a row of its own; the blocks with one picture form one
+    // row together, in page order. The row's key goes into data-row, where the script reads it.
+    private string RowOf(int feature) => Page.Features[feature].Pictures.Count > 1
+        ? feature.ToString(CultureInfo.InvariantCulture)
+        : "singles";
+
+    private Dictionary<string, (string Row, int Position, int Size)> BuildPopups()
+    {
+        var popups = new Dictionary<string, (string Row, int Position, int Size)>();
+        foreach (var row in Page.Features.Index().GroupBy(feature => RowOf(feature.Index)))
+        {
+            var ids = row.SelectMany(feature => feature.Item.Pictures.Index()
+                .Select(picture => PopupId(feature.Index, picture.Index))).ToList();
+            for (var at = 0; at < ids.Count; at++)
+            {
+                popups[ids[at]] = (row.Key, at + 1, ids.Count);
+            }
+        }
+
+        return popups;
+    }
 
     // The fingerprinted address of a picture in wwwroot/pictures.
     private string Address(AppPicture picture) => "/" + Assets[$"pictures/{Page.Slug}/{picture.File}"];

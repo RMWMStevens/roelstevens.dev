@@ -20,6 +20,9 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // The site-wide tests also run on every app page and on every page about how I work.
     public static TheoryData<string> AppPaths => new(AppPages.All.Select(app => app.Path));
 
+    // Every spelling that shows an app page: the canonical path, in upper case, and with a trailing slash.
+    public static TheoryData<string> AppPathSpellings => new(AppPages.All.SelectMany(app => new[] { app.Path, app.Path.ToUpperInvariant(), app.Path + "/" }));
+
     public static TheoryData<string> StoryPaths => new(HowIWork.All.Select(page => page.Path));
 
     // The deploy job reads the commit from the end of this line.
@@ -48,6 +51,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/does-not-exist", HttpStatusCode.NotFound)]
     [InlineData("/a/b/c", HttpStatusCode.NotFound)]
     [InlineData("/rsvp", HttpStatusCode.OK)]
+    [InlineData("/RSVP", HttpStatusCode.OK)]
+    [InlineData("/rsvp/", HttpStatusCode.OK)]
     [InlineData("/networth", HttpStatusCode.OK)]
     [InlineData("/windowsinstallautomation", HttpStatusCode.OK)]
     [InlineData("/tnhealthportal", HttpStatusCode.OK)]
@@ -449,7 +454,6 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [Theory]
     [InlineData("/hello")]
     [InlineData("/not-found")]
-    [MemberData(nameof(AppPaths))]
     [MemberData(nameof(StoryPaths))]
     public async Task Pages_ContainNoScriptsOrInlineStyles(string path)
     {
@@ -460,8 +464,23 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.DoesNotContain(" style=", html, StringComparison.OrdinalIgnoreCase);
     }
 
-    // The home page is the one exception: it loads one script of the site's own, the nerd
-    // version, and nothing inline.
+    // The app pages are the other exception: they load one script of the site's own, pictures.js,
+    // for the arrow keys, a swipe and the arrow buttons in the popups, and nothing inline.
+    // Every spelling that shows the page loads it, so the policy and the page cannot drift apart.
+    [Theory]
+    [MemberData(nameof(AppPathSpellings))]
+    public async Task AppPages_LoadOnlyTheirOwnScript(string path)
+    {
+        var html = await GetHtmlAsync(path);
+
+        var scripts = Regex.Matches(html, "<script[^>]*>", RegexOptions.IgnoreCase).Cast<Match>().ToList();
+        var script = Assert.Single(scripts);
+        Assert.Matches(@"^<script type=""module"" src=""/pictures(\.[a-z0-9]+)?\.js"">$", script.Value);
+        Assert.DoesNotContain("<style", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(" style=", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // The home page loads one script of the site's own, the nerd version, and nothing inline.
     [Fact]
     public async Task Home_LoadsOnlyItsOwnScript()
     {
@@ -576,11 +595,11 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [Theory]
     [InlineData("/", new[] { "image/jpeg", "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/a/b/c", new[] { "image/svg+xml", "text/css" })]
-    [InlineData("/rsvp", new[] { "image/svg+xml", "image/webp", "text/css" })]
-    [InlineData("/networth", new[] { "image/svg+xml", "image/webp", "text/css" })]
-    [InlineData("/windowsinstallautomation", new[] { "image/svg+xml", "image/webp", "text/css" })]
-    [InlineData("/tnhealthportal", new[] { "image/svg+xml", "image/webp", "text/css" })]
-    [InlineData("/screendimmer", new[] { "image/svg+xml", "text/css" })]
+    [InlineData("/rsvp", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
+    [InlineData("/networth", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
+    [InlineData("/windowsinstallautomation", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
+    [InlineData("/tnhealthportal", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
+    [InlineData("/screendimmer", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/ai", new[] { "image/svg+xml", "text/css" })]
     [InlineData("/principles", new[] { "image/svg+xml", "text/css" })]
     public async Task Pages_LinkOnlyFilesThatAreServed(string path, string[] expectedTypes)
