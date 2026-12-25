@@ -607,7 +607,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         var html = await GetHtmlAsync(path, allowNotFound: true);
 
         Assert.DoesNotContain("m8 7-5 5 5 5", html, StringComparison.Ordinal);
-        var gitHubLinks = Regex.Matches(html, "<a [^>]*href=\"https://github\\.com/RMWMStevens\"[^>]*>.*?</a>", RegexOptions.Singleline);
+        var gitHubLinks = Regex.Matches(html, "<a [^>]*href=\"https://github\\.com/RMWMStevens[^\"]*\"[^>]*>.*?</a>", RegexOptions.Singleline);
         Assert.NotEmpty(gitHubLinks);
         Assert.All(gitHubLinks, link => Assert.Contains("M10.226", link.Value, StringComparison.Ordinal));
     }
