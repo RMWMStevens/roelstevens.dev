@@ -353,7 +353,8 @@ section {
     min-width: 0;
 }
 
-.apps li::before {
+.apps li::before,
+.never li::before {
     content: "";
     position: absolute;
     inset: 0 0 auto;
@@ -445,7 +446,8 @@ a.app:focus-visible,
     padding: 1.125rem 1.25rem;
 }
 
-.timeline div {
+.timeline div,
+.steps div {
     min-width: 0;
     overflow-wrap: anywhere;
 }
@@ -730,6 +732,11 @@ dd a:focus-visible {
     margin-left: 2.75rem;
 }
 
+/* A row without a GitHub icon keeps its arrow at the right edge. */
+.rows li:not(:has(.repo)) .arrow {
+    margin-left: 0;
+}
+
 .repo {
     position: absolute;
     right: 3rem;
@@ -883,21 +890,61 @@ dd a:focus-visible {
 }
 
 .feature h3,
-.how h3 {
+.how h3,
+.steps h3,
+.never h3 {
     margin-bottom: 0.25rem;
 }
 
 .feature p,
-.how p {
+.how p,
+.steps div p,
+.never p,
+.never + p {
     color: var(--muted);
 }
 
-.how li {
+.how li,
+.steps li {
     padding: 1.125rem 1.25rem;
 }
 
-.how li + li {
+.how li + li,
+.steps li + li {
     border-top: 1px solid var(--line);
+}
+
+/* The steps of the pipeline: who does it on the left, what happens on the right. */
+.steps li {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 0.25rem 1.5rem;
+}
+
+.who {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* What is never in the apps: two by two, with the line of the app cards on top. */
+.never {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.never li {
+    position: relative;
+    padding: 1.5rem 1.25rem 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.never h3 {
+    font-size: 1.375rem;
+}
+
+.never + p {
+    margin-top: 1rem;
 }
 
 /* The popup with the whole picture. The browser opens and closes it, without a script. */
@@ -1000,6 +1047,11 @@ dd a:focus-visible {
 
     .row .arrow {
         margin-left: 0;
+    }
+
+    .steps li,
+    .never {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .rows .repo {

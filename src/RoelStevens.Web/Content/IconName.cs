@@ -7,6 +7,8 @@ public enum IconName
 {
     Arrow,
     Back,
+    Blocked,
+    Chip,
     Clipboard,
     Close,
     Code,

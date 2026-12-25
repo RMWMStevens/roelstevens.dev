@@ -9,7 +9,7 @@ This file holds only what is special to this repo. The general way of working co
 ## Layout
 
 ```
-src/RoelStevens.Web/                    host: pages (Components/), API hosting (Hosting/), auth and headers (Security/), site text (Content/Profile.cs)
+src/RoelStevens.Web/                    host: pages (Components/), API hosting (Hosting/), auth and headers (Security/), site text (Content/Profile.cs, Content/AppPages.cs, Content/HowIWork.cs)
 src/RoelStevens.Projects.Abstractions/  IProjectModule + ProjectInfo: the contract every project implements
 src/Projects/RoelStevens.Projects.*/    one class library per project; Hello is the sample
 tests/RoelStevens.Web.Tests/            xUnit v3 integration tests (WebApplicationFactory)

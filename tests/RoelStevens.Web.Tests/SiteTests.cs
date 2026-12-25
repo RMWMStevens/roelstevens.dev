@@ -17,8 +17,10 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     private ProjectRegistry Registry => factory.Services.GetRequiredService<ProjectRegistry>();
 
-    // The site-wide tests also run on every app page.
+    // The site-wide tests also run on every app page and on every page about how I work.
     public static TheoryData<string> AppPaths => new(AppPages.All.Select(app => app.Path));
+
+    public static TheoryData<string> StoryPaths => new(HowIWork.All.Select(page => page.Path));
 
     // The deploy job reads the commit from the end of this line.
     [Fact]
@@ -50,6 +52,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/windowsinstallautomation", HttpStatusCode.OK)]
     [InlineData("/tnhealthportal", HttpStatusCode.OK)]
     [InlineData("/screendimmer", HttpStatusCode.OK)]
+    [InlineData("/ai", HttpStatusCode.OK)]
+    [InlineData("/principles", HttpStatusCode.OK)]
     public async Task Head_OnAPage_AnswersAsGet(string path, HttpStatusCode expected)
     {
         using var request = new HttpRequestMessage(HttpMethod.Head, path);
@@ -66,6 +70,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/hello")]
     [InlineData("/not-found")]
     [MemberData(nameof(AppPaths))]
+    [MemberData(nameof(StoryPaths))]
     public async Task Post_OnAPage_Returns405(string path)
     {
         using var content = new FormUrlEncodedContent([]);
@@ -131,7 +136,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
         var cards = Regex.Matches(html, CardPattern, RegexOptions.Singleline);
 
-        Assert.Equal(Profile.Apps.Count + Profile.SelectedWork.Count, cards.Count);
+        Assert.Equal(Profile.Apps.Count + Profile.SelectedWork.Count + HowIWork.All.Count, cards.Count);
         Assert.All(cards, card => Assert.Contains("class=\"icon arrow\"", card.Value, StringComparison.Ordinal));
     }
 
@@ -143,7 +148,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         var html = await GetHtmlAsync("/");
 
         var cards = Regex.Matches(html, CardPattern, RegexOptions.Singleline).Select(card => card.Value).ToList();
-        var pages = AppPages.All.Select(app => app.Path).ToList();
+        var pages = AppPages.All.Select(app => app.Path).Concat(HowIWork.All.Select(page => page.Path)).ToList();
 
         var local = cards.Where(card => card.Contains("href=\"/", StringComparison.Ordinal)).ToList();
         Assert.Equal(pages.Order(), local.Select(card => Regex.Match(card, "href=\"([^\"]*)\"").Groups[1].Value).Order());
@@ -160,7 +165,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     // The icon is a link of its own next to the card's link, never inside it.
     [Fact]
-    public async Task Home_EveryCardAndRow_HasAGitHubIcon()
+    public async Task Home_EveryAppAndWork_HasAGitHubIcon()
     {
         var html = WebUtility.HtmlDecode(await GetHtmlAsync("/"));
 
@@ -209,7 +214,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
         var headings = Regex.Matches(html, "<h2>(?<title>[^<]+)</h2>").Select(match => match.Groups["title"].Value);
 
-        Assert.Equal(["Apps", "Experience", "Education", "Selected work", "Contact"], headings);
+        Assert.Equal(["Apps", "How I work", "Experience", "Education", "Selected work", "Contact"], headings);
     }
 
     [Fact]
@@ -235,6 +240,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/hello")]
     [InlineData("/not-found")]
     [MemberData(nameof(AppPaths))]
+    [MemberData(nameof(StoryPaths))]
     public async Task Pages_SayNothingIsUnfinished(string path)
     {
         var html = WebUtility.HtmlDecode(await GetHtmlAsync(path, allowNotFound: true));
@@ -327,6 +333,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/windowsinstallautomation", false)]
     [InlineData("/tnhealthportal", false)]
     [InlineData("/screendimmer", false)]
+    [InlineData("/ai", false)]
+    [InlineData("/principles", false)]
     public async Task Photo_IsOnlyOnTheHomePage(string path, bool expected)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
@@ -424,6 +432,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/hello")]
     [InlineData("/a/b/c")]
     [MemberData(nameof(AppPaths))]
+    [MemberData(nameof(StoryPaths))]
     public async Task Pages_HoldNoEmailAddressButTheContactOne(string path)
     {
         var html = WebUtility.HtmlDecode(await GetHtmlAsync(path, allowNotFound: true));
@@ -441,6 +450,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/hello")]
     [InlineData("/not-found")]
     [MemberData(nameof(AppPaths))]
+    [MemberData(nameof(StoryPaths))]
     public async Task Pages_ContainNoScriptsOrInlineStyles(string path)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
@@ -512,7 +522,9 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // Links to other sites and to the API description open a new tab and say so; the mail address
     // and the links within the site do not. A link of another kind fails here until it has a choice.
     [Theory]
-    [InlineData("/", 9)]
+    [InlineData("/", 11)]
+    [InlineData("/ai", 3)]
+    [InlineData("/principles", 3)]
     [InlineData("/hello", 3)]
     [InlineData("/not-found", 3)]
     [InlineData("/rsvp", 3)]
@@ -549,7 +561,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             }
             else
             {
-                Assert.True(href is "#" or "#content" or "/" || appPaths.Contains(href) || href.StartsWith("mailto:", StringComparison.Ordinal), $"Choose whether this link opens a new tab: {link}");
+                Assert.True(href is "#" or "#content" or "/" || appPaths.Contains(href) || HowIWork.All.Any(page => page.Path == href) || href.StartsWith("mailto:", StringComparison.Ordinal), $"Choose whether this link opens a new tab: {link}");
                 Assert.DoesNotContain(" target=", link, StringComparison.Ordinal);
                 Assert.DoesNotContain(" aria-describedby=", link, StringComparison.Ordinal);
                 kept.Add(link);
@@ -569,6 +581,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/windowsinstallautomation", new[] { "image/svg+xml", "image/webp", "text/css" })]
     [InlineData("/tnhealthportal", new[] { "image/svg+xml", "image/webp", "text/css" })]
     [InlineData("/screendimmer", new[] { "image/svg+xml", "text/css" })]
+    [InlineData("/ai", new[] { "image/svg+xml", "text/css" })]
+    [InlineData("/principles", new[] { "image/svg+xml", "text/css" })]
     public async Task Pages_LinkOnlyFilesThatAreServed(string path, string[] expectedTypes)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);

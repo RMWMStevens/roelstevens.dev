@@ -1,0 +1,107 @@
+using System.Text.RegularExpressions;
+using RoelStevens.Web.Content;
+using RoelStevens.Web.Tests.Support;
+
+namespace RoelStevens.Web.Tests;
+
+public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFactory>
+{
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task AiPage_ShowsEveryTextInOrder()
+    {
+        await AssertInOrderAsync(
+            HowIWork.Ai,
+            [.. HowIWork.AiFacts.SelectMany(fact => new[] { fact.Title, fact.Text }), HowIWork.AiStepsHeading, .. HowIWork.AiSteps.SelectMany(step => new[] { step.Who, step.Title, step.Text })]);
+    }
+
+    [Fact]
+    public async Task PrinciplesPage_ShowsEveryTextInOrder()
+    {
+        await AssertInOrderAsync(
+            HowIWork.Principles,
+            [HowIWork.NeverHeading, .. HowIWork.Never.SelectMany(never => new[] { never.Title, never.Text }), HowIWork.NeverNote]);
+    }
+
+    [Theory]
+    [InlineData("/ai", "How I build with AI", "RSipe, RSVP, NetWorth and this site are built with two AI coding tools: Claude Code from Anthropic and Vibe from Mistral.")]
+    [InlineData("/principles", "No ads, no catch", "I hate ads.")]
+    public async Task Page_HasItsOwnTitleAndDescription(string path, string title, string description)
+    {
+        var html = await GetHtmlAsync(path);
+
+        Assert.Contains($"<title>{title} · {Profile.Name}</title>", html, StringComparison.Ordinal);
+        var meta = Assert.Single(Regex.Matches(html, "<meta name=\"description\" content=\"(?<text>[^\"]*)\""));
+        Assert.Equal(description, meta.Groups["text"].Value);
+    }
+
+    // What the page says about merging by itself is never read without what it is like at work.
+    [Fact]
+    public async Task AiPage_SaysRightAfterTheStepsThatItIsOnlyForHisOwnProjects()
+    {
+        var html = await GetHtmlAsync("/ai");
+
+        var headings = Regex.Matches(html, "<h2>(?<title>[^<]+)</h2>").Select(match => match.Groups["title"].Value).ToList();
+        Assert.Equal("Only for my own projects", headings[headings.IndexOf(HowIWork.AiStepsHeading) + 1]);
+        Assert.Contains("I only work this way on my hobby and personal projects.", html, StringComparison.Ordinal);
+        Assert.Contains("At work I do it the traditional way. Nothing merges by itself, and every deploy is planned well, every time.", html, StringComparison.Ordinal);
+    }
+
+    // A row to a page of this site: its icon, title and text, the arrow that points right, the same
+    // tab, and no GitHub icon.
+    [Fact]
+    public async Task Home_HasARowToEveryPageAfterTheApps()
+    {
+        var html = await GetHtmlAsync("/");
+
+        var section = Regex.Match(html, "<h2>How I work</h2>(?<body>.*?)</section>", RegexOptions.Singleline);
+        Assert.True(section.Success, "The home page has a section How I work.");
+        var body = section.Groups["body"].Value;
+        var rows = Regex.Matches(body, "<li[ >].*?</li>", RegexOptions.Singleline).Select(row => row.Value).ToList();
+
+        Assert.Equal(HowIWork.All.Count, rows.Count);
+        Assert.All(HowIWork.All.Zip(rows), pair =>
+        {
+            var (page, row) = pair;
+            Assert.Contains($"<a class=\"row\" href=\"{page.Path}\">", row, StringComparison.Ordinal);
+            Assert.Contains("<span class=\"glyph\">", row, StringComparison.Ordinal);
+            Assert.Contains($"<strong>{page.Title}</strong>", row, StringComparison.Ordinal);
+            Assert.Contains($"<span>{page.Description}</span>", row, StringComparison.Ordinal);
+            Assert.Contains("M4 12h16M13 5l7 7-7 7", row, StringComparison.Ordinal);
+            Assert.DoesNotContain("class=\"repo\"", row, StringComparison.Ordinal);
+            Assert.DoesNotContain(" target=", row, StringComparison.Ordinal);
+        });
+        Assert.True(html.IndexOf("<h2>Apps</h2>", StringComparison.Ordinal) < section.Index);
+    }
+
+    // The title, the two blocks at the top, the page's own middle part and then the lists.
+    private async Task AssertInOrderAsync(StoryPage page, string[] middle)
+    {
+        var html = await GetHtmlAsync(page.Path);
+        string[] texts =
+        [
+            page.Title,
+            .. page.About.SelectMany(block => new[] { block.Title, block.Text }),
+            .. middle,
+            .. page.Groups.SelectMany(group => new[] { group.Title }.Concat(group.Items.SelectMany(item => new[] { item.Title, item.Text }))),
+        ];
+
+        var from = html.IndexOf("<h1>", StringComparison.Ordinal);
+        Assert.True(from >= 0, "The page has no title.");
+        foreach (var text in texts)
+        {
+            // Each text is the whole content of its element.
+            var at = html.IndexOf($">{text}<", from, StringComparison.Ordinal);
+            Assert.True(at >= 0, $"The page does not show, in this place: {text}");
+            from = at + text.Length;
+        }
+    }
+
+    private async Task<string> GetHtmlAsync(string path)
+    {
+        var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync(Token));
+    }
+}

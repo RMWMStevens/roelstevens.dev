@@ -7,6 +7,7 @@ The source code for https://roelstevens.dev/: a small portfolio site that also h
 - Project APIs need an API key unless an endpoint is public on purpose.
 - Each project has a page at `/{project}` and an OpenAPI document at `/openapi/{project}.json`.
 - Each of my own apps, except RSipe (rsipe.com), has a page at `/{app}` with screenshots and how it works. Its text is in `src/RoelStevens.Web/Content/AppPages.cs`, its pictures in `wwwroot/pictures/{app}/`.
+- `/ai` says how I build with AI and `/principles` what you will never find in my apps. Their text is in `src/RoelStevens.Web/Content/HowIWork.cs`.
 
 ## Run it locally
 

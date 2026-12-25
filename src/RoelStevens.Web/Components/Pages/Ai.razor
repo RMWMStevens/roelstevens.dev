@@ -1,0 +1,29 @@
+@page "/ai"
+
+<StoryView Page="HowIWork.Ai">
+    <dl class="panel facts three">
+        @foreach (var fact in HowIWork.AiFacts)
+        {
+            <div>
+                <dt>@fact.Title</dt>
+                <dd>@fact.Text</dd>
+            </div>
+        }
+    </dl>
+
+    <section>
+        <h2>@HowIWork.AiStepsHeading</h2>
+        <ol class="panel steps">
+            @foreach (var step in HowIWork.AiSteps)
+            {
+                <li>
+                    <p class="who">@step.Who</p>
+                    <div>
+                        <h3>@step.Title</h3>
+                        <p>@step.Text</p>
+                    </div>
+                </li>
+            }
+        </ol>
+    </section>
+</StoryView>
