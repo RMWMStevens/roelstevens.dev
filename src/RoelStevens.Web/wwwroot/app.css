@@ -30,8 +30,11 @@
     --water: #183a72;
     --accent: #ff7a59;
     --ripple: #ff5a40;
-    --sunset: linear-gradient(90deg, #ffa24a, #ff7040 50%, #ff4d42);
+    --sunset-colours: #ffa24a, #ff7040 50%, #ff4d42;
+    --sunset: linear-gradient(90deg, var(--sunset-colours));
     --mono: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+    --title-font: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+    --text-font: system-ui, "Segoe UI", Roboto, sans-serif;
     color-scheme: dark;
 }
 
@@ -49,14 +52,14 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 400 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+    font: 400 1rem/1.5 var(--text-font);
 }
 
 h1,
 h2,
 h3,
 .name {
-    font-family: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+    font-family: var(--title-font);
     font-weight: 600;
     overflow-wrap: anywhere;
 }
@@ -515,7 +518,7 @@ section {
 .about section {
     padding-left: min(1.25rem, 5vw);
     border-left: 3px solid;
-    border-image: linear-gradient(180deg, #ffa24a, #ff7040 50%, #ff4d42) 1;
+    border-image: linear-gradient(180deg, var(--sunset-colours)) 1;
 }
 
 .intro {
@@ -702,7 +705,7 @@ a.app:focus-visible,
 .body strong,
 .menu strong,
 .whole-bar {
-    font-family: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+    font-family: var(--title-font);
     font-weight: 600;
 }
 
@@ -889,7 +892,7 @@ dd a:focus-visible {
 /* What a command does is not its output: the line below it has the normal font. */
 .console .caption {
     color: var(--muted);
-    font: 400 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+    font: 400 1rem/1.5 var(--text-font);
 }
 
 /* The home page leaves room above the logo for the hint. */
@@ -1425,7 +1428,7 @@ dd a:focus-visible {
 .whole-bar .count {
     margin-left: auto;
     color: var(--muted);
-    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--text-font);
     font-size: 1rem;
     font-weight: 400;
     font-variant-numeric: tabular-nums;
