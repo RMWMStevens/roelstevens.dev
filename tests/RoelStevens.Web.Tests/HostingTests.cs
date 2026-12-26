@@ -25,6 +25,7 @@ public sealed class HostingTests
     [InlineData("api")]
     [InlineData("error")]
     [InlineData("health")]
+    [InlineData("nl")]
     [InlineData("not-found")]
     [InlineData("openapi")]
     [InlineData("principles")]
@@ -62,6 +63,11 @@ public sealed class HostingTests
     [InlineData("/hello/apis", false)]
     [InlineData("/api", false)]
     [InlineData("//api", false)]
+    [InlineData("/nl", false)]
+    [InlineData("/nl/api", false)]
+    [InlineData("/nl/hello/api", false)]
+    [InlineData("/NL/api", false)]
+    [InlineData("/nl/ai", false)]
     public void ApiPaths_IsApi_MatchesOnlyApiPaths(string path, bool expected)
     {
         Assert.Equal(expected, ApiPaths.IsApi(new PathString(path)));

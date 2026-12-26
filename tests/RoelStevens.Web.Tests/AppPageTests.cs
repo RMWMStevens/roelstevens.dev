@@ -237,6 +237,106 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         }
     }
 
+    // The Dutch page of every app shows the Dutch texts and the Dutch words of the site's own parts.
+    [Theory]
+    [MemberData(nameof(Slugs))]
+    public async Task DutchPage_ShowsEveryText(string slug)
+    {
+        var app = AppPages.For(Language.Dutch).All.Single(page => page.Slug == slug);
+        var texts = Texts.For(Language.Dutch);
+
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(Languages.PathIn(Language.Dutch, app.Path)));
+
+        var all = new[] { app.What, app.Why, app.WhyHeading, app.PictureNote, app.Example?.Caption, app.Example?.Command }
+            .Concat(app.Facts.Concat(app.How).SelectMany(item => new[] { item.Title, item.Text }))
+            .Concat(app.Features.SelectMany(feature => new[] { feature.Title, feature.Text }
+                .Concat(feature.Pictures.Select(picture => picture.Alt))))
+            .OfType<string>();
+        Assert.All(all, text => Assert.Contains(text, html, StringComparison.Ordinal));
+        Assert.Contains($"<h2>{texts.WhatItIs}</h2>", html, StringComparison.Ordinal);
+        Assert.Contains($"<h2>{texts.WhatItDoes}</h2>", html, StringComparison.Ordinal);
+        Assert.Contains($"<h2>{texts.HowItWorks}</h2>", html, StringComparison.Ordinal);
+        Assert.Contains($"aria-label=\"{texts.Close}\"", html, StringComparison.Ordinal);
+        Assert.Contains($"href=\"{app.GitHub}\" target=\"_blank\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<h2>What it is</h2>", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [MemberData(nameof(Slugs))]
+    public async Task DutchPage_HasItsOwnTitleAndDescription(string slug)
+    {
+        var app = AppPages.For(Language.Dutch).All.Single(page => page.Slug == slug);
+
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(Languages.PathIn(Language.Dutch, app.Path)));
+
+        Assert.Contains($"<title>{app.Name} · {Profile.Name}</title>", html, StringComparison.Ordinal);
+        var description = Assert.Single(Regex.Matches(html, "<meta name=\"description\" content=\"(?<text>[^\"]*)\"")).Groups["text"].Value;
+        Assert.Equal(app.Summary, description);
+    }
+
+    // NetWorth has its own pictures per language; the other apps keep theirs on both.
+    [Fact]
+    public async Task DutchNetWorth_ShowsItsOwnPictures()
+    {
+        var dutch = WebUtility.HtmlDecode(await GetHtmlAsync("/nl/networth"));
+        var english = WebUtility.HtmlDecode(await GetHtmlAsync("/networth"));
+
+        Assert.Contains("src=\"/pictures/networth/nl/", dutch, StringComparison.Ordinal);
+        Assert.DoesNotContain("src=\"/pictures/networth/nl/", english, StringComparison.Ordinal);
+        Assert.Contains("src=\"/pictures/networth/overview", english, StringComparison.Ordinal);
+
+        var client = factory.CreateClient();
+        foreach (var file in Regex.Matches(dutch, "src=\"(?<file>/pictures/networth/nl/[^\"]+[.]webp)\"").Select(match => match.Groups["file"].Value).Distinct())
+        {
+            var response = await client.GetAsync(new Uri(file, UriKind.Relative), Token);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal("image/webp", response.Content.Headers.ContentType?.MediaType);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Slugs))]
+    public async Task DutchPictures_AreSmallWithoutMetadata_AndHaveTheStatedSize(string slug)
+    {
+        var app = AppPages.For(Language.Dutch).All.Single(page => page.Slug == slug);
+        var client = factory.CreateClient();
+
+        foreach (var picture in app.Features.SelectMany(feature => feature.Pictures).Distinct())
+        {
+            var response = await client.GetAsync(new Uri($"/pictures/{slug}/{picture.File}", UriKind.Relative), Token);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var bytes = await response.Content.ReadAsByteArrayAsync(Token);
+
+            Assert.True(bytes.Length <= MaxPictureBytes, $"{picture.File} is {bytes.Length} bytes, at most {MaxPictureBytes} is allowed.");
+            if (picture.File.EndsWith(".svg", StringComparison.Ordinal))
+            {
+                Assert.Equal("image/svg+xml", response.Content.Headers.ContentType?.MediaType);
+            }
+            else
+            {
+                Assert.Equal("image/webp", response.Content.Headers.ContentType?.MediaType);
+                Assert.Equal((picture.Width, picture.Height), ReadWebpSizeAndRejectMetadata(bytes));
+            }
+        }
+    }
+
+    // A later API project of an app shares the address of its page; the Dutch page shows the app only.
+    [Fact]
+    public async Task DutchPage_OfAnAppWithAnApi_ShowsOnlyTheApp()
+    {
+        var api = new TestProject("rsvp", group => group.MapGet("/ping", () => "pong"));
+        await using var withApi = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(
+            services => services.AddSingleton(new ProjectRegistry([new HelloProject(), api]))));
+
+        var response = await withApi.CreateClient().GetAsync(new Uri("/nl/rsvp", UriKind.Relative), Token);
+        var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync(Token));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("<h2>Wat het is</h2>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<h2>API</h2>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("/rsvp/api", html, StringComparison.Ordinal);
+    }
+
     // A later API project of an app shares the address of its page.
     [Fact]
     public async Task Page_OfAnAppWithAnApi_ShowsTheAppAndTheApi()

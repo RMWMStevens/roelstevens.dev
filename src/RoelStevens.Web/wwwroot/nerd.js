@@ -27,25 +27,25 @@ const damage = [
 const noise = '#%@$&*/\\=+<>?!01';
 // What the first and the second tap make the page say. `real` is a text of the page: a test checks
 // that each one stands in its place. `last` is one word after `words`, in bold.
-const swaps = dutch
-    ? [
-        { tap: 1, where: '.hint', real: 'klik niet hier!', words: 'klik niet', last: 'twee keer!' },
-        { tap: 1, where: '.intro p', real: 'een mening over laptops', words: 'een mening over jou' },
-        { tap: 1, where: '.intro p', real: 'optimaliseren', words: 'slopen' },
-        { tap: 2, where: '.hint', real: 'klik niet hier!', words: 'klik niet', last: 'nog een keer!', red: true },
-        { tap: 2, where: '.role', real: 'Software Engineer', words: 'Ik Had Je Gewaarschuwd', red: true },
-        { tap: 2, where: '.intro p', real: 'en die moeten vooral snel zijn', words: 'en ik ben nu best een beetje boos op je', red: true },
-        { tap: 2, where: '.intro p', real: 'Claude Code en Vibe schrijven de meeste code', words: 'Claude geeft me geen antwoord meer', red: true },
-    ]
-    : [
-        { tap: 1, where: '.hint', real: "don't tap me", words: "don't tap me", last: 'twice' },
-        { tap: 1, where: '.intro p', real: 'opinions about laptops', words: 'opinions about you' },
-        { tap: 1, where: '.intro p', real: 'optimising', words: 'dismantling' },
-        { tap: 2, where: '.hint', real: "don't tap me", words: "don't tap me", last: 'again', red: true },
-        { tap: 2, where: '.role', real: 'Software Engineer', words: 'I Warned You', red: true },
-        { tap: 2, where: '.intro p', real: 'and I like it fast', words: 'and I am a little upset with you right now', red: true },
-        { tap: 2, where: '.intro p', real: 'Claude Code and Vibe write most of the code', words: 'Claude has stopped answering me', red: true },
-    ];
+const swapsEnglish = [
+    { tap: 1, where: '.hint', real: "don't tap me", words: "don't tap me", last: 'twice' },
+    { tap: 1, where: '.intro p', real: 'opinions about laptops', words: 'opinions about you' },
+    { tap: 1, where: '.intro p', real: 'optimising', words: 'dismantling' },
+    { tap: 2, where: '.hint', real: "don't tap me", words: "don't tap me", last: 'again', red: true },
+    { tap: 2, where: '.role', real: 'Software Engineer', words: 'I Warned You', red: true },
+    { tap: 2, where: '.intro p', real: 'and I like it fast', words: 'and I am a little upset with you right now', red: true },
+    { tap: 2, where: '.intro p', real: 'Claude Code and Vibe write most of the code', words: 'Claude has stopped answering me', red: true },
+];
+const swapsDutch = [
+    { tap: 1, where: '.hint', real: 'klik niet hier!', words: 'klik niet', last: 'twee keer!' },
+    { tap: 1, where: '.intro p', real: 'een mening over laptops', words: 'een mening over jou' },
+    { tap: 1, where: '.intro p', real: 'optimaliseren', words: 'slopen' },
+    { tap: 2, where: '.hint', real: 'klik niet hier!', words: 'klik niet', last: 'nog een keer!', red: true },
+    { tap: 2, where: '.role', real: 'Software Engineer', words: 'Ik Had Je Gewaarschuwd', red: true },
+    { tap: 2, where: '.intro p', real: 'en die moeten vooral snel zijn', words: 'en ik ben nu best een beetje boos op je', red: true },
+    { tap: 2, where: '.intro p', real: 'Claude Code en Vibe schrijven de meeste code', words: 'Claude geeft me geen antwoord meer', red: true },
+];
+const swaps = dutch ? swapsDutch : swapsEnglish;
 
 // The sentences the show types, in the language of the page. They keep their accents; only the
 // drawing strips them (plain below). The first sentence types in three parts, with its pauses.
