@@ -18,6 +18,7 @@ public static class AppPages
             Name: "RSVP",
             Logo: "rsvp.svg",
             GitHub: "https://github.com/RMWMStevens/RSVP",
+            Release: "https://github.com/RMWMStevens/RSVP/releases/latest",
             What: "An Android widget that puts your calendar on the home screen: today, the days after it, and how much time is left of what's on now. You choose which calendars it shows, how many days, and how it looks. Tap an event and it opens in your calendar app.",
             Why: "I want to see my own appointments at a glance, and not every calendar I can open. For years I used another widget for that, which gave me the idea for this one. I wrote it from scratch, so I can keep it working and make it look the way I like.",
             WhyHeading: "Why I made it",
@@ -207,6 +208,44 @@ public static class AppPages
                 new("No main window", "The app is an icon in the tray and four small classes in C#, without packages from others."),
             ],
             PictureNote: null,
+            Example: null),
+        MusiKeys: new(
+            Slug: "musikeys",
+            Name: "MusiKeys",
+            Logo: "musikeys.svg",
+            GitHub: "https://github.com/RMWMStevens/MusiKeys",
+            Release: "https://github.com/RMWMStevens/MusiKeys/releases/latest",
+            What: "A piano tiles game for Android with well-known piano music: tap the falling tiles in four columns, in time with the song. You play the melody, the rest plays by itself. Nine songs are open from the start, and you earn the rest by playing.",
+            Why: "I made it for myself and my friends. It's an original game: the look, the note patterns and the way songs open are all its own, so nothing in it comes from another game.",
+            WhyHeading: "Why I made it",
+            Facts:
+            [
+                new("Runs on", "Android 12 or newer"),
+                new("Get it", "The app file (APK) on GitHub"),
+                new("Internet access", "None"),
+            ],
+            Features:
+            [
+                new(
+                    "You play the melody",
+                    "Tap a tile when it touches the red line, anywhere in its column. A chord plays all its notes with one tap. A missed tile or a wrong tap ends the song.",
+                    [new("playing.webp", "A song playing: tiles falling in four columns towards the red line", 720, 1600)]),
+                new(
+                    "Earn songs by playing",
+                    "Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars opens one more song of your choice, and you can listen to a song before you pick it.",
+                    [new("songs.webp", "The song list, with the stars of each song and a button to choose a new one", 720, 1600)]),
+                new(
+                    "Set it to your hands",
+                    "You set the song speed (Slow, Normal or Fast) and the timing. You also set the height of the red line, so it sits where your thumbs are comfortable.",
+                    [new("settings.webp", "The settings, with the song speed, the height of the red line and the timing", 720, 1600)]),
+            ],
+            How:
+            [
+                new("No permissions at all", "The app asks for nothing on your phone, and its build fails as soon as any permission appears, also one that a library adds."),
+                new("Kotlin and C++", "The menus are Kotlin. The sound and the falling tiles are C++: Oboe for the sound and OpenGL ES for the drawing, so a tap sounds with as little delay as possible."),
+                new("Your best results stay with you", "The app keeps your best result of each song, and a new phone set up from the old one takes your results and opened songs along."),
+            ],
+            PictureNote: null,
             Example: null));
 
     private static readonly AppPagesTexts Dutch = new(
@@ -215,6 +254,7 @@ public static class AppPages
             Name: "RSVP",
             Logo: "rsvp.svg",
             GitHub: "https://github.com/RMWMStevens/RSVP",
+            Release: "https://github.com/RMWMStevens/RSVP/releases/latest",
             What: "Een Android-widget die je agenda op je beginscherm zet: vandaag, de dagen erna, en hoelang je huidige afspraak nog duurt. Je kiest zelf welke agenda's je ziet, hoeveel dagen, en hoe het eruitziet. Tik op een afspraak en hij opent in je agenda-app.",
             Why: "Ik wil in één oogopslag mijn eigen afspraken zien, en niet elke agenda waar ik bij kan. Jarenlang gebruikte ik daar een andere widget voor, en die bracht me op het idee voor deze. Ik heb hem vanaf nul geschreven, dus ik kan hem werkend houden en hij ziet eruit zoals ik dat wil.",
             WhyHeading: "Waarom ik het gemaakt heb",
@@ -404,6 +444,44 @@ public static class AppPages
                 new("Geen hoofdvenster", "De app is een icoon in de tray en vier kleine classes in C#, zonder packages van anderen."),
             ],
             PictureNote: null,
+            Example: null),
+        MusiKeys: new(
+            Slug: "musikeys",
+            Name: "MusiKeys",
+            Logo: "musikeys.svg",
+            GitHub: "https://github.com/RMWMStevens/MusiKeys",
+            Release: "https://github.com/RMWMStevens/MusiKeys/releases/latest",
+            What: "Een pianotegelspel voor Android met bekende pianomuziek: tik op de vallende tegels in vier kolommen, op het ritme van het liedje. Jij speelt de melodie, de rest speelt vanzelf. Negen liedjes staan vanaf het begin open, en de rest verdien je door te spelen.",
+            Why: "Ik heb het voor mezelf en mijn vrienden gemaakt. Het is een eigen spel: de look, de nootpatronen en de manier waarop liedjes opengaan zijn zelf bedacht, dus er is niets overgenomen van een ander spel.",
+            WhyHeading: "Waarom ik het gemaakt heb",
+            Facts:
+            [
+                new("Draait op", "Android 12 of nieuwer"),
+                new("Aan de slag", "Het app-bestand (APK) op GitHub"),
+                new("Internettoegang", "Geen"),
+            ],
+            Features:
+            [
+                new(
+                    "Jij speelt de melodie",
+                    "Tik op een tegel als hij de rode lijn raakt, overal in zijn kolom. Een akkoord speelt al zijn noten met één tik. Een gemiste tegel of een verkeerde tik beëindigt het liedje.",
+                    [new("playing.webp", "Een liedje aan de gang: tegels vallen in vier kolommen naar de rode lijn toe", 720, 1600)]),
+                new(
+                    "Verdien liedjes door te spelen",
+                    "Negen liedjes staan vanaf het begin open, en de app bewaart je beste resultaat van elk. Met elke 3 sterren open je nog een liedje naar keuze, en je kunt een liedje eerst beluisteren voor je het kiest.",
+                    [new("songs.webp", "De liedjeslijst, met de sterren van elk liedje en een knop om een nieuw liedje te kiezen", 720, 1600)]),
+                new(
+                    "Zet hem naar je hand",
+                    "Je stelt de snelheid van het liedje in (Langzaam, Normaal of Snel) en de timing. Ook de hoogte van de rode lijn kies je zelf, zodat hij zit waar je duimen het prettigst liggen.",
+                    [new("settings.webp", "De instellingen, met de snelheid van het liedje, de hoogte van de rode lijn en de timing", 720, 1600)]),
+            ],
+            How:
+            [
+                new("Helemaal geen permissies", "De app vraagt niks op je telefoon, en zijn build faalt zodra er een permissie bij komt, ook een die een library toevoegt."),
+                new("Kotlin en C++", "De menu's zijn Kotlin. Het geluid en de vallende tegels zijn C++: Oboe voor het geluid en OpenGL ES voor het tekenen, zodat een tik met zo min mogelijk vertraging klinkt."),
+                new("Je beste resultaten blijven bewaard", "De app bewaart je beste resultaat van elk liedje, en een nieuwe telefoon die je vanuit de oude instelt, neemt je resultaten en geopende liedjes mee."),
+            ],
+            PictureNote: null,
             Example: null));
 
     /// <summary>The app pages in the language of the page.</summary>
@@ -419,6 +497,8 @@ public static class AppPages
     public static AppPage HealthPortal => English.HealthPortal;
 
     public static AppPage ScreenDimmer => English.ScreenDimmer;
+
+    public static AppPage MusiKeys => English.MusiKeys;
 
     public static IReadOnlyList<AppPage> All => English.All;
 }

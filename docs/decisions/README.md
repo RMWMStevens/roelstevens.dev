@@ -41,3 +41,4 @@ When a later record replaces one, the old record gets a line `**Replaced by** {l
 | [20261226-readme-style.md](20261226-readme-style.md) | The style of the READMEs: his own words, every fact kept |
 | [20261226-decision-records.md](20261226-decision-records.md) | The decision record pages themselves: their size limit |
 | [20261226-dutch-version.md](20261226-dutch-version.md) | The Dutch version of the site: its texts, the button, the addresses |
+| [20261226-musikeys-page.md](20261226-musikeys-page.md) | The MusiKeys page: its card, links, pictures and what it never mentions |

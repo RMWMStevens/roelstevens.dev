@@ -48,6 +48,13 @@ public static class Profile
             Logo: AppPages.NetWorth.Logo!,
             Url: AppPages.NetWorth.Path,
             GitHub: AppPages.NetWorth.GitHub),
+        App4: new(
+            Name: AppPages.MusiKeys.Name,
+            Line: "Piano tiles game for Android",
+            Description: "A piano game for Android: tap the falling tiles in time with well-known piano music. You play the melody, the rest plays by itself.",
+            Logo: AppPages.MusiKeys.Logo!,
+            Url: AppPages.MusiKeys.Path,
+            GitHub: AppPages.MusiKeys.GitHub),
         Job1: new(
             Period: "2021 – now",
             Title: "Software Engineer",
@@ -138,6 +145,13 @@ public static class Profile
             Logo: AppPages.For(Language.Dutch).NetWorth.Logo!,
             Url: AppPages.For(Language.Dutch).NetWorth.Path,
             GitHub: AppPages.For(Language.Dutch).NetWorth.GitHub),
+        App4: new(
+            Name: AppPages.For(Language.Dutch).MusiKeys.Name,
+            Line: "Pianotegelspel voor Android",
+            Description: "Een pianospel voor Android: tik op de vallende tegels op het ritme van bekende pianomuziek. Jij speelt de melodie, de rest speelt vanzelf.",
+            Logo: AppPages.For(Language.Dutch).MusiKeys.Logo!,
+            Url: AppPages.For(Language.Dutch).MusiKeys.Path,
+            GitHub: AppPages.For(Language.Dutch).MusiKeys.GitHub),
         Job1: new(
             Period: "2021 – nu",
             Title: "Software Engineer",

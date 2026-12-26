@@ -81,6 +81,12 @@
             {
                 <ul class="links">
                     <li><a href="@App.GitHub" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" /><span class="label">@Text.GitHubLabel</span></a></li>
+                    @if (App.Release is not null)
+                    {
+                        // GitHub's own mark stands on every link to GitHub, also this one. Its words stay on
+                        // every width (no "label" class), or the two buttons would look the same on a phone.
+                        <li><a class="release" href="@App.Release" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" /><span>@Text.GetTheApp</span></a></li>
+                    }
                 </ul>
             }
         </div>
@@ -107,7 +113,7 @@
     [Parameter]
     public string? Title { get; set; }
 
-    /// <summary>The app of this page: its title shows the logo, the name and a button to GitHub.</summary>
+    /// <summary>The app of this page: its title shows the logo, the name, a button to GitHub and, when the app has a release, one to it.</summary>
     [Parameter]
     public AppPage? App { get; set; }
 
