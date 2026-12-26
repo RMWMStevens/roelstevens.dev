@@ -70,6 +70,8 @@ Source: the feature "AI page and principles on the site"; only Roel's decisions 
 
 **Why:** that he does this here should not mean he is careless at work. **Undo:** easy.
 
+**Replaced by** [record 19 of the site page](20261222-site.md#19-which-sentences-of-the-site-get-roels-own-wording) (2026-12-26): the wording of these sentences changed.
+
 ## 7. Is the text about ads, speed and hosting right?
 
 **Decision:** yes, as drafted: "I hate ads. Not 'I find them a bit annoying': hate." (chosen by Roel, 2026-12-25; also the advice).
@@ -80,6 +82,8 @@ Source: the feature "AI page and principles on the site"; only Roel's decisions 
 - Calmer, without the word hate.
 
 **Why:** Roel gave no reason. **Undo:** easy.
+
+**Replaced by** [record 19 of the site page](20261222-site.md#19-which-sentences-of-the-site-get-roels-own-wording) (2026-12-26): the wording of these sentences changed.
 
 ## 8. How far does the promise of no ads, micro-transactions, artificial locks or subscriptions go?
 
