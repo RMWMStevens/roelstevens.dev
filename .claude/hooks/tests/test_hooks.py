@@ -340,6 +340,15 @@ class DangerousCommandsTests(HookTestCase):
             ):
                 with self.subTest(command=command):
                     self.assertAllows(shell(command, cwd=on_feature), cwd=on_feature)
+            for command in (
+                f'(cd {main} && out="$(git push 2>&1)"; echo "$out")',
+                f"(cd {main} && echo `git push`)",
+                f'(cd {main}; case "$x" in a) echo hi;; esac; git push)',
+                f'(cd {main}; grep -c ")" f; git push)',
+            ):
+                with self.subTest(command=command):
+                    self.assertBlocks(shell(command, cwd=on_feature), cwd=on_feature)
+            self.assertAllows(shell(f'( cd {feature} && out="$(git push)" )', cwd=on_main), cwd=on_main)
             self.assertBlocks(shell(f"(cd {feature} && git status); git push", cwd=on_main), cwd=on_main)
             self.assertBlocks(shell(f"(cd {main} && git push)", cwd=on_feature), cwd=on_feature)
             self.assertBlocks(shell(f"cd {main}; (cd {feature}; ls); git push", cwd=on_feature), cwd=on_feature)

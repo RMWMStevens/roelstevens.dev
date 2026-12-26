@@ -584,19 +584,24 @@ def find_violations(command: str, posix: bool, repo_dir: str | None, full_comman
     violations = []
     segment_dir = repo_dir
     outer_dirs: list[str | None] = []
+    inner_dirs: list[str | None] = []
     try:
         segments = split_segments(command, posix)
     except ValueError:
         # An unreadable inner command must not drop what the outer one holds.
         segments = []
+    # A `)` in a `case` pattern, quotes or a comment ends no subshell. When the brackets don't pair up, every `cd` stays.
+    is_balanced = segments.count(["("]) == segments.count([")"])
     for tokens in segments:
         # A `cd` in a Bash subshell ends with it.
         if tokens == ["("]:
             outer_dirs.append(segment_dir)
             continue
         if tokens == [")"]:
-            segment_dir = outer_dirs.pop() if outer_dirs else segment_dir
+            segment_dir = outer_dirs.pop() if outer_dirs and is_balanced else segment_dir
             continue
+        if any("$(" in token or "`" in token or token.endswith("$") for token in tokens):
+            inner_dirs.append(segment_dir)
         violation, segment_dir = check_segment(tokens, segment_dir, full_command)
         if violation:
             violations.append(violation)
@@ -606,9 +611,10 @@ def find_violations(command: str, posix: bool, repo_dir: str | None, full_comman
 
     inner_commands = substitutions(without_quoted_text_blocks(command, posix), posix)
     inner_commands += expanded_text_commands(command, posix)
-    # Uses the folder the line ends in: the usual form is `cd <repo> && ... $(...)`.
+    # Which command holds which `$(...)` is not known, so each is checked in the folder of every command that holds one.
     for inner in inner_commands:
-        violations += find_violations(inner, posix, segment_dir, full_command)
+        for inner_dir in dict.fromkeys(inner_dirs or [segment_dir]):
+            violations += find_violations(inner, posix, inner_dir, full_command)
     return violations
 
 
