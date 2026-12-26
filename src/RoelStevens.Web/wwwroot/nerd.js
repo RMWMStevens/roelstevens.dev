@@ -665,7 +665,8 @@ function headerLines(cols) {
 
 const sectionLines = {
     '.app'(apps, cols) {
-        const side = cols >= 90, width = side ? Math.floor((cols - 2 * (apps.length - 1)) / apps.length) : cols;
+        // At most three boxes next to each other, as on the page: with more, a box gets too narrow to read.
+        const side = cols >= 90, width = side ? Math.floor((cols - 4) / 3) : cols;
         const content = apps.map(app => paragraph(read(app, 'p'), width - 4));
         const height = side ? Math.max(...content.map(lines => lines.length)) : 0;
         const boxes = apps.map((app, i) => {
@@ -676,7 +677,9 @@ const sectionLines = {
             return linked(drawn, app);
         });
         // Boxes below each other get an empty line between them: a button is higher than its line.
-        return side ? sideBySide(boxes, boxes.map(() => width), 2) : boxes.flatMap((lines, i) => (i ? [[], ...lines] : lines));
+        const threes = Array.from({ length: Math.ceil(boxes.length / 3) }, (_, i) => boxes.slice(3 * i, 3 * i + 3));
+        const rows = side ? threes.map(row => sideBySide(row, row.map(() => width), 2)) : boxes;
+        return rows.flatMap((lines, i) => (i ? [[], ...lines] : lines));
     },
     '.timeline > li'(entries, cols) {
         return entries.flatMap((entry, i) => {

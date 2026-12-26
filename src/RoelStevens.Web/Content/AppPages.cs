@@ -18,6 +18,7 @@ public static class AppPages
             Name: "RSVP",
             Logo: "rsvp.svg",
             GitHub: "https://github.com/RMWMStevens/RSVP",
+            Release: "https://github.com/RMWMStevens/RSVP/releases/latest",
             What: "An Android widget that puts your calendar on the home screen: today, the days after it, and how much time is left of what's on now. You choose which calendars it shows, how many days, and how it looks. Tap an event and it opens in your calendar app.",
             Why: "I want to see my own appointments at a glance, and not every calendar I can open. For years I used another widget for that, which gave me the idea for this one. I wrote it from scratch, so I can keep it working and make it look the way I like.",
             WhyHeading: "Why I made it",
@@ -253,6 +254,7 @@ public static class AppPages
             Name: "RSVP",
             Logo: "rsvp.svg",
             GitHub: "https://github.com/RMWMStevens/RSVP",
+            Release: "https://github.com/RMWMStevens/RSVP/releases/latest",
             What: "Een Android-widget die je agenda op je beginscherm zet: vandaag, de dagen erna, en hoelang je huidige afspraak nog duurt. Je kiest zelf welke agenda's je ziet, hoeveel dagen, en hoe het eruitziet. Tik op een afspraak en hij opent in je agenda-app.",
             Why: "Ik wil in één oogopslag mijn eigen afspraken zien, en niet elke agenda waar ik bij kan. Jarenlang gebruikte ik daar een andere widget voor, en die bracht me op het idee voor deze. Ik heb hem vanaf nul geschreven, dus ik kan hem werkend houden en hij ziet eruit zoals ik dat wil.",
             WhyHeading: "Waarom ik het gemaakt heb",
@@ -466,10 +468,10 @@ public static class AppPages
                     [new("playing.webp", "Een liedje aan de gang: tegels vallen in vier kolommen naar de rode lijn toe", 720, 1600)]),
                 new(
                     "Verdien liedjes door te spelen",
-                    "Negen liedjes staan vanaf het begin open, en de app bewaart je beste resultaat van elk. Elke 3 sterren opent één liedje naar keuze, en je kunt een liedje eerst beluisteren voor je het kiest.",
+                    "Negen liedjes staan vanaf het begin open, en de app bewaart je beste resultaat van elk. Met elke 3 sterren open je nog een liedje naar keuze, en je kunt een liedje eerst beluisteren voor je het kiest.",
                     [new("songs.webp", "De liedjeslijst, met de sterren van elk liedje en een knop om een nieuw liedje te kiezen", 720, 1600)]),
                 new(
-                    "Zet hem naar je handen",
+                    "Zet hem naar je hand",
                     "Je stelt de snelheid van het liedje in (Langzaam, Normaal of Snel) en de timing. Ook de hoogte van de rode lijn kies je zelf, zodat hij zit waar je duimen het prettigst liggen.",
                     [new("settings.webp", "De instellingen, met de snelheid van het liedje, de hoogte van de rode lijn en de timing", 720, 1600)]),
             ],
