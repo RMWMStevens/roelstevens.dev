@@ -117,7 +117,7 @@ public static class Profile
         new(
             Name: AppPages.HealthPortal.Name,
             Line: "Farm information for vets",
-            Description: "A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so a vet and an analyst read the same thing in it. It's built in separate layers, so each can change without the others.",
+            Description: "A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so a vet and an analyst read the same thing in it. Built around a multi-layered architecture and design patterns.",
             Technologies: ["C#", "Entity Framework", "Blazor"],
             Icon: AppPages.HealthPortal.Icon,
             Url: AppPages.HealthPortal.Path,
