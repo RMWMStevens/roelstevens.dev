@@ -40,3 +40,4 @@ When a later record replaces one, the old record gets a line `**Replaced by** {l
 | [20261225-top-nav-bar.md](20261225-top-nav-bar.md) | The bar at the top of every page, the header around it and the look of the nerd version's hint |
 | [20261226-readme-style.md](20261226-readme-style.md) | The style of the READMEs: his own words, every fact kept |
 | [20261226-decision-records.md](20261226-decision-records.md) | The decision record pages themselves: their size limit |
+| [20261226-dutch-version.md](20261226-dutch-version.md) | The Dutch version of the site: its texts, the button, the addresses |

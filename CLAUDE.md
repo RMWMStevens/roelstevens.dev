@@ -9,7 +9,7 @@ This file holds only what is special to this repo. The general way of working co
 ## Layout
 
 ```
-src/RoelStevens.Web/                    host: pages (Components/), API hosting (Hosting/), auth and headers (Security/), site text (Content/Profile.cs, Content/AppPages.cs, Content/HowIWork.cs)
+src/RoelStevens.Web/                    host: pages (Components/), API hosting (Hosting/), auth and headers (Security/), site text (Content/Texts.cs, Content/Profile.cs, Content/AppPages.cs, Content/HowIWork.cs, each in English and Dutch)
 src/RoelStevens.Projects.Abstractions/  IProjectModule + ProjectInfo: the contract every project implements
 src/Projects/RoelStevens.Projects.*/    one class library per project; Hello is the sample
 tests/RoelStevens.Web.Tests/            xUnit v3 integration tests (WebApplicationFactory)
@@ -37,7 +37,7 @@ The SDK version is fixed in `global.json`. CI runs the tests only while the repo
 `/new-project <Name> <slug> "<description>"` does these steps:
 
 1. `dotnet new classlib -o src/Projects/RoelStevens.Projects.<Name>`, `dotnet sln RoelStevens.slnx add ...`, and a reference from `src/RoelStevens.Web`. Remove `TargetFramework`, `Nullable` and `ImplicitUsings` from the new csproj; the `Directory.Build.props` files set them and add the ASP.NET Core and Abstractions references.
-2. Implement `IProjectModule`, with Hello as the example. The slug is lowercase letters, digits and single hyphens, and not reserved (`api`, `error`, `health`, `not-found`, `openapi`).
+2. Implement `IProjectModule`, with Hello as the example. The slug is lowercase letters, digits and single hyphens, and not reserved (`ai`, `api`, `error`, `health`, `nl`, `not-found`, `openapi`, `principles`).
 3. Add one line to `builder.AddProjects(...)` in `Program.cs`.
 4. Add tests in `tests/RoelStevens.Web.Tests/Projects/<Name>/`. Every public endpoint must also be added to `ApprovedPublicEndpoints` in `SecurityTests.cs`.
 
@@ -62,7 +62,7 @@ How the host treats each project:
 - **Never put personal data on the site** beyond Roel's name, photo, work history, education, hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn and info@roelstevens.dev. Never a street address, phone number, date of birth, another e-mail address or references.
 - For a change to endpoints, auth, `deploy/`, `.github/` or `.claude/`, a fresh subagent also does a security pass on it. Do not run the built-in `/security-review`.
 
-Everything in the repo is English: code, comments, commits, PRs, docs and site text.
+Code, comments, commits, PRs and docs are English. The site text is English and Dutch: a changed text changes in both languages, in `Content/Texts.cs` and in the content records.
 
 ## Guardrails
 

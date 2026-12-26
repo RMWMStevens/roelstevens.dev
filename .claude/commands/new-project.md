@@ -10,7 +10,7 @@ Create a new side project that is hosted at `https://roelstevens.dev/<slug>/api`
 ## 0. Check the input
 
 - `<Name>` is PascalCase (`Weather`, `LinkShortener`). The library is `RoelStevens.Projects.<Name>`.
-- `<slug>` matches `^[a-z0-9]+(?:-[a-z0-9]+)*$` and is not reserved (`api`, `error`, `health`, `not-found`, `openapi`) or already used in `Program.cs`.
+- `<slug>` matches `^[a-z0-9]+(?:-[a-z0-9]+)*$` and is not reserved (`ai`, `api`, `error`, `health`, `nl`, `not-found`, `openapi`, `principles`) or already used in `Program.cs`.
 - If any part is missing or unclear, ask Roel one question with concrete options, then stop until he answers.
 - Ask what the first endpoint should do if the description does not say. Do not invent features.
 
