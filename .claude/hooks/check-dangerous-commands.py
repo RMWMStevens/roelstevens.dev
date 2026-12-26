@@ -173,7 +173,10 @@ def expanded_text_commands(command: str, posix: bool) -> list[str]:
 
 
 def substitutions(text: str, posix: bool) -> list[str]:
-    """Returns the commands inside `$(...)` and, for Bash, backticks. Single-quoted text and comments run nothing."""
+    """
+    Returns the commands inside `$(...)` and, for Bash, backticks. Single-quoted text and comments run nothing.
+    For Bash, `split_segments` already splits a `$(...)` outside quotes, so this returns only one in double quotes.
+    """
     escape = "\\" if posix else "`"
     found: list[str] = []
     in_double_quotes = False
@@ -192,7 +195,7 @@ def substitutions(text: str, posix: bool) -> list[str]:
                 and (posix or not text.startswith("#>", index))):
             end = text.find("\n", index)
             index = len(text) if end == -1 else end
-        elif text.startswith("$(", index):
+        elif text.startswith("$(", index) and (in_double_quotes or not posix):
             end = closing_bracket(text, index + 2)
             found.append(text[index + 2:end])
             index = end

@@ -345,12 +345,15 @@ class DangerousCommandsTests(HookTestCase):
                 f"( cd {main} && git status ) && git push",
                 f"(cd {main}; (cd {main}; ls)); git push",
                 f"x=$(cd {main} && git rev-parse HEAD); git push",
+                f"(cd {main} && git status); out=$(git push 2>&1)",
             ):
                 with self.subTest(command=command):
                     self.assertAllows(shell(command, cwd=on_feature), cwd=on_feature)
             for command in (
                 f'(cd {main} && out="$(git push 2>&1)"; echo "$out")',
                 f"(cd {main} && echo `git push`)",
+                f"(cd {main} && out=$(git push))",
+                f'(cd {main} && out=$(echo "$(git push)"))',
                 f'echo "==="; (cd {main} && out="$(git push)")',
                 f'x="$(date)"; (true); cd {main}; cat <<< "$(git push)"',
                 f"(cd {feature}; ls); cd {main}; out=\"$(git push)\"",
