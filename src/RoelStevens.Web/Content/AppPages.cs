@@ -44,16 +44,16 @@ public static class AppPages
                 // The pictures are in the order of the names in the text.
                 new(
                     "Eight looks",
-                    "Synth, Clean, Classic, Sunset, Ticket, Board, Material and Metro, because picking one was too hard. The background goes from solid to see-through.",
+                    "Synth, Classic, Sunset, Ticket, Board, Material, Metro and RSVP, because picking one was too hard. The background goes from solid to see-through.",
                     [
                         new("events-synth.webp", "The Synth look: cards with a glowing border", 720, 1060),
-                        new("events-clean.webp", "The Clean look: Synth without the bright line", 720, 1060),
                         new("events-classic.webp", "The Classic look: plain grey cards without a border", 720, 1060),
                         new("events-sunset.webp", "The Sunset look: plum cards with an orange to pink edge", 720, 1060),
                         new("events-ticket.webp", "The Ticket look: white paper tickets with a stub for the time", 720, 1060),
                         new("events-board.webp", "The Board look: a departures board with yellow times", 720, 1060),
                         new("events-material.webp", "The Material look: rounded cards in the colours of the wallpaper", 720, 1060),
                         new("events-metro.webp", "The Metro look: flat square tiles, blue for today", 720, 1060),
+                        new("events-rsvp.webp", "The RSVP look: Synth in the colours of the logo", 720, 1060),
                     ]),
             ],
             How:
@@ -241,16 +241,16 @@ public static class AppPages
                 // The pictures are in the order of the names in the text.
                 new(
                     "Acht looks",
-                    "Synth, Clean, Classic, Sunset, Ticket, Board, Material en Metro, want er eentje kiezen was te moeilijk. De achtergrond gaat van dicht tot doorzichtig.",
+                    "Synth, Classic, Sunset, Ticket, Board, Material, Metro en RSVP, want er eentje kiezen was te moeilijk. De achtergrond gaat van dicht tot doorzichtig.",
                     [
                         new("events-synth.webp", "De Synth-look: kaarten met een gloeiende rand", 720, 1060),
-                        new("events-clean.webp", "De Clean-look: Synth zonder de felle lijn", 720, 1060),
                         new("events-classic.webp", "De Classic-look: gewone grijze kaarten zonder rand", 720, 1060),
                         new("events-sunset.webp", "De Sunset-look: pruimkleurige kaarten met een rand van oranje naar roze", 720, 1060),
                         new("events-ticket.webp", "De Ticket-look: witte papieren kaartjes met een strook voor de tijd", 720, 1060),
                         new("events-board.webp", "De Board-look: een vertrekbord met gele tijden", 720, 1060),
                         new("events-material.webp", "De Material-look: afgeronde kaarten in de kleuren van je achtergrond", 720, 1060),
                         new("events-metro.webp", "De Metro-look: platte, vierkante tegels, blauw voor vandaag", 720, 1060),
+                        new("events-rsvp.webp", "De RSVP-look: Synth in de kleuren van het logo", 720, 1060),
                     ]),
             ],
             How:
