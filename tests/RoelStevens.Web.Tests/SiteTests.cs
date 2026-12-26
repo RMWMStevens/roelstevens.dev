@@ -640,7 +640,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         var swaps = Regex.Matches(block.Groups["swaps"].Value, "where: '\\.(?<class>[a-z]+)[^']*', real: (?<quote>['\"])(?<real>.+?)\\k<quote>");
 
         Assert.NotEmpty(swaps);
-        Assert.Equal(Regex.Count(script, "\\btap: \\d"), Regex.Matches(script, "where: '\\.(?<class>[a-z]+)[^']*', real:").Count);
+        Assert.Equal(Regex.Count(block.Groups["swaps"].Value, "\\btap: \\d"), swaps.Count);
         Assert.All(swaps, swap =>
         {
             var blocks = Regex.Matches(html, $"<(?<tag>p|div) class=\"{swap.Groups["class"].Value}\">(?<text>.*?)</\\k<tag>>", RegexOptions.Singleline);
