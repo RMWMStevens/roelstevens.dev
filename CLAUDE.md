@@ -62,7 +62,7 @@ How the host treats each project:
 - **Never put personal data on the site** beyond Roel's name, photo, work history, education, hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn and info@roelstevens.dev. Never a street address, phone number, date of birth, another e-mail address or references.
 - For a change to endpoints, auth, `deploy/`, `.github/` or `.claude/`, a fresh subagent also does a security pass on it. Do not run the built-in `/security-review`.
 
-Code, comments, commits, PRs and docs are English. The site text is English and Dutch: a changed text changes in both languages, in `Content/Texts.cs` and in the content records.
+Code, comments, commits, PRs and docs are English. The site text is English and Dutch: a changed text changes in both languages, in `Content/Texts.cs`, in the content records and in `wwwroot/nerd.js`.
 
 ## Guardrails
 
