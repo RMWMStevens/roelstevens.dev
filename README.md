@@ -1,13 +1,13 @@
 # roelstevens.dev
 
-The source code for https://roelstevens.dev/: a small portfolio site that also hosts the APIs of my side projects, each at `https://roelstevens.dev/{project}/api`.
+The source code for https://roelstevens.dev/: my small portfolio site, which also hosts the APIs of my side projects, each at `https://roelstevens.dev/{project}/api`. I built it so my work and my projects sit in one place, on a server of my own.
 
-- **.NET 10 / C#**, Blazor static server-side rendering: plain HTML, one style sheet, scripts of its own only: `menu.js` on every page (closes the list of the bar), the nerd version on the home page and the arrow keys through the pictures on the app pages, no inline JavaScript.
+- **.NET 10 / C#**, Blazor static server-side rendering: plain HTML, one style sheet, scripts of its own only: `menu.js` on every page (closes the list of the bar), the nerd version on the home page (behind a hint you may never notice) and the picture popups on the app pages (arrow keys, a swipe and two buttons), no inline JavaScript.
 - Every project is its own class library in `src/Projects/`, registered with one line in `Program.cs`.
-- Project APIs need an API key unless an endpoint is public on purpose.
+- Project APIs need an API key unless an endpoint is public on purpose, because open access is hard to take back once others use it.
 - Each project has a page at `/{project}` and an OpenAPI document at `/openapi/{project}.json`.
 - Each of my own apps, except RSipe (rsipe.com), has a page at `/{app}` with screenshots and how it works. Its text is in `src/RoelStevens.Web/Content/AppPages.cs`, its pictures in `wwwroot/pictures/{app}/`.
-- `/ai` says how I build with AI and `/principles` what you will never find in my apps. Their text is in `src/RoelStevens.Web/Content/HowIWork.cs`.
+- `/ai` says how I build with AI and `/principles` what you'll never find in my apps. Their text is in `src/RoelStevens.Web/Content/HowIWork.cs`.
 
 ## Run it locally
 
@@ -39,17 +39,17 @@ python .claude/hooks/tests/test_hooks.py
 python .github/scripts/tests/test-wiki-from-docs.py
 ```
 
-The SDK version is fixed in `global.json`. CI runs on a push to `main` and by hand, and while the repo is public also on pull requests into `main`. A push that changes only `docs/` or Markdown files starts no CI run. A pull request has no such filter, because `main` requires the `build` check. The tests run only while the repo is public, so run these before you merge. The deploy script, the Apache file and the service file have their own tests in `deploy/tests/`, which need Linux; the Apache and service ones run only in GitHub Actions.
+The SDK version is fixed in `global.json`, so builds don't break by themselves. CI runs on a push to `main` and by hand, and while the repo is public also on pull requests into `main`. A push that changes only `docs/` or Markdown files starts no CI run. A pull request has no such filter, because `main` requires the `build` check. The tests run only while the repo is public, so run these before you merge. The deploy script, the Apache file and the service file have their own tests in `deploy/tests/`, which need Linux; the Apache and service ones run only in GitHub Actions.
 
 ## Wiki
 
-The GitHub wiki is made from `README.md` and `docs/`, on each push to `main` that changes them. A hand edit in the wiki is overwritten on the next run. Start the run by hand with `gh workflow run wiki.yml`.
+The GitHub wiki is made from `README.md` and `docs/`, on each push to `main` that changes them. A hand edit in the wiki is overwritten on the next run, so make your edit in the repo: it wins every argument. Start the run by hand with `gh workflow run wiki.yml`.
 
 ## Add a project
 
 See [CLAUDE.md](CLAUDE.md#add-a-project), or run `/new-project` in Claude Code.
 
-A project with a public endpoint also sets `Example` in its `ProjectInfo`: one request and its answer, shown on the project's page. A project without a public endpoint sets none. The tests send each example and compare the answer.
+A project with a public endpoint also sets `Example` in its `ProjectInfo`: one request and its answer, shown on the project's page. A project without a public endpoint sets none. The tests send each example and compare the answer, so the page can't show what the API doesn't do.
 
 ## Layout
 
@@ -65,7 +65,7 @@ docs/decisions/                         why the site is built this way
 
 ## Deploy
 
-A merge to `main` deploys to the VPS. That stays off until the server is set up; see [deploy/DEPLOY.md](deploy/DEPLOY.md).
+A merge to `main` deploys to the VPS, while the repo variable `DEPLOY_ENABLED` is `true`. The server is set up. See [deploy/DEPLOY.md](deploy/DEPLOY.md) for how.
 
 ## Licence
 
