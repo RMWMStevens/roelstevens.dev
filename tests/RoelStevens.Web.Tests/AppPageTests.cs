@@ -23,10 +23,10 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         AppPages.All.SelectMany(app => new[] { (app.Slug, Language.English), (app.Slug, Language.Dutch) }));
 
     [Fact]
-    public void Pages_AreTheFiveApps_WithAddressesWithoutHyphens()
+    public void Pages_AreTheSixApps_WithAddressesWithoutHyphens()
     {
         Assert.Equal(
-            ["rsvp", "networth", "windowsinstallautomation", "tnhealthportal", "screendimmer"],
+            ["rsvp", "networth", "windowsinstallautomation", "tnhealthportal", "screendimmer", "musikeys"],
             AppPages.All.Select(app => app.Slug));
         Assert.All(AppPages.All, app => Assert.Matches("^[a-z]+$", app.Slug));
     }
@@ -69,6 +69,10 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
             .OfType<string>();
         Assert.All(texts, text => Assert.Contains(text, html, StringComparison.Ordinal));
         Assert.Contains($"href=\"{app.GitHub}\" target=\"_blank\"", html, StringComparison.Ordinal);
+        if (app.Release is not null)
+        {
+            Assert.Contains($"href=\"{app.Release}\" target=\"_blank\"", html, StringComparison.Ordinal);
+        }
         // A long name can break between its words.
         Assert.Contains(app.Name, Regex.Replace(Regex.Match(html, "<h1>(.*?)</h1>", RegexOptions.Singleline).Groups[1].Value, "<wbr ?/?>|\\s", string.Empty), StringComparison.Ordinal);
     }
@@ -145,6 +149,8 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
     [InlineData("tnhealthportal", new[] { 3 }, Language.Dutch)]
     [InlineData("screendimmer", new[] { 1 }, Language.English)]
     [InlineData("screendimmer", new[] { 1 }, Language.Dutch)]
+    [InlineData("musikeys", new[] { 3 }, Language.English)]
+    [InlineData("musikeys", new[] { 3 }, Language.Dutch)]
     public async Task Page_PopupRowsShowTheirCountAndHiddenButtons(string slug, int[] expectedRows, Language language)
     {
         var app = AppPages.For(language).All.Single(page => page.Slug == slug);
@@ -274,6 +280,10 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         Assert.Contains($"<h2>{texts.HowItWorks}</h2>", html, StringComparison.Ordinal);
         Assert.Contains($"aria-label=\"{texts.Close}\"", html, StringComparison.Ordinal);
         Assert.Contains($"href=\"{app.GitHub}\" target=\"_blank\"", html, StringComparison.Ordinal);
+        if (app.Release is not null)
+        {
+            Assert.Contains($"href=\"{app.Release}\" target=\"_blank\"", html, StringComparison.Ordinal);
+        }
         Assert.DoesNotContain("<h2>What it is</h2>", html, StringComparison.Ordinal);
     }
 

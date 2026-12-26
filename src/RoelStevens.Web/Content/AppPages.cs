@@ -207,6 +207,44 @@ public static class AppPages
                 new("No main window", "The app is an icon in the tray and four small classes in C#, without packages from others."),
             ],
             PictureNote: null,
+            Example: null),
+        MusiKeys: new(
+            Slug: "musikeys",
+            Name: "MusiKeys",
+            Logo: "musikeys.svg",
+            GitHub: "https://github.com/RMWMStevens/MusiKeys",
+            Release: "https://github.com/RMWMStevens/MusiKeys/releases/latest",
+            What: "A piano tiles game for Android with well-known piano music: tap the falling tiles in four columns, in time with the song. You play the melody, the rest plays by itself. Nine songs are open from the start, and you earn the rest by playing.",
+            Why: "I love piano music and wanted to play it myself on my phone, not only listen to it. I made MusiKeys for myself and my friends, with a look and note patterns of our own.",
+            WhyHeading: "Why I made it",
+            Facts:
+            [
+                new("Runs on", "Android 12 or newer"),
+                new("Get it", "The app file (APK) on GitHub"),
+                new("Internet access", "None"),
+            ],
+            Features:
+            [
+                new(
+                    "You play the melody",
+                    "Tap a tile when it touches the red line, anywhere in its column. A chord plays all its notes with one tap. A missed tile or a wrong tap ends the song.",
+                    [new("playing.webp", "A song playing: tiles falling in four columns towards the red line", 720, 1600)]),
+                new(
+                    "Earn songs by playing",
+                    "Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars opens one more song of your choice out of five; you can listen to each of them first.",
+                    [new("songs.webp", "The song list, with the open songs and a best result next to each", 720, 1600)]),
+                new(
+                    "Set it to your hands",
+                    "The song speed (Slow, Normal or Fast), the height of the red line and the timing are settings, so the tiles fall where your thumbs are comfortable.",
+                    [new("settings.webp", "The settings, with the song speed, the height of the red line and the timing", 720, 1600)]),
+            ],
+            How:
+            [
+                new("No permissions at all", "The app asks for nothing on your phone, and its build fails as soon as any permission appears, also one that a library adds."),
+                new("Kotlin and C++", "The menus are Kotlin. The sound and the falling tiles are C++: Oboe for the sound and OpenGL ES for the drawing, so a tap sounds with as little delay as possible."),
+                new("Your best results stay with you", "The app keeps your best result of each song, and a new phone set up from the old one takes your results and opened songs along."),
+            ],
+            PictureNote: null,
             Example: null));
 
     private static readonly AppPagesTexts Dutch = new(
@@ -404,6 +442,44 @@ public static class AppPages
                 new("Geen hoofdvenster", "De app is een icoon in de tray en vier kleine classes in C#, zonder packages van anderen."),
             ],
             PictureNote: null,
+            Example: null),
+        MusiKeys: new(
+            Slug: "musikeys",
+            Name: "MusiKeys",
+            Logo: "musikeys.svg",
+            GitHub: "https://github.com/RMWMStevens/MusiKeys",
+            Release: "https://github.com/RMWMStevens/MusiKeys/releases/latest",
+            What: "Een pianotegelspel voor Android met bekende pianomuziek: tik op de vallende tegels in vier kolommen, op het ritme van het liedje. Jij speelt de melodie, de rest speelt vanzelf. Negen liedjes staan vanaf het begin open, en de rest verdien je door te spelen.",
+            Why: "Ik hou van pianomuziek en wilde het zelf kunnen spelen op mijn telefoon, niet alleen ernaar luisteren. Ik heb MusiKeys voor mezelf en mijn vrienden gemaakt, met een eigen look en eigen nootpatronen.",
+            WhyHeading: "Waarom ik het gemaakt heb",
+            Facts:
+            [
+                new("Draait op", "Android 12 of nieuwer"),
+                new("Aan de slag", "Het app-bestand (APK) op GitHub"),
+                new("Internettoegang", "Geen"),
+            ],
+            Features:
+            [
+                new(
+                    "Jij speelt de melodie",
+                    "Tik op een tegel als hij de rode lijn raakt, overal in zijn kolom. Een akkoord speelt al zijn noten met één tik. Een gemiste tegel of een verkeerde tik beëindigt het liedje.",
+                    [new("playing.webp", "Een liedje aan de gang: tegels vallen in vier kolommen naar de rode lijn toe", 720, 1600)]),
+                new(
+                    "Verdien liedjes door te spelen",
+                    "Negen liedjes staan vanaf het begin open, en de app bewaart je beste resultaat van elk. Elke 3 sterren opent één liedje naar keuze uit vijf; je kunt elk eerst beluisteren.",
+                    [new("songs.webp", "De liedjeslijst, met de open liedjes en een beste resultaat ernaast", 720, 1600)]),
+                new(
+                    "Zet hem naar je handen",
+                    "De snelheid van het liedje (Langzaam, Normaal of Snel), de hoogte van de rode lijn en de timing zijn instellingen, zodat de tegels vallen waar je duimen het prettigst zitten.",
+                    [new("settings.webp", "De instellingen, met de snelheid van het liedje, de hoogte van de rode lijn en de timing", 720, 1600)]),
+            ],
+            How:
+            [
+                new("Helemaal geen permissies", "De app vraagt niks op je telefoon, en zijn build faalt zodra er een permissie bij komt, ook een die een library toevoegt."),
+                new("Kotlin en C++", "De menu's zijn Kotlin. Het geluid en de vallende tegels zijn C++: Oboe voor het geluid en OpenGL ES voor het tekenen, zodat een tik met zo min mogelijk vertraging klinkt."),
+                new("Je beste resultaten blijven bewaard", "De app bewaart je beste resultaat van elk liedje, en een nieuwe telefoon die je vanuit de oude instelt, neemt je resultaten en geopende liedjes mee."),
+            ],
+            PictureNote: null,
             Example: null));
 
     /// <summary>The app pages in the language of the page.</summary>
@@ -419,6 +495,8 @@ public static class AppPages
     public static AppPage HealthPortal => English.HealthPortal;
 
     public static AppPage ScreenDimmer => English.ScreenDimmer;
+
+    public static AppPage MusiKeys => English.MusiKeys;
 
     public static IReadOnlyList<AppPage> All => English.All;
 }

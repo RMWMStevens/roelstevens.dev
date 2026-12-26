@@ -86,6 +86,7 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     [Theory]
     [InlineData("/screendimmer", "/screendimmer")]
+    [InlineData("/musikeys", "/musikeys")]
     [InlineData("/RSVP", "/rsvp")]
     [InlineData("/rsvp/", "/rsvp")]
     public async Task Bar_OnAnAppPage_MarksTheListAndTheApp(string path, string marked)
@@ -216,6 +217,7 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     [Theory]
     [InlineData("/nl/rsvp", "/nl/rsvp")]
+    [InlineData("/nl/musikeys", "/nl/musikeys")]
     [InlineData("/NL/RSVP", "/nl/rsvp")]
     public async Task Bar_OnADutchAppPage_MarksTheListAndTheApp(string path, string marked)
     {

@@ -64,6 +64,9 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/windowsinstallautomation", HttpStatusCode.OK)]
     [InlineData("/tnhealthportal", HttpStatusCode.OK)]
     [InlineData("/screendimmer", HttpStatusCode.OK)]
+    [InlineData("/musikeys", HttpStatusCode.OK)]
+    [InlineData("/MUSIKEYS", HttpStatusCode.OK)]
+    [InlineData("/musikeys/", HttpStatusCode.OK)]
     [InlineData("/ai", HttpStatusCode.OK)]
     [InlineData("/principles", HttpStatusCode.OK)]
     [InlineData("/nl", HttpStatusCode.OK)]
@@ -74,6 +77,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl/windowsinstallautomation", HttpStatusCode.OK)]
     [InlineData("/nl/tnhealthportal", HttpStatusCode.OK)]
     [InlineData("/nl/screendimmer", HttpStatusCode.OK)]
+    [InlineData("/nl/musikeys", HttpStatusCode.OK)]
     [InlineData("/nl/hello", HttpStatusCode.NotFound)]
     [InlineData("/nl/gone", HttpStatusCode.NotFound)]
     [InlineData("/nl/principles", HttpStatusCode.NotFound)]
@@ -201,7 +205,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             .Concat(Profile.SelectedWork.Select(work => (work.Name, work.GitHub)))
             .ToList();
 
-        Assert.Equal(6, icons.Count);
+        Assert.Equal(expected.Count, icons.Count);
         Assert.All(expected, app => Assert.Single(icons, icon =>
             icon.Contains($"href=\"{app.GitHub}\"", StringComparison.Ordinal)
             && icon.Contains($"aria-label=\"{app.Name} on GitHub\"", StringComparison.Ordinal)));
@@ -396,6 +400,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/windowsinstallautomation", false)]
     [InlineData("/tnhealthportal", false)]
     [InlineData("/screendimmer", false)]
+    [InlineData("/musikeys", false)]
+    [InlineData("/nl/musikeys", false)]
     [InlineData("/ai", false)]
     [InlineData("/principles", false)]
     [InlineData("/nl/principes", false)]
@@ -423,6 +429,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl/principes", "/principles", "en", "EN, English")]
     [InlineData("/nl/rsvp", "/rsvp", "en", "EN, English")]
     [InlineData("/nl/networth", "/networth", "en", "EN, English")]
+    [InlineData("/musikeys", "/nl/musikeys", "nl", "NL, Nederlands")]
+    [InlineData("/nl/musikeys", "/musikeys", "en", "EN, English")]
     public async Task Pages_HaveTheLanguageButtonLastInTheHeader(string path, string target, string code, string name)
     {
         var html = await GetHtmlAsync(path);
@@ -669,35 +677,39 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // the language button and the links within the site do not. A link of another kind fails here
     // until it has a choice.
     [Theory]
-    [InlineData("/", 20)]
-    [InlineData("/ai", 11)]
-    [InlineData("/principles", 11)]
-    [InlineData("/hello", 11)]
-    [InlineData("/not-found", 11)]
-    [InlineData("/rsvp", 11)]
-    [InlineData("/networth", 11)]
-    [InlineData("/windowsinstallautomation", 11)]
-    [InlineData("/tnhealthportal", 11)]
-    [InlineData("/screendimmer", 11)]
-    [InlineData("/nl", 20)]
-    [InlineData("/nl/ai", 11)]
-    [InlineData("/nl/principes", 11)]
-    [InlineData("/nl/rsvp", 11)]
-    [InlineData("/nl/networth", 11)]
-    [InlineData("/nl/gone", 11)]
+    [InlineData("/", 22)]
+    [InlineData("/ai", 12)]
+    [InlineData("/principles", 12)]
+    [InlineData("/hello", 12)]
+    [InlineData("/not-found", 12)]
+    [InlineData("/rsvp", 12)]
+    [InlineData("/networth", 12)]
+    [InlineData("/windowsinstallautomation", 12)]
+    [InlineData("/tnhealthportal", 12)]
+    [InlineData("/screendimmer", 12)]
+    [InlineData("/musikeys", 12)]
+    [InlineData("/nl", 22)]
+    [InlineData("/nl/ai", 12)]
+    [InlineData("/nl/principes", 12)]
+    [InlineData("/nl/rsvp", 12)]
+    [InlineData("/nl/networth", 12)]
+    [InlineData("/nl/musikeys", 12)]
+    [InlineData("/nl/gone", 12)]
     public async Task Links_ToOtherSites_OpenInANewTab(string path, int sameTab)
     {
         // Every page has the profile links in its footer, and RSipe in the list of the bar. The home
         // page has the profile links in the header and Contact too, plus RSipe's card and a GitHub
-        // icon per app. An app page has one GitHub button; a project page's OpenAPI link stays in
-        // the same tab, like every link within the site. The language button stays in the same tab too.
+        // icon per app. An app page has one GitHub button, and one more for its latest release when
+        // it has one; a project page's OpenAPI link stays in the same tab, like every link within
+        // the site. The language button stays in the same tab too.
         var language = Languages.OfPath(path);
         var appPaths = AppPages.For(language).All.Select(app => Languages.PathIn(language, app.Path)).ToList();
         var storyPaths = HowIWork.For(language).All.Select(page => Languages.PathIn(language, page.Path)).ToList();
         var home = Languages.PathIn(language, "/");
         var contact = Languages.PathIn(language, "/#contact");
+        var app = AppPages.For(language).All.FirstOrDefault(page => Languages.PathIn(language, page.Path) == path);
 
-        var newTab = Profile.Links.Count + 1 + (path is "/" or "/nl" ? (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count : appPaths.Contains(path) ? 1 : 0);
+        var newTab = Profile.Links.Count + 1 + (path is "/" or "/nl" ? (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count : app is not null ? 1 + (app.Release is not null ? 1 : 0) : 0);
 
         var html = await GetHtmlAsync(path, allowNotFound: true);
 
@@ -783,6 +795,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/windowsinstallautomation", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
     [InlineData("/tnhealthportal", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
     [InlineData("/screendimmer", new[] { "image/svg+xml", "text/css", "text/javascript" })]
+    [InlineData("/musikeys", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
+    [InlineData("/nl/musikeys", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
     [InlineData("/ai", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/principles", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/nl/principes", new[] { "image/svg+xml", "text/css", "text/javascript" })]
@@ -897,11 +911,13 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/ai", "en")]
     [InlineData("/principles", "en")]
     [InlineData("/rsvp", "en")]
+    [InlineData("/musikeys", "en")]
     [InlineData("/hello", "en")]
     [InlineData("/nl", "nl")]
     [InlineData("/nl/ai", "nl")]
     [InlineData("/nl/principes", "nl")]
     [InlineData("/nl/rsvp", "nl")]
+    [InlineData("/nl/musikeys", "nl")]
     [InlineData("/nl/gone", "nl")]
     public async Task Pages_AnswerInTheLanguageOfTheirAddress(string path, string code)
     {
@@ -925,6 +941,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl/principes", "https://roelstevens.dev/principles", "https://roelstevens.dev/nl/principes")]
     [InlineData("/rsvp", "https://roelstevens.dev/rsvp", "https://roelstevens.dev/nl/rsvp")]
     [InlineData("/nl/rsvp", "https://roelstevens.dev/rsvp", "https://roelstevens.dev/nl/rsvp")]
+    [InlineData("/musikeys", "https://roelstevens.dev/musikeys", "https://roelstevens.dev/nl/musikeys")]
+    [InlineData("/nl/musikeys", "https://roelstevens.dev/musikeys", "https://roelstevens.dev/nl/musikeys")]
     public async Task Pages_ListBothLanguagesForSearchEngines(string path, string english, string dutch)
     {
         var html = await GetHtmlAsync(path);
@@ -956,6 +974,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl/windowsinstallautomation")]
     [InlineData("/nl/tnhealthportal")]
     [InlineData("/nl/screendimmer")]
+    [InlineData("/nl/musikeys")]
     [InlineData("/nl/gone")]
     public async Task DutchPages_KeepTheirLinksDutch(string path)
     {
@@ -977,6 +996,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl/windowsinstallautomation", "Eén regel in PowerShell")]
     [InlineData("/nl/tnhealthportal", "Waarom we het gemaakt hebben")]
     [InlineData("/nl/screendimmer", "Uitpakken en starten")]
+    [InlineData("/nl/musikeys", "Het app-bestand (APK) op GitHub")]
     [InlineData("/nl/gone", "Deze pagina bestaat niet.")]
     public async Task DutchPages_ShowTheirOwnTexts(string path, string text)
     {
