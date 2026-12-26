@@ -204,7 +204,7 @@ public static class Profile
     /// <summary>The personal texts in the language of the page.</summary>
     public static ProfileTexts For(Language language) => language == Language.Dutch ? Dutch : English;
 
-    // The English texts, for the tests and the parts that stay English.
+    // The English texts, for the tests.
     public static string Tagline => English.Tagline;
 
     public static IReadOnlyList<string> Introduction => English.Introduction;

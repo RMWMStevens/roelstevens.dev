@@ -168,7 +168,7 @@ public static class HowIWork
     /// <summary>The texts of these pages in the language of the page.</summary>
     public static HowIWorkTexts For(Language language) => language == Language.Dutch ? Dutch : English;
 
-    // The English texts, for the tests and the parts that stay English.
+    // The English texts, for the tests.
     public static StoryPage Ai => English.Ai;
 
     public static StoryPage Principles => English.Principles;

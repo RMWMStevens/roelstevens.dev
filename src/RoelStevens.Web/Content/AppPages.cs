@@ -409,7 +409,7 @@ public static class AppPages
     /// <summary>The app pages in the language of the page.</summary>
     public static AppPagesTexts For(Language language) => language == Language.Dutch ? Dutch : English;
 
-    // The English pages, for the tests and the parts that stay English.
+    // The English pages, for the tests and for Profile's English texts.
     public static AppPage Rsvp => English.Rsvp;
 
     public static AppPage NetWorth => English.NetWorth;
@@ -421,9 +421,4 @@ public static class AppPages
     public static AppPage ScreenDimmer => English.ScreenDimmer;
 
     public static IReadOnlyList<AppPage> All => English.All;
-
-    /// <summary>
-    /// Returns whether an app has a page at this slug. The case does not matter, as in the routes.
-    /// </summary>
-    public static bool TryGet(string slug, out AppPage? page) => English.TryGet(slug, out page);
 }
