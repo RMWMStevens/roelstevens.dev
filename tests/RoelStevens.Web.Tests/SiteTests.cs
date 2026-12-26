@@ -236,7 +236,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             Assert.Contains(app.Description, card.Value, StringComparison.Ordinal);
         }
 
-        Assert.Contains("A desktop app to keep track of my money: net worth, spending and fixed costs.", html, StringComparison.Ordinal);
+        Assert.Contains("A desktop app that keeps track of my money: net worth, spending and fixed costs.", html, StringComparison.Ordinal);
     }
 
     // The site describes each app as it will be, never what is missing.

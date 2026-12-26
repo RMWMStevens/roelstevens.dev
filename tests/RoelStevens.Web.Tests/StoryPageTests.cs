@@ -44,8 +44,8 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
 
         var headings = Regex.Matches(html, "<h2>(?<title>[^<]+)</h2>").Select(match => match.Groups["title"].Value).ToList();
         Assert.Equal("Only for my own projects", headings[headings.IndexOf(HowIWork.AiStepsHeading) + 1]);
-        Assert.Contains("I only work this way on my hobby and personal projects.", html, StringComparison.Ordinal);
-        Assert.Contains("At work I do it the traditional way. Nothing merges by itself, and every deploy is planned well, every time.", html, StringComparison.Ordinal);
+        Assert.Contains("I only work this way on my hobby and personal projects, because when something goes wrong there, I'm the one who fixes it.", html, StringComparison.Ordinal);
+        Assert.Contains("At work I do it the traditional way: nothing merges by itself, and every deploy is planned well, every time.", html, StringComparison.Ordinal);
     }
 
     // A row to a page of this site: its icon, title and text, the arrow that points right, the same

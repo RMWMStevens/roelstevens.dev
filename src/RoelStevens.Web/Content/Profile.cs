@@ -25,7 +25,7 @@ public static class Profile
     [
         "I'm a software engineer at Salta Group, a group of education and training companies in the Netherlands. I build back-end and integration software in C# and .NET on Microsoft Azure, and I like it fast.",
         "It started with hardware and games. I build PCs, have opinions about laptops, and will happily spend an evening optimising something that was already fine. The software came after that. I still don't like bloat.",
-        "For a long time, work and everything else left no room for apps of my own. Claude Code got me building them again: I say what they should do, pick the designs, make the decisions and run the servers, and Claude Code and Vibe write most of the code.",
+        "For a long time, work and everything else left no room for apps of my own, until Claude Code got me building them again. I say what they should do, pick the designs, make the decisions and run the servers, while Claude Code and Vibe write most of the code.",
         "Away from the screen I'm a scout leader and percussion instructor, two hobbies that are noticeably louder than software.",
     ];
 
@@ -54,7 +54,7 @@ public static class Profile
         new(
             Name: AppPages.NetWorth.Name,
             Line: "Keeps track of my money, on Windows",
-            Description: "A desktop app to keep track of my money: net worth, spending and fixed costs. Everything is in an encrypted database on my own PC.",
+            Description: "A desktop app that keeps track of my money: net worth, spending and fixed costs. Everything stays on my own PC in an encrypted database, because my bank already knows enough.",
             Logo: AppPages.NetWorth.Logo!,
             Url: AppPages.NetWorth.Path,
             GitHub: AppPages.NetWorth.GitHub),
@@ -66,25 +66,25 @@ public static class Profile
             Period: "2021 – now",
             Title: "Software Engineer",
             Organisation: "Salta Group, Hilversum",
-            Description: "I help build the new e-commerce platform for Salta Group's biggest brands: the back end that connects the webshop, content, search and order systems. Before that I built integrations between finance, procurement, student administration and course systems, reworked the architecture on Azure and automated the releases. Performance is my soft spot: with caching, a request that took hundreds of milliseconds became near instant (~6 ms). I also help my team use Claude Code, and work on the tooling around it.",
+            Description: "I help build the new e-commerce platform for Salta Group's biggest brands: the back end that connects the webshop, content, search and order systems. Before that I built integrations between finance, procurement, student administration and course systems, reworked the architecture on Azure and automated the releases. Performance is my soft spot: with caching, a request that took hundreds of milliseconds went down to about 6 ms. I also help my team use Claude Code, and work on the tooling around it.",
             Skills: [".NET", "C#", "Azure Functions", "Claude Code", "Service Bus", "Application Insights", "Azure DevOps", "CI/CD"]),
         new(
             Period: "2019 – 2020",
             Title: "Ionic/Angular developer (internship)",
             Organisation: "BENS Consultancy, Duiven",
-            Description: "I finished both my exam project and my internship here. I moved an existing Ionic 3 app to Ionic 5 and refactored it at the same time. The app used Capacitor for GPS and file access, and had real-time tracking with a .NET back end.",
+            Description: "I did both my internship and my exam project here. I moved an existing Ionic 3 app to Ionic 5 and refactored it along the way. The app used Capacitor for GPS and file access, and had real-time tracking with a .NET back end.",
             Skills: ["JavaScript", "HTML/CSS", "Ionic", "Angular", "Capacitor", "Refactoring"]),
         new(
             Period: "2018 – 2019",
             Title: "Xamarin developer (internship)",
             Organisation: "ICT@Work, Duiven",
-            Description: "I built spikes to test parts of a larger project, such as calling the Nominatim (OpenStreetMap) API and reading data from the user's device. I also built several small apps for internal use.",
+            Description: "I built spikes, small try-outs for parts of a larger project, such as calling the Nominatim (OpenStreetMap) API and reading data from the user's device. I also built several small apps for internal use.",
             Skills: ["C#", "Xamarin", "OpenStreetMap", "PHP"]),
         new(
             Period: "2015 – 2021",
             Title: "IT support and tutoring",
             Organisation: "Studentaanhuis",
-            Description: "I visited customers at home to fix computer problems and to give computer lessons.",
+            Description: "I visited customers at home to fix their computers, or to teach them how to use one.",
             Skills: ["Troubleshooting", "Teaching"]),
     ];
 
@@ -94,7 +94,7 @@ public static class Profile
             Period: "2020 – 2024",
             Title: "BSc HBO-ICT, Software Development",
             Organisation: "HAN University of Applied Sciences, Arnhem",
-            Description: "My MBO diploma let me fast-track the first year. After that part-time, next to my job at Salta Group.",
+            Description: "My MBO diploma let me fast-track the first year. After that I studied part-time, next to my job at Salta Group.",
             Skills: []),
         new(
             Period: "2017 – 2020",
@@ -109,7 +109,7 @@ public static class Profile
         new(
             Name: AppPages.WindowsInstallAutomation.Name,
             Line: "Sets up a new Windows PC",
-            Description: "A script that turns a fresh Windows install into a PC I want to use. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
+            Description: "A script that turns a fresh Windows install into a PC I want to use. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in, because not everyone shares my taste.",
             Technologies: ["PowerShell"],
             Logo: AppPages.WindowsInstallAutomation.Logo,
             Url: AppPages.WindowsInstallAutomation.Path,
@@ -117,7 +117,7 @@ public static class Profile
         new(
             Name: AppPages.HealthPortal.Name,
             Line: "Farm information for vets",
-            Description: "A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so a vet and an analyst read the same thing in it. Built around a multi-layered architecture and design patterns.",
+            Description: "A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so a vet and an analyst read the same thing in it. It's built in separate layers, so each can change without the others.",
             Technologies: ["C#", "Entity Framework", "Blazor"],
             Icon: AppPages.HealthPortal.Icon,
             Url: AppPages.HealthPortal.Path,
@@ -125,7 +125,7 @@ public static class Profile
         new(
             Name: AppPages.ScreenDimmer.Name,
             Line: "Dims the other screens",
-            Description: "A tray app that dims secondary screens and uses very little memory.",
+            Description: "A tray app that turns every screen but the main one black, and uses very little memory.",
             Technologies: ["C#"],
             Logo: AppPages.ScreenDimmer.Logo,
             Url: AppPages.ScreenDimmer.Path,
