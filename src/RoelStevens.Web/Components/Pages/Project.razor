@@ -17,7 +17,6 @@
 
     <PageTitle>@name · @Profile.Name</PageTitle>
 
-    <CascadingValue Value="Language">
     <PageFrame Title="@name" App="_app" EnglishPath="@_app?.Path">
         @if (_app is not null)
         {
@@ -81,17 +80,14 @@
             }
         }
     </PageFrame>
-    </CascadingValue>
 }
 
 @code {
     [CascadingParameter]
-    private HttpContext? HttpContext { get; set; }
+    private Language Language { get; set; }
 
     [Parameter]
     public string Slug { get; set; } = string.Empty;
-
-    private Language Language => Languages.OfHttpContext(HttpContext);
 
     private AppPage? _app;
     private ProjectInfo? _project;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="@Languages.Code(Languages.OfHttpContext(HttpContext))">
+<html lang="@Languages.Code(Language)">
 
 <head>
     <meta charset="utf-8" />
@@ -11,7 +11,10 @@
 </head>
 
 <body>
+    @* The language of the address, for every page and shared part under it. *@
+    <CascadingValue Value="Language">
     <Routes />
+    </CascadingValue>
 </body>
 
 </html>
@@ -19,4 +22,6 @@
 @code {
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
+
+    private Language Language => Languages.OfHttpContext(HttpContext);
 }

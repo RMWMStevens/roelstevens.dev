@@ -3,7 +3,6 @@
 
 <PageTitle>@_texts.Error · @Profile.Name</PageTitle>
 
-<CascadingValue Value="Language">
 <PageFrame Title="@_texts.ErrorTitle" OtherLanguagePath="@Languages.PathIn(Languages.Other(Language), "/")">
     <p class="intro">@_texts.ErrorText</p>
 
@@ -17,13 +16,13 @@
         </dl>
     }
 </PageFrame>
-</CascadingValue>
 
 @code {
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
 
-    private Language Language => Languages.OfHttpContext(HttpContext);
+    [CascadingParameter]
+    private Language Language { get; set; }
 
     private Texts _texts = null!;
 

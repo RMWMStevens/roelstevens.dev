@@ -2,17 +2,13 @@
 
 <PageTitle>@_texts.NotFound · @Profile.Name</PageTitle>
 
-<CascadingValue Value="Language">
 <PageFrame Title="@_texts.NotFound" OtherLanguagePath="@Languages.PathIn(Languages.Other(Language), "/")">
     <p class="intro">@_texts.NotFoundText</p>
 </PageFrame>
-</CascadingValue>
 
 @code {
     [CascadingParameter]
-    private HttpContext? HttpContext { get; set; }
-
-    private Language Language => Languages.OfHttpContext(HttpContext);
+    private Language Language { get; set; }
 
     private Texts _texts = null!;
 

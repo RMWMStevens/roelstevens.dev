@@ -3,7 +3,6 @@
 
 <PageTitle>@Profile.Name · @Profile.Role</PageTitle>
 
-<CascadingValue Value="Language">
 <PageFrame EnglishPath="/">
     <div class="intro">
         @foreach (var paragraph in _profile.Introduction)
@@ -104,16 +103,13 @@
         </div>
     </section>
 </PageFrame>
-</CascadingValue>
 
 @* The nerd version: one more script of the site's own, on the home page besides menu.js. *@
 <script type="module" src="/@Assets["nerd.js"]"></script>
 
 @code {
     [CascadingParameter]
-    private HttpContext? HttpContext { get; set; }
-
-    private Language Language => Languages.OfHttpContext(HttpContext);
+    private Language Language { get; set; }
 
     private Texts _texts = null!;
 

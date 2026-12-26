@@ -1,7 +1,6 @@
 @page "/ai"
 @page "/nl/ai"
 
-<CascadingValue Value="Language">
 <StoryView Page="HowIWork.For(Language).Ai">
     <dl class="panel facts three">
         @foreach (var fact in HowIWork.For(Language).AiFacts)
@@ -29,11 +28,8 @@
         </ol>
     </section>
 </StoryView>
-</CascadingValue>
 
 @code {
     [CascadingParameter]
-    private HttpContext? HttpContext { get; set; }
-
-    private Language Language => Languages.OfHttpContext(HttpContext);
+    private Language Language { get; set; }
 }
