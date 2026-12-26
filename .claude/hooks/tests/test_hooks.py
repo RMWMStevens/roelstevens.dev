@@ -328,7 +328,8 @@ class DangerousCommandsTests(HookTestCase):
             self.assertBlocks(shell(to_main, cwd=on_feature), cwd=on_feature)
             # Also when a command in another folder holds a `$(...)` too.
             main, feature = (f'"{folder.replace(os.sep, "/")}"' for folder in (on_main, on_feature))
-            for sha in ('sha="$(git rev-parse HEAD)"', "sha=$(git rev-parse HEAD)"):
+            for sha in ('sha="$(git rev-parse HEAD)"', "sha=$(git rev-parse HEAD)", "n=$((n+1))",
+                        'sha="$(git rev-parse HEAD)"; a=(x y)'):
                 with self.subTest(sha=sha):
                     self.assertAllows(shell(f'{sha}; cd {feature} && out="$(git push)"', cwd=on_main), cwd=on_main)
                     in_text = f"{sha}; cd {main}; cat <<EOF\n$(git push)\nEOF"
