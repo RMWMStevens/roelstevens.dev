@@ -13,6 +13,7 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
     {
         await AssertInOrderAsync(
             HowIWork.Ai,
+            HowIWork.Ai.Path,
             [.. HowIWork.AiFacts.SelectMany(fact => new[] { fact.Title, fact.Text }), HowIWork.AiStepsHeading, .. HowIWork.AiSteps.SelectMany(step => new[] { step.Who, step.Title, step.Text })]);
     }
 
@@ -21,12 +22,35 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
     {
         await AssertInOrderAsync(
             HowIWork.Principles,
+            HowIWork.Principles.Path,
             [HowIWork.NeverHeading, .. HowIWork.Never.SelectMany(never => new[] { never.Title, never.Text }), HowIWork.NeverNote]);
+    }
+
+    [Fact]
+    public async Task DutchAiPage_ShowsEveryTextInOrder()
+    {
+        var dutch = HowIWork.For(Language.Dutch);
+        await AssertInOrderAsync(
+            dutch.Ai,
+            Languages.PathIn(Language.Dutch, dutch.Ai.Path),
+            [.. dutch.AiFacts.SelectMany(fact => new[] { fact.Title, fact.Text }), dutch.AiStepsHeading, .. dutch.AiSteps.SelectMany(step => new[] { step.Who, step.Title, step.Text })]);
+    }
+
+    [Fact]
+    public async Task DutchPrinciplesPage_ShowsEveryTextInOrder()
+    {
+        var dutch = HowIWork.For(Language.Dutch);
+        await AssertInOrderAsync(
+            dutch.Principles,
+            Languages.PathIn(Language.Dutch, dutch.Principles.Path),
+            [dutch.NeverHeading, .. dutch.Never.SelectMany(never => new[] { never.Title, never.Text }), dutch.NeverNote]);
     }
 
     [Theory]
     [InlineData("/ai", "How I build with AI", "RSipe, RSVP, NetWorth and this site are built with two AI coding tools: Claude Code from Anthropic and Vibe from Mistral.")]
     [InlineData("/principles", "No ads, no catch", "I hate ads.")]
+    [InlineData("/nl/ai", "Hoe ik bouw met AI", "RSipe, RSVP, NetWorth en deze site zijn gebouwd met twee AI-tools: Claude Code van Anthropic en Vibe van Mistral.")]
+    [InlineData("/nl/principes", "Geen reclame, geen kleine lettertjes", "Ik haat reclame.")]
     public async Task Page_HasItsOwnTitleAndDescription(string path, string title, string description)
     {
         var html = await GetHtmlAsync(path);
@@ -48,23 +72,38 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
         Assert.Contains("At work I do it the traditional way: nothing merges by itself, and every deploy is planned well, every time.", html, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task DutchAiPage_SaysRightAfterTheStepsThatItIsOnlyForHisOwnProjects()
+    {
+        var html = await GetHtmlAsync("/nl/ai");
+        var dutch = HowIWork.For(Language.Dutch);
+
+        var headings = Regex.Matches(html, "<h2>(?<title>[^<]+)</h2>").Select(match => match.Groups["title"].Value).ToList();
+        Assert.Equal("Alleen voor mijn eigen projecten", headings[headings.IndexOf(dutch.AiStepsHeading) + 1]);
+        Assert.Contains("Zo werk ik alleen aan mijn hobby- en privéprojecten, want gaat daar iets mis, dan ben ik zelf degene die het mag oplossen.", html, StringComparison.Ordinal);
+    }
+
     // A row to a page of this site: its icon, title and text, the arrow that points right, the same
     // tab, and no GitHub icon.
-    [Fact]
-    public async Task Home_HasARowToEveryPageAfterTheApps()
+    [Theory]
+    [InlineData("/", "How I work")]
+    [InlineData("/nl", "Hoe ik werk")]
+    public async Task Home_HasARowToEveryPageAfterTheApps(string path, string heading)
     {
-        var html = await GetHtmlAsync("/");
+        var language = Languages.OfPath(path);
+        var howIWork = HowIWork.For(language);
+        var html = await GetHtmlAsync(path);
 
-        var section = Regex.Match(html, "<h2>How I work</h2>(?<body>.*?)</section>", RegexOptions.Singleline);
-        Assert.True(section.Success, "The home page has a section How I work.");
+        var section = Regex.Match(html, $"<h2>{heading}</h2>(?<body>.*?)</section>", RegexOptions.Singleline);
+        Assert.True(section.Success, $"The home page has a section {heading}.");
         var body = section.Groups["body"].Value;
         var rows = Regex.Matches(body, "<li[ >].*?</li>", RegexOptions.Singleline).Select(row => row.Value).ToList();
 
-        Assert.Equal(HowIWork.All.Count, rows.Count);
-        Assert.All(HowIWork.All.Zip(rows), pair =>
+        Assert.Equal(howIWork.All.Count, rows.Count);
+        Assert.All(howIWork.All.Zip(rows), pair =>
         {
             var (page, row) = pair;
-            Assert.Contains($"<a class=\"row\" href=\"{page.Path}\">", row, StringComparison.Ordinal);
+            Assert.Contains($"<a class=\"row\" href=\"{Languages.PathIn(language, page.Path)}\">", row, StringComparison.Ordinal);
             Assert.Contains("<span class=\"glyph\">", row, StringComparison.Ordinal);
             Assert.Contains($"<strong>{page.Title}</strong>", row, StringComparison.Ordinal);
             Assert.Contains($"<span>{page.Description}</span>", row, StringComparison.Ordinal);
@@ -76,9 +115,9 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
     }
 
     // The title, the two blocks at the top, the page's own middle part and then the lists.
-    private async Task AssertInOrderAsync(StoryPage page, string[] middle)
+    private async Task AssertInOrderAsync(StoryPage page, string path, string[] middle)
     {
-        var html = await GetHtmlAsync(page.Path);
+        var html = await GetHtmlAsync(path);
         string[] texts =
         [
             page.Title,

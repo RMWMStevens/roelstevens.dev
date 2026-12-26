@@ -149,13 +149,104 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
     }
 
     // The items of the home page's list: one for every app, so a check on each of them checks all.
-    private async Task<List<string>> GetListAsync()
+    private async Task<List<string>> GetListAsync(string path = "/")
     {
-        var header = await GetHeaderAsync("/");
+        var header = await GetHeaderAsync(path);
         var list = Regex.Match(header, "<div class=\"menu\"[^>]*>(?<list>.*?)</div>", RegexOptions.Singleline).Groups["list"].Value;
         var items = Regex.Matches(list, "<a [^>]*>.*?</a>", RegexOptions.Singleline).Select(match => match.Value).ToList();
         Assert.Equal(Listed.Count, items.Count);
         return items;
+    }
+
+    // The same bar in Dutch: its own words, and every address under /nl.
+    [Theory]
+    [InlineData("/nl")]
+    [InlineData("/nl/ai")]
+    [InlineData("/nl/principes")]
+    [InlineData("/nl/rsvp")]
+    [InlineData("/nl/gone")]
+    public async Task DutchPage_HasOneBarWithTheDutchListAiAndPrincipes(string path)
+    {
+        var header = await GetHeaderAsync(path);
+
+        var bar = Assert.Single(Regex.Matches(header, "<nav class=\"nav\" aria-label=\"Hoofdmenu\">.*?</nav>", RegexOptions.Singleline)).Value;
+        Assert.Matches("<button type=\"button\" class=\"opener\" popovertarget=\"apps-menu\"[^>]*>Apps &amp; projecten<", bar);
+        Assert.Matches("<a href=\"/nl/ai\"[^>]*>AI</a>", bar);
+        Assert.Matches("<a href=\"/nl/principes\"[^>]*>Principes</a>", bar);
+    }
+
+    [Theory]
+    [InlineData("/nl/ai")]
+    [InlineData("/nl/principes")]
+    [InlineData("/nl/rsvp")]
+    [InlineData("/nl/gone")]
+    public async Task DutchPage_OtherThanHome_LinksItsLogoAndNameHome(string path)
+    {
+        var header = await GetHeaderAsync(path);
+
+        Assert.Matches("<a class=\"own\" href=\"/nl\">\\s*<img class=\"brand\"[^>]*>\\s*<span class=\"name\">", header);
+    }
+
+    [Fact]
+    public async Task DutchList_HoldsEveryAppWithItsDutchLineAndAddress()
+    {
+        var items = await GetListAsync("/nl");
+        var listed = Profile.For(Language.Dutch).Apps.Select(app => (app.Name, app.Line, app.Url))
+            .Concat(Profile.For(Language.Dutch).SelectedWork.Select(work => (work.Name, work.Line, work.Url)))
+            .ToList();
+
+        foreach (var (item, (name, line, url)) in items.Zip(listed))
+        {
+            var href = url.StartsWith("https://", StringComparison.Ordinal) ? url : Languages.PathIn(Language.Dutch, url);
+            Assert.Contains($"href=\"{href}\"", item, StringComparison.Ordinal);
+            Assert.Contains($"<strong>{name}</strong><span class=\"what\">{line}</span>", WebUtility.HtmlDecode(item), StringComparison.Ordinal);
+        }
+    }
+
+    [Theory]
+    [InlineData("/nl/ai", "/nl/ai")]
+    [InlineData("/nl/principes", "/nl/principes")]
+    public async Task Bar_OnADutchStoryPage_MarksItsLink(string path, string marked)
+    {
+        var header = await GetHeaderAsync(path);
+
+        var current = Assert.Single(Regex.Matches(header, "<[^>]*aria-current=[^>]*>")).Value;
+        Assert.Contains($"href=\"{marked}\" aria-current=\"page\"", current, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/nl/rsvp", "/nl/rsvp")]
+    [InlineData("/NL/RSVP", "/nl/rsvp")]
+    public async Task Bar_OnADutchAppPage_MarksTheListAndTheApp(string path, string marked)
+    {
+        var header = await GetHeaderAsync(path);
+
+        var current = Regex.Matches(header, "<[^>]*aria-current=[^>]*>").Select(match => match.Value).ToList();
+        Assert.Equal(2, current.Count);
+        Assert.Contains("popovertarget=\"apps-menu\" aria-current=\"true\"", current[0], StringComparison.Ordinal);
+        Assert.Contains($"href=\"{marked}\"", current[1], StringComparison.Ordinal);
+        Assert.Contains("aria-current=\"page\"", current[1], StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/nl")]
+    [InlineData("/nl/gone")]
+    public async Task Bar_OnADutchPageThatIsNotInIt_MarksNothing(string path)
+    {
+        var header = await GetHeaderAsync(path);
+
+        Assert.DoesNotContain("aria-current", header, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/nl")]
+    [InlineData("/nl/ai")]
+    [InlineData("/nl/rsvp")]
+    public async Task DutchHeader_LinksToTheDutchContactSection(string path)
+    {
+        var header = await GetHeaderAsync(path);
+
+        Assert.Single(Regex.Matches(header, "<a href=\"/nl#contact\">.*?<span class=\"label\">Contact</span></a>", RegexOptions.Singleline));
     }
 
     private async Task<string> GetHeaderAsync(string path) =>

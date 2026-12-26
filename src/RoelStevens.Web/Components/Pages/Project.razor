@@ -1,4 +1,5 @@
 @page "/{Slug:nonfile}"
+@page "/nl/{Slug:nonfile}"
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Http.Metadata
 @using Microsoft.AspNetCore.Mvc.ApiExplorer
@@ -8,14 +9,15 @@
 @inject NavigationManager Navigation
 
 @* One address for an app's page and a project's API page. When both have the slug, the app
-   comes first and the API part follows it. *@
+   comes first and the API part follows it. The Dutch addresses hold the apps only: an API page
+   stays English, so an API-only address under /nl is not found. *@
 @if (_app is not null || _project is not null)
 {
     var name = _app?.Name ?? _project!.Name;
 
     <PageTitle>@name · @Profile.Name</PageTitle>
 
-    <PageFrame Title="@name" App="_app">
+    <PageFrame Title="@name" App="_app" EnglishPath="@_app?.Path">
         @if (_app is not null)
         {
             <AppView Page="_app" />
@@ -81,6 +83,9 @@
 }
 
 @code {
+    [CascadingParameter]
+    private Language Language { get; set; }
+
     [Parameter]
     public string Slug { get; set; } = string.Empty;
 
@@ -93,8 +98,10 @@
 
     protected override void OnInitialized()
     {
-        AppPages.TryGet(Slug, out _app);
-        if (!Registry.TryGet(Slug, out var project))
+        AppPages.For(Language).TryGet(Slug, out _app);
+
+        ProjectInfo? project = null;
+        if (Language == Language.Dutch || !Registry.TryGet(Slug, out project))
         {
             if (_app is null)
             {

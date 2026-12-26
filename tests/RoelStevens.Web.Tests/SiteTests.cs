@@ -17,13 +17,20 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     private ProjectRegistry Registry => factory.Services.GetRequiredService<ProjectRegistry>();
 
-    // The site-wide tests also run on every app page and on every page about how I work.
+    // The site-wide tests also run on every app page and on every page about how I work, in both
+    // languages.
     public static TheoryData<string> AppPaths => new(AppPages.All.Select(app => app.Path));
 
+    public static TheoryData<string> DutchAppPaths => new(AppPages.For(Language.Dutch).All.Select(app => Languages.PathIn(Language.Dutch, app.Path)));
+
     // Every spelling that shows an app page: the canonical path, in upper case, and with a trailing slash.
-    public static TheoryData<string> AppPathSpellings => new(AppPages.All.SelectMany(app => new[] { app.Path, app.Path.ToUpperInvariant(), app.Path + "/" }));
+    public static TheoryData<string> AppPathSpellings => new(AppPages.All.SelectMany(app =>
+        new[] { app.Path, app.Path.ToUpperInvariant(), app.Path + "/" }
+        .Concat(new[] { Languages.PathIn(Language.Dutch, app.Path), Languages.PathIn(Language.Dutch, app.Path).ToUpperInvariant(), Languages.PathIn(Language.Dutch, app.Path) + "/" })));
 
     public static TheoryData<string> StoryPaths => new(HowIWork.All.Select(page => page.Path));
+
+    public static TheoryData<string> DutchStoryPaths => new(HowIWork.For(Language.Dutch).All.Select(page => Languages.PathIn(Language.Dutch, page.Path)));
 
     // The deploy job reads the commit from the end of this line.
     [Fact]
@@ -59,6 +66,18 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/screendimmer", HttpStatusCode.OK)]
     [InlineData("/ai", HttpStatusCode.OK)]
     [InlineData("/principles", HttpStatusCode.OK)]
+    [InlineData("/nl", HttpStatusCode.OK)]
+    [InlineData("/nl/ai", HttpStatusCode.OK)]
+    [InlineData("/nl/principes", HttpStatusCode.OK)]
+    [InlineData("/nl/rsvp", HttpStatusCode.OK)]
+    [InlineData("/nl/networth", HttpStatusCode.OK)]
+    [InlineData("/nl/windowsinstallautomation", HttpStatusCode.OK)]
+    [InlineData("/nl/tnhealthportal", HttpStatusCode.OK)]
+    [InlineData("/nl/screendimmer", HttpStatusCode.OK)]
+    [InlineData("/nl/hello", HttpStatusCode.NotFound)]
+    [InlineData("/nl/gone", HttpStatusCode.NotFound)]
+    [InlineData("/nl/principles", HttpStatusCode.NotFound)]
+    [InlineData("/principes", HttpStatusCode.NotFound)]
     public async Task Head_OnAPage_AnswersAsGet(string path, HttpStatusCode expected)
     {
         using var request = new HttpRequestMessage(HttpMethod.Head, path);
@@ -74,8 +93,11 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/")]
     [InlineData("/hello")]
     [InlineData("/not-found")]
+    [InlineData("/nl")]
     [MemberData(nameof(AppPaths))]
+    [MemberData(nameof(DutchAppPaths))]
     [MemberData(nameof(StoryPaths))]
+    [MemberData(nameof(DutchStoryPaths))]
     public async Task Post_OnAPage_Returns405(string path)
     {
         using var content = new FormUrlEncodedContent([]);
@@ -244,8 +266,11 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/")]
     [InlineData("/hello")]
     [InlineData("/not-found")]
+    [InlineData("/nl")]
     [MemberData(nameof(AppPaths))]
+    [MemberData(nameof(DutchAppPaths))]
     [MemberData(nameof(StoryPaths))]
+    [MemberData(nameof(DutchStoryPaths))]
     public async Task Pages_SayNothingIsUnfinished(string path)
     {
         var html = WebUtility.HtmlDecode(await GetHtmlAsync(path, allowNotFound: true));
@@ -362,15 +387,18 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     [Theory]
     [InlineData("/", true)]
+    [InlineData("/nl", true)]
     [InlineData("/hello", false)]
     [InlineData("/a/b/c", false)]
     [InlineData("/rsvp", false)]
+    [InlineData("/nl/rsvp", false)]
     [InlineData("/networth", false)]
     [InlineData("/windowsinstallautomation", false)]
     [InlineData("/tnhealthportal", false)]
     [InlineData("/screendimmer", false)]
     [InlineData("/ai", false)]
     [InlineData("/principles", false)]
+    [InlineData("/nl/principes", false)]
     public async Task Photo_IsOnlyOnTheHomePage(string path, bool expected)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
@@ -378,21 +406,67 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(expected, html.Contains("class=\"photo\"", StringComparison.Ordinal));
         if (expected)
         {
-            Assert.Contains($"alt=\"Portrait of {Profile.Name}\"", html, StringComparison.Ordinal);
+            var portrait = Languages.OfPath(path) == Language.Dutch ? "Portret van" : "Portrait of";
+            Assert.Contains($"alt=\"{portrait} {Profile.Name}\"", WebUtility.HtmlDecode(html), StringComparison.Ordinal);
         }
     }
 
-    // There is one language until the Dutch page exists, so no page offers a choice.
+    // Every page with a version in the other language has the language button, last in the header's
+    // row of links: the flag and the letters of the other language, named for a screen reader.
     [Theory]
-    [InlineData("/")]
-    [InlineData("/hello")]
-    [InlineData("/a/b/c")]
-    public async Task Pages_HaveNoLanguageButton(string path)
+    [InlineData("/", "/nl", "nl", "NL, Nederlands")]
+    [InlineData("/ai", "/nl/ai", "nl", "NL, Nederlands")]
+    [InlineData("/principles", "/nl/principes", "nl", "NL, Nederlands")]
+    [InlineData("/rsvp", "/nl/rsvp", "nl", "NL, Nederlands")]
+    [InlineData("/nl", "/", "en", "EN, English")]
+    [InlineData("/nl/ai", "/ai", "en", "EN, English")]
+    [InlineData("/nl/principes", "/principles", "en", "EN, English")]
+    [InlineData("/nl/rsvp", "/rsvp", "en", "EN, English")]
+    [InlineData("/nl/networth", "/networth", "en", "EN, English")]
+    public async Task Pages_HaveTheLanguageButtonLastInTheHeader(string path, string target, string code, string name)
+    {
+        var html = await GetHtmlAsync(path);
+
+        var button = Regex.Match(html, "<ul class=\"links\">(?<links>.*?)</ul>\\s*<nav", RegexOptions.Singleline);
+        if (!button.Success)
+        {
+            button = Regex.Match(html, "<ul class=\"links\">(?<links>.*?)</ul>", RegexOptions.Singleline);
+        }
+
+        var links = Regex.Matches(button.Groups["links"].Value, "<li>.*?</li>", RegexOptions.Singleline);
+        var last = links[^1].Value;
+        Assert.Contains("class=\"language\"", last, StringComparison.Ordinal);
+        Assert.Contains($"href=\"{target}\"", last, StringComparison.Ordinal);
+        Assert.Contains($"lang=\"{code}\"", last, StringComparison.Ordinal);
+        Assert.Contains($"hreflang=\"{code}\"", last, StringComparison.Ordinal);
+        Assert.Contains($"aria-label=\"{name}\"", last, StringComparison.Ordinal);
+        Assert.Contains("class=\"flag\"", last, StringComparison.Ordinal);
+        Assert.Contains("aria-hidden=\"true\"", last, StringComparison.Ordinal);
+        Assert.Single(Regex.Matches(html, "class=\"language\""));
+    }
+
+    // An API page has no version in the other language, so it has no button.
+    [Fact]
+    public async Task ApiPage_HasNoLanguageButton()
+    {
+        var html = await GetHtmlAsync("/hello");
+
+        Assert.DoesNotContain("class=\"language\"", html, StringComparison.Ordinal);
+    }
+
+    // The not-found and error pages have the button too, to the other language's home page.
+    [Theory]
+    [InlineData("/not-found", "/nl")]
+    [InlineData("/a/b/c", "/nl")]
+    [InlineData("/nl/gone", "/")]
+    [InlineData("/Error", "/nl")]
+    public async Task ErrorPages_HaveTheButtonToTheOtherHome(string path, string target)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
 
-        Assert.DoesNotContain("class=\"language\"", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("Nederlands", html, StringComparison.Ordinal);
+        var button = Regex.Match(html, "<a class=\"language\" href=\"(?<target>[^\"]*)\"");
+        Assert.True(button.Success, "The page has the language button.");
+        Assert.Equal(target, button.Groups["target"].Value);
     }
 
     [Fact]
@@ -465,10 +539,13 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     [Theory]
     [InlineData("/")]
+    [InlineData("/nl")]
     [InlineData("/hello")]
     [InlineData("/a/b/c")]
     [MemberData(nameof(AppPaths))]
+    [MemberData(nameof(DutchAppPaths))]
     [MemberData(nameof(StoryPaths))]
+    [MemberData(nameof(DutchStoryPaths))]
     public async Task Pages_HoldNoEmailAddressButTheContactOne(string path)
     {
         var html = WebUtility.HtmlDecode(await GetHtmlAsync(path, allowNotFound: true));
@@ -479,7 +556,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             .ToList();
 
         Assert.All(addresses, address => Assert.Equal(Profile.Email, address));
-        Assert.Equal(path == "/", addresses.Count > 0);
+        Assert.Equal(path is "/" or "/nl", addresses.Count > 0);
     }
 
     // Every page but the home page and the app pages loads one script of the site's own, menu.js,
@@ -489,7 +566,9 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/not-found")]
     [InlineData("/a/b/c")]
     [InlineData("/Error")]
+    [InlineData("/nl/gone")]
     [MemberData(nameof(StoryPaths))]
+    [MemberData(nameof(DutchStoryPaths))]
     public async Task Pages_LoadOnlyTheMenuScript(string path)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
@@ -519,10 +598,12 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     }
 
     // The home page loads two scripts of the site's own, the nerd version and menu.js, and nothing inline.
-    [Fact]
-    public async Task Home_LoadsOnlyItsOwnScripts()
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/nl")]
+    public async Task Home_LoadsOnlyItsOwnScripts(string path)
     {
-        var html = await GetHtmlAsync("/");
+        var html = await GetHtmlAsync(path);
 
         var scripts = Regex.Matches(html, "<script[^>]*>", RegexOptions.IgnoreCase).Select(match => match.Value).ToList();
         Assert.Equal(2, scripts.Count);
@@ -532,28 +613,34 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.DoesNotContain(" style=", html, StringComparison.OrdinalIgnoreCase);
     }
 
-    [Fact]
-    public async Task Home_TopBarHasTheNerdVersionTriggers()
+    [Theory]
+    [InlineData("/", "Whatever you do, don't tap me")]
+    [InlineData("/nl", "Wat je ook doet, klik niet hier!")]
+    public async Task Home_TopBarHasTheNerdVersionTriggers(string path, string hint)
     {
-        var html = await GetHtmlAsync("/");
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(path));
 
         Assert.Matches("<a class=\"top\" href=\"#\" aria-label=\"[^\"]+\">\\s*<img class=\"brand\"", html);
         Assert.Contains($"<h1><a class=\"top\" href=\"#\">{Profile.Name}</a></h1>", html, StringComparison.Ordinal);
-        Assert.Contains("Whatever you do, don't tap me", html, StringComparison.Ordinal);
+        Assert.Contains(hint, html, StringComparison.Ordinal);
     }
 
     // The first two taps change some words of the page. A text that is edited here but not in the
-    // script would quietly keep its own words.
-    [Fact]
-    public async Task Home_HasEveryPhraseThatATapChanges()
+    // script would quietly keep its own words. Each language has its own phrases.
+    [Theory]
+    [InlineData("/", "swapsEnglish")]
+    [InlineData("/nl", "swapsDutch")]
+    public async Task Home_HasEveryPhraseThatATapChanges(string path, string table)
     {
-        var html = await GetHtmlAsync("/");
+        var html = await GetHtmlAsync(path);
         var script = await factory.CreateClient().GetStringAsync(new Uri("/nerd.js", UriKind.Relative), Token);
 
-        var swaps = Regex.Matches(script, "where: '\\.(?<class>[a-z]+)[^']*', real: (?<quote>['\"])(?<real>.+?)\\k<quote>");
+        var block = Regex.Match(script, $"const {table} = \\[(?<swaps>.*?)\\];", RegexOptions.Singleline);
+        Assert.True(block.Success, $"nerd.js holds the table {table}.");
+        var swaps = Regex.Matches(block.Groups["swaps"].Value, "where: '\\.(?<class>[a-z]+)[^']*', real: (?<quote>['\"])(?<real>.+?)\\k<quote>");
 
         Assert.NotEmpty(swaps);
-        Assert.Equal(Regex.Count(script, "\\btap: \\d"), swaps.Count);
+        Assert.Equal(Regex.Count(block.Groups["swaps"].Value, "\\btap: \\d"), swaps.Count);
         Assert.All(swaps, swap =>
         {
             var blocks = Regex.Matches(html, $"<(?<tag>p|div) class=\"{swap.Groups["class"].Value}\">(?<text>.*?)</\\k<tag>>", RegexOptions.Singleline);
@@ -578,31 +665,39 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.All(parts, part => Assert.Matches($"class=\"[^\"]*\\b{part}\\b[^\"]*\"", html));
     }
 
-    // Only links to other sites open a new tab and say so; the mail address, the API description
-    // and the links within the site do not. A link of another kind fails here until it has a choice.
+    // Only links to other sites open a new tab and say so; the mail address, the API description,
+    // the language button and the links within the site do not. A link of another kind fails here
+    // until it has a choice.
     [Theory]
-    [InlineData("/", 19)]
-    [InlineData("/ai", 10)]
-    [InlineData("/principles", 10)]
+    [InlineData("/", 20)]
+    [InlineData("/ai", 11)]
+    [InlineData("/principles", 11)]
     [InlineData("/hello", 11)]
-    [InlineData("/not-found", 10)]
-    [InlineData("/rsvp", 10)]
-    [InlineData("/networth", 10)]
-    [InlineData("/windowsinstallautomation", 10)]
-    [InlineData("/tnhealthportal", 10)]
-    [InlineData("/screendimmer", 10)]
+    [InlineData("/not-found", 11)]
+    [InlineData("/rsvp", 11)]
+    [InlineData("/networth", 11)]
+    [InlineData("/windowsinstallautomation", 11)]
+    [InlineData("/tnhealthportal", 11)]
+    [InlineData("/screendimmer", 11)]
+    [InlineData("/nl", 20)]
+    [InlineData("/nl/ai", 11)]
+    [InlineData("/nl/principes", 11)]
+    [InlineData("/nl/rsvp", 11)]
+    [InlineData("/nl/networth", 11)]
+    [InlineData("/nl/gone", 11)]
     public async Task Links_ToOtherSites_OpenInANewTab(string path, int sameTab)
     {
         // Every page has the profile links in its footer, and RSipe in the list of the bar. The home
         // page has the profile links in the header and Contact too, plus RSipe's card and a GitHub
         // icon per app. An app page has one GitHub button; a project page's OpenAPI link stays in
-        // the same tab, like every link within the site.
-        var appPaths = AppPages.All.Select(app => app.Path).ToList();
-        var newTab = Profile.Links.Count + 1 + (path switch
-        {
-            "/" => (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count,
-            _ => appPaths.Contains(path) ? 1 : 0,
-        });
+        // the same tab, like every link within the site. The language button stays in the same tab too.
+        var language = Languages.OfPath(path);
+        var appPaths = AppPages.For(language).All.Select(app => Languages.PathIn(language, app.Path)).ToList();
+        var storyPaths = HowIWork.For(language).All.Select(page => Languages.PathIn(language, page.Path)).ToList();
+        var home = Languages.PathIn(language, "/");
+        var contact = Languages.PathIn(language, "/#contact");
+
+        var newTab = Profile.Links.Count + 1 + (path is "/" or "/nl" ? (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count : appPaths.Contains(path) ? 1 : 0);
 
         var html = await GetHtmlAsync(path, allowNotFound: true);
 
@@ -621,7 +716,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             }
             else
             {
-                Assert.True(href is "#" or "#content" or "/" or "/#contact" || appPaths.Contains(href) || HowIWork.All.Any(page => page.Path == href) || href.StartsWith("mailto:", StringComparison.Ordinal) || href.StartsWith("/openapi/", StringComparison.Ordinal), $"Choose whether this link opens a new tab: {link}");
+                Assert.True(href is "#" or "#content" || href == home || href == contact || appPaths.Contains(href) || storyPaths.Contains(href) || href.StartsWith("mailto:", StringComparison.Ordinal) || href.StartsWith("/openapi/", StringComparison.Ordinal) || link.Contains("class=\"language\"", StringComparison.Ordinal), $"Choose whether this link opens a new tab: {link}");
                 Assert.DoesNotContain(" target=", link, StringComparison.Ordinal);
                 Assert.DoesNotContain(" aria-describedby=", link, StringComparison.Ordinal);
                 kept.Add(link);
@@ -629,17 +724,20 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         }
 
         Assert.Equal((newTab, sameTab), (opened.Count, kept.Count));
-        Assert.Single(Regex.Matches(html, "<p id=\"new-tab\" hidden(=\"\")?>Opens in a new tab</p>"));
+        Assert.Single(Regex.Matches(html, "<p id=\"new-tab\" hidden(=\"\")?>(Opens in a new tab|Opent in een nieuw tabblad)</p>"));
     }
 
     // Every page has one footer with the name and the GitHub and LinkedIn buttons.
     [Theory]
     [InlineData("/")]
+    [InlineData("/nl")]
     [InlineData("/hello")]
     [InlineData("/not-found")]
     [InlineData("/a/b/c")]
     [MemberData(nameof(AppPaths))]
+    [MemberData(nameof(DutchAppPaths))]
     [MemberData(nameof(StoryPaths))]
+    [MemberData(nameof(DutchStoryPaths))]
     public async Task Pages_EndInOneFooterWithNameAndButtons(string path)
     {
         var html = WebUtility.HtmlDecode(await GetHtmlAsync(path, allowNotFound: true));
@@ -656,11 +754,14 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // GitHub's own mark stands on every link to GitHub.
     [Theory]
     [InlineData("/")]
+    [InlineData("/nl")]
     [InlineData("/hello")]
     [InlineData("/not-found")]
     [InlineData("/a/b/c")]
     [MemberData(nameof(AppPaths))]
+    [MemberData(nameof(DutchAppPaths))]
     [MemberData(nameof(StoryPaths))]
+    [MemberData(nameof(DutchStoryPaths))]
     public async Task Pages_ShowGitHubMarkOnEveryGitHubLink(string path)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
@@ -673,14 +774,18 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // Every address of a file on a page starts at the root, so it also works on /a/b/c.
     [Theory]
     [InlineData("/", new[] { "image/jpeg", "image/svg+xml", "text/css", "text/javascript" })]
+    [InlineData("/nl", new[] { "image/jpeg", "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/a/b/c", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/rsvp", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
+    [InlineData("/nl/rsvp", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
     [InlineData("/networth", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
+    [InlineData("/nl/networth", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
     [InlineData("/windowsinstallautomation", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
     [InlineData("/tnhealthportal", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
     [InlineData("/screendimmer", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/ai", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/principles", new[] { "image/svg+xml", "text/css", "text/javascript" })]
+    [InlineData("/nl/principes", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     public async Task Pages_LinkOnlyFilesThatAreServed(string path, string[] expectedTypes)
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
@@ -705,7 +810,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     [Theory]
     [InlineData("/chakra-petch-600.woff2")]
-    [InlineData("/caveat-400.woff2")]
+    [InlineData("/caveat-400-hints.woff2")]
     public async Task Font_OfTheStyleSheet_IsServed(string path)
     {
         var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
@@ -764,18 +869,120 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     }
 
     [Theory]
-    [InlineData("/does-not-exist")]
-    [InlineData("/a/b/c")]
-    [InlineData("/favicon.ico")]
-    [InlineData("/openapi")]
-    [InlineData("/openapi/")]
-    public async Task UnknownPage_ReturnsHtmlNotFound(string path)
+    [InlineData("/does-not-exist", "Not found")]
+    [InlineData("/a/b/c", "Not found")]
+    [InlineData("/favicon.ico", "Not found")]
+    [InlineData("/openapi", "Not found")]
+    [InlineData("/openapi/", "Not found")]
+    [InlineData("/nl/gone", "Niet gevonden")]
+    [InlineData("/nl/a/b", "Niet gevonden")]
+    [InlineData("/nl/x.png", "Niet gevonden")]
+    [InlineData("/nl/hello", "Niet gevonden")]
+    [InlineData("/nl/api", "Niet gevonden")]
+    [InlineData("/nl/principles", "Niet gevonden")]
+    [InlineData("/principes", "Not found")]
+    public async Task UnknownPage_ReturnsHtmlNotFound(string path, string title)
     {
         var response = await factory.CreateClient().GetAsync(new Uri(path, UriKind.Relative), Token);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
-        Assert.Contains("Not found", await response.Content.ReadAsStringAsync(Token), StringComparison.Ordinal);
+        Assert.Contains(title, await response.Content.ReadAsStringAsync(Token), StringComparison.Ordinal);
+    }
+
+    // The address decides the language, never the browser: / stays English with a Dutch
+    // Accept-Language, and /nl is Dutch. /nl/principles and /principes do not exist.
+    [Theory]
+    [InlineData("/", "en")]
+    [InlineData("/ai", "en")]
+    [InlineData("/principles", "en")]
+    [InlineData("/rsvp", "en")]
+    [InlineData("/hello", "en")]
+    [InlineData("/nl", "nl")]
+    [InlineData("/nl/ai", "nl")]
+    [InlineData("/nl/principes", "nl")]
+    [InlineData("/nl/rsvp", "nl")]
+    [InlineData("/nl/gone", "nl")]
+    public async Task Pages_AnswerInTheLanguageOfTheirAddress(string path, string code)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.Add("Accept-Language", "nl-NL,nl;q=0.9,en;q=0.8");
+
+        var response = await factory.CreateClient().SendAsync(request, Token);
+        var html = await response.Content.ReadAsStringAsync(Token);
+
+        Assert.Contains($"<html lang=\"{code}\">", html, StringComparison.Ordinal);
+    }
+
+    // Every page with two versions lists both addresses for search engines, with the English one
+    // as the default; the API pages and the error pages list none.
+    [Theory]
+    [InlineData("/", "https://roelstevens.dev/", "https://roelstevens.dev/nl")]
+    [InlineData("/nl", "https://roelstevens.dev/", "https://roelstevens.dev/nl")]
+    [InlineData("/ai", "https://roelstevens.dev/ai", "https://roelstevens.dev/nl/ai")]
+    [InlineData("/nl/ai", "https://roelstevens.dev/ai", "https://roelstevens.dev/nl/ai")]
+    [InlineData("/principles", "https://roelstevens.dev/principles", "https://roelstevens.dev/nl/principes")]
+    [InlineData("/nl/principes", "https://roelstevens.dev/principles", "https://roelstevens.dev/nl/principes")]
+    [InlineData("/rsvp", "https://roelstevens.dev/rsvp", "https://roelstevens.dev/nl/rsvp")]
+    [InlineData("/nl/rsvp", "https://roelstevens.dev/rsvp", "https://roelstevens.dev/nl/rsvp")]
+    public async Task Pages_ListBothLanguagesForSearchEngines(string path, string english, string dutch)
+    {
+        var html = await GetHtmlAsync(path);
+
+        Assert.Contains($"<link rel=\"alternate\" hreflang=\"en\" href=\"{english}\" />", html, StringComparison.Ordinal);
+        Assert.Contains($"<link rel=\"alternate\" hreflang=\"nl\" href=\"{dutch}\" />", html, StringComparison.Ordinal);
+        Assert.Contains($"<link rel=\"alternate\" hreflang=\"x-default\" href=\"{english}\" />", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/hello")]
+    [InlineData("/not-found")]
+    [InlineData("/Error")]
+    [InlineData("/nl/gone")]
+    public async Task PagesWithoutTwoVersions_ListNoAlternate(string path)
+    {
+        var html = await GetHtmlAsync(path, allowNotFound: true);
+
+        Assert.DoesNotContain("rel=\"alternate\"", html, StringComparison.Ordinal);
+    }
+
+    // On a Dutch page every link within the site stays Dutch, except the language button.
+    [Theory]
+    [InlineData("/nl")]
+    [InlineData("/nl/ai")]
+    [InlineData("/nl/principes")]
+    [InlineData("/nl/rsvp")]
+    [InlineData("/nl/networth")]
+    [InlineData("/nl/windowsinstallautomation")]
+    [InlineData("/nl/tnhealthportal")]
+    [InlineData("/nl/screendimmer")]
+    [InlineData("/nl/gone")]
+    public async Task DutchPages_KeepTheirLinksDutch(string path)
+    {
+        var html = await GetHtmlAsync(path, allowNotFound: true);
+
+        var links = Regex.Matches(html, "<a\\s[^>]*href=\"/(?<href>[^\"]*)\"[^>]*>").Cast<Match>()
+            .Where(match => !match.Value.Contains("class=\"language\"", StringComparison.Ordinal));
+        Assert.NotEmpty(links);
+        Assert.All(links, link => Assert.Matches("^nl([/#]|$)", link.Groups["href"].Value));
+    }
+
+    // One text per Dutch page, from the Dutch content, so a page cannot quietly stay English.
+    [Theory]
+    [InlineData("/nl", "Naar de inhoud")]
+    [InlineData("/nl/ai", "Hoe ik bouw met AI")]
+    [InlineData("/nl/principes", "Geen reclame, geen kleine lettertjes")]
+    [InlineData("/nl/rsvp", "Waarom ik het gemaakt heb")]
+    [InlineData("/nl/networth", "De mensen en bedragen op deze afbeeldingen zijn verzonnen.")]
+    [InlineData("/nl/windowsinstallautomation", "Eén regel in PowerShell")]
+    [InlineData("/nl/tnhealthportal", "Waarom we het gemaakt hebben")]
+    [InlineData("/nl/screendimmer", "Uitpakken en starten")]
+    [InlineData("/nl/gone", "Deze pagina bestaat niet.")]
+    public async Task DutchPages_ShowTheirOwnTexts(string path, string text)
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(path, allowNotFound: true));
+
+        Assert.Contains(text, html, StringComparison.Ordinal);
     }
 
     [Theory]

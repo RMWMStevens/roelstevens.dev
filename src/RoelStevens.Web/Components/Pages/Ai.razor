@@ -1,8 +1,9 @@
 @page "/ai"
+@page "/nl/ai"
 
-<StoryView Page="HowIWork.Ai">
+<StoryView Page="HowIWork.For(Language).Ai">
     <dl class="panel facts three">
-        @foreach (var fact in HowIWork.AiFacts)
+        @foreach (var fact in HowIWork.For(Language).AiFacts)
         {
             <div>
                 <dt>@fact.Title</dt>
@@ -12,9 +13,9 @@
     </dl>
 
     <section>
-        <h2>@HowIWork.AiStepsHeading</h2>
+        <h2>@HowIWork.For(Language).AiStepsHeading</h2>
         <ol class="panel steps">
-            @foreach (var step in HowIWork.AiSteps)
+            @foreach (var step in HowIWork.For(Language).AiSteps)
             {
                 <li>
                     <p class="who">@step.Who</p>
@@ -27,3 +28,8 @@
         </ol>
     </section>
 </StoryView>
+
+@code {
+    [CascadingParameter]
+    private Language Language { get; set; }
+}

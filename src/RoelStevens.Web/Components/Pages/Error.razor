@@ -1,16 +1,16 @@
 @page "/Error"
 @using System.Diagnostics
 
-<PageTitle>Error · @Profile.Name</PageTitle>
+<PageTitle>@_texts.Error · @Profile.Name</PageTitle>
 
-<PageFrame Title="Something went wrong">
-    <p class="intro">The page couldn't be shown. That's on me, not on you. Please try again later.</p>
+<PageFrame Title="@_texts.ErrorTitle" OtherLanguagePath="@Languages.PathIn(Languages.Other(Language), "/")">
+    <p class="intro">@_texts.ErrorText</p>
 
     @if (!string.IsNullOrEmpty(_requestId))
     {
         <dl class="panel facts one">
             <div>
-                <dt>Request ID</dt>
+                <dt>@_texts.RequestId</dt>
                 <dd><code>@_requestId</code></dd>
             </div>
         </dl>
@@ -21,8 +21,16 @@
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
 
+    [CascadingParameter]
+    private Language Language { get; set; }
+
+    private Texts _texts = null!;
+
     private string? _requestId;
 
-    protected override void OnInitialized() =>
+    protected override void OnInitialized()
+    {
+        _texts = Texts.For(Language);
         _requestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+    }
 }

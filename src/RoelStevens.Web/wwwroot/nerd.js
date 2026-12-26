@@ -1,6 +1,9 @@
 // The nerd version of the home page, behind three taps on the top bar.
-// The ASCII page reads its texts from the page. Only `swaps` repeats some: change a phrase there too
-// when you edit it in Profile.cs or PageFrame.razor.
+// The ASCII page reads its texts from the page. Only `swaps` repeats some: change a phrase there
+// too, in both languages, when you edit it in Profile.cs or PageFrame.razor.
+
+// The language of the page (<html lang>) decides the words below.
+const dutch = document.documentElement.lang === 'nl';
 
 const thinkTime = 3000;
 const clicksToBreak = 3;
@@ -24,7 +27,7 @@ const damage = [
 const noise = '#%@$&*/\\=+<>?!01';
 // What the first and the second tap make the page say. `real` is a text of the page: a test checks
 // that each one stands in its place. `last` is one word after `words`, in bold.
-const swaps = [
+const swapsEnglish = [
     { tap: 1, where: '.hint', real: "don't tap me", words: "don't tap me", last: 'twice' },
     { tap: 1, where: '.intro p', real: 'opinions about laptops', words: 'opinions about you' },
     { tap: 1, where: '.intro p', real: 'optimising', words: 'dismantling' },
@@ -33,6 +36,22 @@ const swaps = [
     { tap: 2, where: '.intro p', real: 'and I like it fast', words: 'and I am a little upset with you right now', red: true },
     { tap: 2, where: '.intro p', real: 'Claude Code and Vibe write most of the code', words: 'Claude has stopped answering me', red: true },
 ];
+const swapsDutch = [
+    { tap: 1, where: '.hint', real: 'klik niet hier!', words: 'klik niet', last: 'twee keer!' },
+    { tap: 1, where: '.intro p', real: 'een mening over laptops', words: 'een mening over jou' },
+    { tap: 1, where: '.intro p', real: 'optimaliseren', words: 'slopen' },
+    { tap: 2, where: '.hint', real: 'klik niet hier!', words: 'klik niet', last: 'nog een keer!', red: true },
+    { tap: 2, where: '.role', real: 'Software Engineer', words: 'Ik Had Je Gewaarschuwd', red: true },
+    { tap: 2, where: '.intro p', real: 'en die moeten vooral snel zijn', words: 'en ik ben nu best een beetje boos op je', red: true },
+    { tap: 2, where: '.intro p', real: 'Claude Code en Vibe schrijven de meeste code', words: 'Claude geeft me geen antwoord meer', red: true },
+];
+const swaps = dutch ? swapsDutch : swapsEnglish;
+
+// The sentences the show types, in the language of the page. They keep their accents; only the
+// drawing strips them (plain below). The first sentence types in three parts, with its pauses.
+const sentences = dutch
+    ? { first: ['Gefeliciteerd', '...', ' Je hebt het gevonden!'], second: 'Je kon het gewoon niet laten, hè?' }
+    : { first: ['Congratulations', '...', ' You figured it out!'], second: "You just couldn't resist, could you?" };
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const brand = document.querySelector('.home .brand');
@@ -536,7 +555,9 @@ async function openVoid(stage, x, pageWidth, line, skipped, speed) {
 /* ---------- The page in ASCII ---------- */
 
 // A line is a list of [text, class, link]. The page is a list of lines.
-const plain = text => text.replace(/\s+/g, ' ').trim().replace(/[\u2013\u2014]/g, '-').replace(/\u00b7/g, '|');
+// The drawing is ASCII only: the accents come off (é becomes e), the dashes and the middle dot become
+// plain characters. The typed sentences above keep their accents.
+const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().replace(/[\u2013\u2014]/g, '-').replace(/\u00b7/g, '|');
 const read = (parent, selector) => plain(parent.querySelector(selector)?.textContent ?? '');
 const readAll = (parent, selector) => [...parent.querySelectorAll(selector)].map(found => plain(found.textContent));
 const lengthOf = line => line.reduce((sum, [text]) => sum + text.length, 0);
@@ -632,8 +653,8 @@ function headerLines(cols) {
     const text = [
         ...set.name.split('\n').slice(1).map(line => [[line, 'strong']]),
         [], [[read(home, '.role'), '']],
-        // Without Contact: the nerd version's header shows the links to other sites.
-        [], ...buttons(home.querySelectorAll('.links a:not([href$="#contact"])'), 34),
+        // Without Contact and the language button: the nerd version's header shows the links to other sites.
+        [], ...buttons(home.querySelectorAll('.links a:not([href$="#contact"], .language)'), 34),
     ];
     if (!wide) {
         return [...logo, [], ...text];
@@ -708,11 +729,11 @@ function pageLines(cols) {
 
 function openNerdVersion() {
     const dialog = element('dialog', 'nerd', document.body);
-    dialog.setAttribute('aria-label', 'Nerd version of this page');
+    dialog.setAttribute('aria-label', dutch ? 'Nerdversie van deze pagina' : 'Nerd version of this page');
     dialog.tabIndex = -1;
     const close = element('button', 'close', dialog);
     close.type = 'button';
-    close.setAttribute('aria-label', '/exit, close the nerd version');
+    close.setAttribute('aria-label', dutch ? '/exit, sluit de nerdversie' : '/exit, close the nerd version');
     element('span', 'prompt', close, '>').setAttribute('aria-hidden', 'true');
     close.append('/exit');
     const said = element('p', 'said', dialog);
@@ -899,23 +920,23 @@ function openNerdVersion() {
         };
         if (calm.matches) {
             // Both sentences stand at once, then the whole page.
-            cursor.before('Congratulations... You figured it out!');
-            second.append("You just couldn't resist, could you?", cursor);
+            cursor.before(sentences.first.join(''));
+            second.append(sentences.second, cursor);
             await wait(4000);
         } else {
             await wait(thinkTime);
             cursor.classList.add('steady');
-            await type('Congratulations', 75);
-            await type('...', 420);
+            await type(sentences.first[0], 75);
+            await type(sentences.first[1], 420);
             cursor.classList.remove('steady');
             await wait(1100);
             cursor.classList.add('steady');
-            await type(' You figured it out!', 65);
+            await type(sentences.first[2], 65);
             cursor.classList.remove('steady');
             // The second sentence is a line of its own, in the red with glow.
             second.append(cursor);
             cursor.classList.add('steady');
-            await type("You just couldn't resist, could you?", 65);
+            await type(sentences.second, 65);
             cursor.classList.remove('steady');
             await wait(1200);
         }
@@ -1048,7 +1069,7 @@ function openNerdVersion() {
     dialog.focus();
     // A screen reader announces a status only when its text changes after the region exists,
     // so the sentence goes in a moment after the dialog opens, not in the same step.
-    setTimeout(() => { said.textContent = "Congratulations... You figured it out! You just couldn't resist, could you?"; }, 250);
+    setTimeout(() => { said.textContent = sentences.first.join('') + ' ' + sentences.second; }, 250);
     show();
 }
 

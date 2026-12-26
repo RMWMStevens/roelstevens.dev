@@ -1,27 +1,37 @@
 @* The top band, the main part and the footer of every page. Without a title it shows the home page's band. *@
 <HeadContent>
-    <meta name="description" content="@(Description ?? App?.Summary ?? Profile.Tagline)" />
+    <meta name="description" content="@(Description ?? App?.Summary ?? Profile.For(Language).Tagline)" />
+    @if (EnglishPath is not null)
+    {
+        // The same page in both languages, for search engines. The English address is the default.
+        var english = Languages.SiteAddress + Languages.PathIn(Language.English, EnglishPath);
+        var dutch = Languages.SiteAddress + Languages.PathIn(Language.Dutch, EnglishPath);
+        <link rel="alternate" hreflang="en" href="@english" />
+        <link rel="alternate" hreflang="nl" href="@dutch" />
+        <link rel="alternate" hreflang="x-default" href="@english" />
+    }
 </HeadContent>
 
-<a class="skip" href="#content">Skip to content</a>
+<a class="skip" href="#content">@Text.SkipToContent</a>
 @* What a screen reader says after a link that opens a new tab: those links point here with aria-describedby. *@
-<p id="new-tab" hidden>Opens in a new tab</p>
+<p id="new-tab" hidden>@Text.OpensInNewTab</p>
 <header class="@(Title is null ? "band" : "band small")">
     <div class="inner">
         @if (Title is null)
         {
             <div class="home">
-                <a class="top" href="#" aria-label="To the top of the page"><img class="brand" src="/@Assets["logo.svg"]" alt="" width="126" height="124" /></a>
+                <a class="top" href="#" aria-label="@Text.ToTop"><img class="brand" src="/@Assets["logo.svg"]" alt="" width="126" height="124" /></a>
                 <div>
                     <h1><a class="top" href="#">@Profile.Name</a></h1>
                     <p class="role">@Profile.Role</p>
                 </div>
                 @* The words stay in one piece of text, where the nerd version's script looks for them. *@
-                <p class="hint">Whatever you do, don't tap me<svg viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M33 5C21 3 11 11 10 28M2 20l8 9 8-7" /></svg></p>
+                <p class="hint">@(Text.TapHint)<svg viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M33 5C21 3 11 11 10 28M2 20l8 9 8-7" /></svg></p>
                 <div class="tools">
                     <ul class="links">
                         <ProfileLinks />
                         @ContactLink
+                        @LanguageSwitch
                     </ul>
                     <MainNav />
                 </div>
@@ -30,13 +40,14 @@
         else
         {
             <div class="bar">
-                <a class="own" href="/">
+                <a class="own" href="@Languages.PathIn(Language, "/")">
                     <img class="brand" src="/@Assets["logo.svg"]" alt="" width="126" height="124" />
                     <span class="name">@Profile.Name</span>
                 </a>
                 <MainNav />
                 <ul class="links">
                     @ContactLink
+                    @LanguageSwitch
                 </ul>
             </div>
         }
@@ -69,7 +80,7 @@
             @if (App is not null)
             {
                 <ul class="links">
-                    <li><a href="@App.GitHub" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" /><span class="label">GitHub</span></a></li>
+                    <li><a href="@App.GitHub" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" /><span class="label">@Text.GitHubLabel</span></a></li>
                 </ul>
             }
         </div>
@@ -88,6 +99,11 @@
 </footer>
 
 @code {
+    [CascadingParameter]
+    private Language Language { get; set; }
+
+    private Texts Text => Texts.For(Language);
+
     [Parameter]
     public string? Title { get; set; }
 
@@ -99,9 +115,31 @@
     [Parameter]
     public string? Description { get; set; }
 
+    /// <summary>
+    /// The English address of this page. Set when the page exists in both languages: the head
+    /// then lists both addresses for search engines, and the button goes to the other language.
+    /// </summary>
+    [Parameter]
+    public string? EnglishPath { get; set; }
+
+    /// <summary>
+    /// The address the language button goes to, for a page that has no version in the other
+    /// language itself, such as the error pages: the other language's home page.
+    /// </summary>
+    [Parameter]
+    public string? OtherLanguagePath { get; set; }
+
     [Parameter, EditorRequired]
     public RenderFragment? ChildContent { get; set; }
 
     // The button to the Contact section of the home page, an item of a "links" list.
-    private static RenderFragment ContactLink => @<li><a href="/#contact"><Icon Name="IconName.Person" Size="20" /><span class="label">Contact</span></a></li>;
+    private RenderFragment ContactLink =>
+        @<li><a href="@Languages.PathIn(Language, "/#contact")"><Icon Name="IconName.Person" Size="20" /><span class="label">@Text.Contact</span></a></li>
+    ;
+
+    // The button to the other language, unless this page has no version there (an API page).
+    private RenderFragment? LanguageSwitch =>
+        EnglishPath is not null || OtherLanguagePath is not null
+            ? @<LanguageButton Target="@(OtherLanguagePath ?? Languages.PathIn(Languages.Other(Language), EnglishPath!))" />
+            : null;
 }

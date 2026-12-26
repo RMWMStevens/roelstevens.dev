@@ -1,7 +1,16 @@
 @page "/not-found"
 
-<PageTitle>Not found · @Profile.Name</PageTitle>
+<PageTitle>@_texts.NotFound · @Profile.Name</PageTitle>
 
-<PageFrame Title="Not found">
-    <p class="intro">This page doesn't exist.</p>
+<PageFrame Title="@_texts.NotFound" OtherLanguagePath="@Languages.PathIn(Languages.Other(Language), "/")">
+    <p class="intro">@_texts.NotFoundText</p>
 </PageFrame>
+
+@code {
+    [CascadingParameter]
+    private Language Language { get; set; }
+
+    private Texts _texts = null!;
+
+    protected override void OnInitialized() => _texts = Texts.For(Language);
+}

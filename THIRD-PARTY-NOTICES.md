@@ -9,7 +9,7 @@ A release of roelstevens.dev holds the software, the fonts and the icons below. 
 | `Microsoft.OpenApi` | MIT | © Microsoft Corporation. All rights reserved. |
 | The start program `RoelStevens.Web`, from .NET's `Microsoft.NETCore.App.Host` | MIT | © Microsoft Corporation. All rights reserved. |
 | The font Chakra Petch (`wwwroot/chakra-petch-600.woff2`) | SIL Open Font License 1.1 | in `wwwroot/chakra-petch-OFL.txt` |
-| The font Caveat, a subset (`wwwroot/caveat-400.woff2`) | SIL Open Font License 1.1 | in `wwwroot/caveat-OFL.txt` |
+| The font Caveat, a subset with the letters of the hints in both languages (`wwwroot/caveat-400-hints.woff2`) | SIL Open Font License 1.1 | in `wwwroot/caveat-OFL.txt` |
 | The GitHub mark from Octicons (in `Components/Shared/Icon.razor`) | MIT | © GitHub Inc. |
 | The LinkedIn logo from Bootstrap Icons (in `Components/Shared/Icon.razor`) | MIT | © The Bootstrap Authors |
 
