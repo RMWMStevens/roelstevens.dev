@@ -1180,7 +1180,8 @@ main {
 }
 
 /* The title of every page but home, below the header, with a line as wide as the page's content.
-   An app page has the logo next to the name, and the button to GitHub. */
+   An app page has the logo next to the name, the button to GitHub and, when the app has one, the
+   button to its latest release. */
 .title {
     display: flex;
     flex-wrap: wrap;
@@ -1595,7 +1596,8 @@ main {
         height: 3rem;
     }
 
-    /* The title's button shows only its icon, so the logo, the name and it fit on one line. */
+    /* The GitHub button shows only its icon, so the logo, the name and it fit on one line when it is
+       the only button. */
     .title {
         column-gap: 0.75rem;
     }
@@ -1616,6 +1618,11 @@ main {
         justify-content: center;
         min-width: 44px;
         padding-inline: 0;
+    }
+
+    /* The button to an app's latest release keeps its words, so it needs room around them. */
+    .title .links a.release {
+        padding-inline: 0.75rem;
     }
 
     .about,

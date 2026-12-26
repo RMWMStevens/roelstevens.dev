@@ -10,6 +10,7 @@ namespace RoelStevens.Web.Content;
 /// <param name="Example">A command to try the app with. Null when there is none.</param>
 /// <param name="Logo">The file name of its logo in wwwroot/logos. Null when the page shows a line icon instead.</param>
 /// <param name="Icon">The line icon of the app. Null when the page shows a logo instead.</param>
+/// <param name="Release">The address of the app's latest release, for the link next to the GitHub button. Null when there is none.</param>
 public sealed record AppPage(
     string Slug,
     string Name,
@@ -23,7 +24,8 @@ public sealed record AppPage(
     string? PictureNote,
     AppExample? Example,
     string? Logo = null,
-    IconName? Icon = null)
+    IconName? Icon = null,
+    string? Release = null)
 {
     public string Path => "/" + Slug;
 

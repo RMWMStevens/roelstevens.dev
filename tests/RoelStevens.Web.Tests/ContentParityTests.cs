@@ -79,6 +79,7 @@ public sealed class ContentParityTests
         {
             Assert.Equal(en.Name, nl.Name);
             Assert.Equal(en.GitHub, nl.GitHub);
+            Assert.Equal(en.Release, nl.Release);
             Assert.Equal(en.Logo, nl.Logo);
             Assert.Equal(en.Icon, nl.Icon);
             Assert.Equal(en.Facts.Count, nl.Facts.Count);

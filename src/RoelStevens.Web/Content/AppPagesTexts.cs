@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace RoelStevens.Web.Content;
 
 /// <summary>
-/// The pages of the five apps, in one language. The constructor takes them all, so an app cannot
+/// The pages of the six apps, in one language. The constructor takes them all, so an app cannot
 /// be added in one language only.
 /// </summary>
 public sealed record AppPagesTexts(
@@ -11,9 +11,10 @@ public sealed record AppPagesTexts(
     AppPage NetWorth,
     AppPage WindowsInstallAutomation,
     AppPage HealthPortal,
-    AppPage ScreenDimmer)
+    AppPage ScreenDimmer,
+    AppPage MusiKeys)
 {
-    public IReadOnlyList<AppPage> All => [Rsvp, NetWorth, WindowsInstallAutomation, HealthPortal, ScreenDimmer];
+    public IReadOnlyList<AppPage> All => [Rsvp, NetWorth, WindowsInstallAutomation, HealthPortal, ScreenDimmer, MusiKeys];
 
     /// <summary>
     /// Returns whether an app has a page at this slug. The case does not matter, as in the routes.
