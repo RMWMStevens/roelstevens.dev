@@ -108,7 +108,7 @@ Source: the hidden nerd version of the home page; only Roel's decisions are here
 
 **Why:** Roel's wish. **Undo:** easy.
 
-The language button is gone until Dutch is ready: [record 10 of the app pages page](20261225-app-pages.md#10-is-there-a-language-button-before-the-dutch-page) (2026-12-25).
+The language button is back with the Dutch version: [record 2 of the Dutch version page](20261226-dutch-version.md#2-how-does-the-language-button-look) (2026-12-26).
 
 ## 11. What hints at the nerd version?
 
