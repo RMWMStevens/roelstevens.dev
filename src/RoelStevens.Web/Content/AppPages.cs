@@ -215,7 +215,7 @@ public static class AppPages
             GitHub: "https://github.com/RMWMStevens/MusiKeys",
             Release: "https://github.com/RMWMStevens/MusiKeys/releases/latest",
             What: "A piano tiles game for Android with well-known piano music: tap the falling tiles in four columns, in time with the song. You play the melody, the rest plays by itself. Nine songs are open from the start, and you earn the rest by playing.",
-            Why: "I love piano music and wanted to play it myself on my phone, not only listen to it. I made MusiKeys for myself and my friends, with a look and note patterns of our own.",
+            Why: "I made it for myself and my friends. It's an original game: the look, the note patterns and the way songs open are all its own, so nothing in it comes from another game.",
             WhyHeading: "Why I made it",
             Facts:
             [
@@ -231,11 +231,11 @@ public static class AppPages
                     [new("playing.webp", "A song playing: tiles falling in four columns towards the red line", 720, 1600)]),
                 new(
                     "Earn songs by playing",
-                    "Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars opens one more song of your choice out of five; you can listen to each of them first.",
-                    [new("songs.webp", "The song list, with the open songs and a best result next to each", 720, 1600)]),
+                    "Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars opens one more song of your choice, and you can listen to a song before you pick it.",
+                    [new("songs.webp", "The song list, with the stars of each song and a button to choose a new one", 720, 1600)]),
                 new(
                     "Set it to your hands",
-                    "The song speed (Slow, Normal or Fast), the height of the red line and the timing are settings, so the tiles fall where your thumbs are comfortable.",
+                    "You set the song speed (Slow, Normal or Fast) and the timing. You also set the height of the red line, so it sits where your thumbs are comfortable.",
                     [new("settings.webp", "The settings, with the song speed, the height of the red line and the timing", 720, 1600)]),
             ],
             How:
@@ -450,7 +450,7 @@ public static class AppPages
             GitHub: "https://github.com/RMWMStevens/MusiKeys",
             Release: "https://github.com/RMWMStevens/MusiKeys/releases/latest",
             What: "Een pianotegelspel voor Android met bekende pianomuziek: tik op de vallende tegels in vier kolommen, op het ritme van het liedje. Jij speelt de melodie, de rest speelt vanzelf. Negen liedjes staan vanaf het begin open, en de rest verdien je door te spelen.",
-            Why: "Ik hou van pianomuziek en wilde het zelf kunnen spelen op mijn telefoon, niet alleen ernaar luisteren. Ik heb MusiKeys voor mezelf en mijn vrienden gemaakt, met een eigen look en eigen nootpatronen.",
+            Why: "Ik heb het voor mezelf en mijn vrienden gemaakt. Het is een eigen spel: de look, de nootpatronen en de manier waarop liedjes opengaan zijn zelf bedacht, dus er is niets overgenomen van een ander spel.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:
             [
@@ -466,11 +466,11 @@ public static class AppPages
                     [new("playing.webp", "Een liedje aan de gang: tegels vallen in vier kolommen naar de rode lijn toe", 720, 1600)]),
                 new(
                     "Verdien liedjes door te spelen",
-                    "Negen liedjes staan vanaf het begin open, en de app bewaart je beste resultaat van elk. Elke 3 sterren opent één liedje naar keuze uit vijf; je kunt elk eerst beluisteren.",
-                    [new("songs.webp", "De liedjeslijst, met de open liedjes en een beste resultaat ernaast", 720, 1600)]),
+                    "Negen liedjes staan vanaf het begin open, en de app bewaart je beste resultaat van elk. Elke 3 sterren opent één liedje naar keuze, en je kunt een liedje eerst beluisteren voor je het kiest.",
+                    [new("songs.webp", "De liedjeslijst, met de sterren van elk liedje en een knop om een nieuw liedje te kiezen", 720, 1600)]),
                 new(
                     "Zet hem naar je handen",
-                    "De snelheid van het liedje (Langzaam, Normaal of Snel), de hoogte van de rode lijn en de timing zijn instellingen, zodat de tegels vallen waar je duimen het prettigst zitten.",
+                    "Je stelt de snelheid van het liedje in (Langzaam, Normaal of Snel) en de timing. Ook de hoogte van de rode lijn kies je zelf, zodat hij zit waar je duimen het prettigst liggen.",
                     [new("settings.webp", "De instellingen, met de snelheid van het liedje, de hoogte van de rode lijn en de timing", 720, 1600)]),
             ],
             How:

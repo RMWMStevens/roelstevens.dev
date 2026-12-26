@@ -72,6 +72,8 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         if (app.Release is not null)
         {
             Assert.Contains($"href=\"{app.Release}\" target=\"_blank\"", html, StringComparison.Ordinal);
+            // Its words have no "label" class, which hides them on a narrow screen: two GitHub marks alone look the same.
+            Assert.Matches("<a class=\"release\"(?:(?!</a>).)*<span>[^<]+</span></a>", html);
         }
         // A long name can break between its words.
         Assert.Contains(app.Name, Regex.Replace(Regex.Match(html, "<h1>(.*?)</h1>", RegexOptions.Singleline).Groups[1].Value, "<wbr ?/?>|\\s", string.Empty), StringComparison.Ordinal);

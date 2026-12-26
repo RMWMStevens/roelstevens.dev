@@ -18,7 +18,7 @@ Source: the feature "MusiKeys page"; only Roel's decisions are here.
 
 **Alternatives**
 - **Repo and latest release (chosen):** the install file is one click away, and the address `releases/latest` follows every new release by itself.
-- The repo only: a visitor has to find the releases page himself.
+- The repo only: a visitor has to find the releases page alone.
 
 **Why:** "I want to be able to play MusiKeys on my Pixel", so the page must lead to the app file, not only to the code. **Undo:** easy.
 

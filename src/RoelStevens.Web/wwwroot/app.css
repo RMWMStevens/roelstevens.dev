@@ -1618,6 +1618,11 @@ main {
         padding-inline: 0;
     }
 
+    /* The button to an app's latest release keeps its words, so it needs room around them. */
+    .title .links a.release {
+        padding-inline: 0.75rem;
+    }
+
     .about,
     .facts.three {
         grid-template-columns: 1fr;
