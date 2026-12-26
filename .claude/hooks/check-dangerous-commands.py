@@ -611,9 +611,12 @@ def find_violations(command: str, posix: bool, repo_dir: str | None, full_comman
 
     inner_commands = substitutions(without_quoted_text_blocks(command, posix), posix)
     inner_commands += expanded_text_commands(command, posix)
-    # Which command holds which `$(...)` is not known, so each is checked in the folder of every command that holds one.
+    # Uses the folder the line ends in: the usual form is `cd <repo> && ... $(...)`. After a subshell that is the folder
+    # outside it, so then each one is checked in the folder of every command that holds a `$(...)`.
+    has_subshell = any(tokens == ["("] and not (index and segments[index - 1][-1].endswith("$"))
+                       for index, tokens in enumerate(segments))
     for inner in inner_commands:
-        for inner_dir in dict.fromkeys(inner_dirs or [segment_dir]):
+        for inner_dir in dict.fromkeys(inner_dirs if has_subshell and inner_dirs else [segment_dir]):
             violations += find_violations(inner, posix, inner_dir, full_command)
     return violations
 

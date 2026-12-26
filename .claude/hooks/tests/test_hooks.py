@@ -326,6 +326,13 @@ class DangerousCommandsTests(HookTestCase):
             to_main = f'cd "{on_main.replace(os.sep, "/")}" && echo "$(git push)"'
             self.assertAllows(shell(to_feature, cwd=on_main), cwd=on_main)
             self.assertBlocks(shell(to_main, cwd=on_feature), cwd=on_feature)
+            # Also when a command in another folder holds a `$(...)` too.
+            main, feature = (f'"{folder.replace(os.sep, "/")}"' for folder in (on_main, on_feature))
+            for sha in ('sha="$(git rev-parse HEAD)"', "sha=$(git rev-parse HEAD)"):
+                with self.subTest(sha=sha):
+                    self.assertAllows(shell(f'{sha}; cd {feature} && out="$(git push)"', cwd=on_main), cwd=on_main)
+                    in_text = f"{sha}; cd {main}; cat <<EOF\n$(git push)\nEOF"
+                    self.assertBlocks(shell(in_text, cwd=on_feature), cwd=on_feature)
 
     def test_a_cd_in_a_subshell_ends_with_it(self):
         with tempfile.TemporaryDirectory() as on_main, tempfile.TemporaryDirectory() as on_feature:
