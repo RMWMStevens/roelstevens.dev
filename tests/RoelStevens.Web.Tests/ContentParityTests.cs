@@ -85,6 +85,7 @@ public sealed class ContentParityTests
             Assert.Equal(en.Features.Count, nl.Features.Count);
             Assert.Equal(en.How.Count, nl.How.Count);
             Assert.Equal(en.Example is not null, nl.Example is not null);
+            Assert.Equal(en.PictureNote is not null, nl.PictureNote is not null);
             if (en.Example is not null && nl.Example is not null)
             {
                 Assert.Equal(en.Example.Command, nl.Example.Command);
