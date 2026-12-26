@@ -351,6 +351,9 @@ class DangerousCommandsTests(HookTestCase):
             for command in (
                 f'(cd {main} && out="$(git push 2>&1)"; echo "$out")',
                 f"(cd {main} && echo `git push`)",
+                f'echo "==="; (cd {main} && out="$(git push)")',
+                f'x="$(date)"; (true); cd {main}; cat <<< "$(git push)"',
+                f"(cd {feature}; ls); cd {main}; out=\"$(git push)\"",
                 f'(cd {main}; case "$x" in a) echo hi;; esac; git push)',
                 f'(cd {main}; grep -c ")" f; git push)',
             ):

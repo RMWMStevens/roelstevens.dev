@@ -75,6 +75,7 @@ POWERSHELL_VALUE_OPTIONS = {"-executionpolicy", "-exec", "-ex", "-ep", "-windows
                             "-outputformat", "-version", "-v", "-psconsolefile", "-configurationname",
                             "-encodedcommand", "-enc", "-e"}
 POWERSHELL_REMOTE_PARAMETERS = {"-computername", "-hostname", "-session", "-tosession", "-fromsession", "-cn"}
+CHANGE_DIRECTORY_COMMANDS = {"cd", "set-location", "sl", "pushd", "chdir"}
 RECURSIVE_DELETE_COMMANDS = {"rm", "remove-item", "ri", "rmdir", "rd", "del", "erase"}
 
 
@@ -520,7 +521,7 @@ def check_segment(tokens: list[str], repo_dir: str | None, command: str) -> tupl
 
     name, args = command_name(tokens[0]), tokens[1:]
 
-    if name in ("cd", "set-location", "sl", "pushd", "chdir") and args:
+    if name in CHANGE_DIRECTORY_COMMANDS and args:
         return None, to_native_path(args[-1].strip("\"'"))
     if name == "git":
         return check_git(tokens, repo_dir, command), repo_dir
@@ -583,8 +584,8 @@ def find_violations(command: str, posix: bool, repo_dir: str | None, full_comman
     """Checks each simple command, and the commands that run inside another one."""
     violations = []
     segment_dir = repo_dir
+    last_dir = repo_dir
     outer_dirs: list[str | None] = []
-    inner_dirs: list[str | None] = []
     try:
         segments = split_segments(command, posix)
     except ValueError:
@@ -600,9 +601,9 @@ def find_violations(command: str, posix: bool, repo_dir: str | None, full_comman
         if tokens == [")"]:
             segment_dir = outer_dirs.pop() if outer_dirs and is_balanced else segment_dir
             continue
-        if any("$(" in token or "`" in token or token.endswith("$") for token in tokens):
-            inner_dirs.append(segment_dir)
         violation, segment_dir = check_segment(tokens, segment_dir, full_command)
+        if command_name("".join(strip_prefixes(tokens)[:1])) in CHANGE_DIRECTORY_COMMANDS:
+            last_dir = segment_dir
         if violation:
             violations.append(violation)
         nested = nested_command(tokens, posix)
@@ -611,14 +612,10 @@ def find_violations(command: str, posix: bool, repo_dir: str | None, full_comman
 
     inner_commands = substitutions(without_quoted_text_blocks(command, posix), posix)
     inner_commands += expanded_text_commands(command, posix)
-    # Uses the folder the line ends in: the usual form is `cd <repo> && ... $(...)`. After a subshell that is the folder
-    # outside it, so then each command inside a `$(...)` is checked in the folder of every command that holds one.
-    # The bracket of `$(`, `$((` or an array `a=(` starts no subshell.
-    has_subshell = any(tokens == ["("] and not (index and segments[index - 1][-1].endswith(("$", "=", "(")))
-                       for index, tokens in enumerate(segments))
+    # Uses the folder of the last `cd`, also one in a subshell: the usual forms are `cd <repo> && ... $(...)` and
+    # `(cd <repo> && ... $(...))`.
     for inner in inner_commands:
-        for inner_dir in dict.fromkeys(inner_dirs if has_subshell and inner_dirs else [segment_dir]):
-            violations += find_violations(inner, posix, inner_dir, full_command)
+        violations += find_violations(inner, posix, last_dir, full_command)
     return violations
 
 
