@@ -1,3 +1,5 @@
+using RoelStevens.Web.Content;
+
 namespace RoelStevens.Web.Hosting;
 
 /// <summary>
@@ -21,16 +23,14 @@ public static class ApiPaths
             return true;
         }
 
+        if (Languages.IsDutchPath(path))
+            return false;
+
         var value = path.Value;
         if (string.IsNullOrEmpty(value))
             return false;
 
         var segments = value.Split('/', 4);
-        if (segments.Length >= 2 && string.Equals(segments[1], "nl", StringComparison.OrdinalIgnoreCase))
-        {
-            return false;
-        }
-
         return segments.Length >= 3
             && segments[1].Length > 0
             && string.Equals(segments[2], "api", StringComparison.OrdinalIgnoreCase);
