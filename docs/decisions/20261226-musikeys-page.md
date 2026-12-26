@@ -40,3 +40,14 @@ No other options were weighed: Roel's wish.
 - Drawn mockups, as the design rounds make: not the app as it is.
 
 **Why:** the page shows what the app does; the repo had no pictures, so the screenshots came from the debug app. **Undo:** easy, new pictures.
+
+## 5. Which logo does MusiKeys get?
+
+**Decision:** three piano keys, white with black keys in the sunset colours, on the site's dark blue (chosen by Roel, 2026-12-26).
+
+**Alternatives**
+- **Piano keys (chosen):** reads best at card size, same idea as the app's stand-in icon.
+- Falling tiles: shows the game itself, but its lines get thin at card size.
+- A grand piano outline: after the app's black grand piano look.
+
+**Why:** the look Roel wanted, in these colours. **Undo:** easy, one image.
