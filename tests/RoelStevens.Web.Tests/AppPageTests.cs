@@ -18,6 +18,10 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
 
     public static TheoryData<string> Slugs => new(AppPages.All.Select(app => app.Slug));
 
+    // Every app page in both languages.
+    public static TheoryData<string, Language> SlugsAndLanguages => new(
+        AppPages.All.SelectMany(app => new[] { (app.Slug, Language.English), (app.Slug, Language.Dutch) }));
+
     [Fact]
     public void Pages_AreTheFiveApps_WithAddressesWithoutHyphens()
     {
@@ -131,15 +135,21 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
     // shows them. A row of one picture has no count and no buttons. The row sizes are literal, so
     // a wrong grouping rule in AppView.razor cannot pass here.
     [Theory]
-    [InlineData("rsvp", new[] { 3, 8 })]
-    [InlineData("networth", new[] { 4 })]
-    [InlineData("windowsinstallautomation", new[] { 3 })]
-    [InlineData("tnhealthportal", new[] { 3 })]
-    [InlineData("screendimmer", new[] { 1 })]
-    public async Task Page_PopupRowsShowTheirCountAndHiddenButtons(string slug, int[] expectedRows)
+    [InlineData("rsvp", new[] { 3, 8 }, Language.English)]
+    [InlineData("rsvp", new[] { 3, 8 }, Language.Dutch)]
+    [InlineData("networth", new[] { 4 }, Language.English)]
+    [InlineData("networth", new[] { 4 }, Language.Dutch)]
+    [InlineData("windowsinstallautomation", new[] { 3 }, Language.English)]
+    [InlineData("windowsinstallautomation", new[] { 3 }, Language.Dutch)]
+    [InlineData("tnhealthportal", new[] { 3 }, Language.English)]
+    [InlineData("tnhealthportal", new[] { 3 }, Language.Dutch)]
+    [InlineData("screendimmer", new[] { 1 }, Language.English)]
+    [InlineData("screendimmer", new[] { 1 }, Language.Dutch)]
+    public async Task Page_PopupRowsShowTheirCountAndHiddenButtons(string slug, int[] expectedRows, Language language)
     {
-        var app = App(slug);
-        var html = await GetHtmlAsync(app.Path);
+        var app = AppPages.For(language).All.Single(page => page.Slug == slug);
+        var texts = Texts.For(language);
+        var html = await GetHtmlAsync(Languages.PathIn(language, app.Path));
 
         // Each popup with the HTML up to the next one, so a check cannot read a neighbour's part.
         var starts = Regex.Matches(html, "<div id=\"(?<id>[a-z0-9-]+)\" class=\"whole\"")
@@ -167,13 +177,13 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
                 var feature = app.Features[int.Parse(parts[1], CultureInfo.InvariantCulture)];
                 var picture = feature.Pictures[int.Parse(parts[2], CultureInfo.InvariantCulture)];
                 Assert.Contains($"aria-label=\"{feature.Title}: {picture.Alt}\" data-row=\"{popup.Row}\"", popup.Body, StringComparison.Ordinal);
-                Assert.Contains($"popovertarget=\"{popup.Id}\" popovertargetaction=\"hide\" aria-label=\"Close\"", popup.Body, StringComparison.Ordinal);
+                Assert.Contains($"popovertarget=\"{popup.Id}\" popovertargetaction=\"hide\" aria-label=\"{texts.Close}\"", popup.Body, StringComparison.Ordinal);
 
                 if (size > 1)
                 {
-                    Assert.Contains($"<span class=\"count\">{at + 1} of {size}</span>", popup.Body, StringComparison.Ordinal);
-                    Assert.Contains("class=\"step previous\" aria-label=\"Previous picture\" hidden", popup.Body, StringComparison.Ordinal);
-                    Assert.Contains("class=\"step next\" aria-label=\"Next picture\" hidden", popup.Body, StringComparison.Ordinal);
+                    Assert.Contains($"<span class=\"count\">{string.Format(CultureInfo.InvariantCulture, texts.OfTotal, at + 1, size)}</span>", popup.Body, StringComparison.Ordinal);
+                    Assert.Contains($"class=\"step previous\" aria-label=\"{texts.PreviousPicture}\" hidden", popup.Body, StringComparison.Ordinal);
+                    Assert.Contains($"class=\"step next\" aria-label=\"{texts.NextPicture}\" hidden", popup.Body, StringComparison.Ordinal);
                 }
                 else
                 {
@@ -184,13 +194,14 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         }
     }
 
-    // A small picture is named by its button, the whole picture by its alt text.
+    // A small picture is named by its button, the whole picture by its alt text, in both languages.
     [Theory]
-    [MemberData(nameof(Slugs))]
-    public async Task Page_EveryPictureIsNamedSizedAndLazy(string slug)
+    [MemberData(nameof(SlugsAndLanguages))]
+    public async Task Page_EveryPictureIsNamedSizedAndLazy(string slug, Language language)
     {
-        var app = App(slug);
-        var html = WebUtility.HtmlDecode(await GetHtmlAsync(app.Path));
+        var app = AppPages.For(language).All.Single(page => page.Slug == slug);
+        var texts = Texts.For(language);
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(Languages.PathIn(language, app.Path)));
 
         var pictures = app.Features.SelectMany(feature => feature.Pictures).ToList();
         var images = Regex.Matches(html, "<img[^>]*src=\"/pictures/[^>]*>").Select(match => match.Value).ToList();
@@ -203,36 +214,41 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         Assert.All(pictures, picture =>
         {
             Assert.NotEmpty(picture.Alt);
-            Assert.Contains($"aria-label=\"Show larger: {picture.Alt}\"", html, StringComparison.Ordinal);
+            Assert.Contains($"aria-label=\"{string.Format(CultureInfo.InvariantCulture, texts.ShowLarger, picture.Alt)}\"", html, StringComparison.Ordinal);
             Assert.Contains($"alt=\"{picture.Alt}\"", html, StringComparison.Ordinal);
         });
     }
 
-    [Theory]
-    [MemberData(nameof(Slugs))]
-    public async Task Pictures_AreSmallWithoutMetadata_AndHaveTheStatedSize(string slug)
+    // Every picture of both languages, each file once: every app but NetWorth shares its
+    // pictures between the languages.
+    [Fact]
+    public async Task Pictures_AreSmallWithoutMetadata_AndHaveTheStatedSize()
     {
-        var app = App(slug);
         var client = factory.CreateClient();
 
-        foreach (var picture in app.Features.SelectMany(feature => feature.Pictures).Distinct())
+        var pictures = AppPages.For(Language.English).All.Concat(AppPages.For(Language.Dutch).All)
+            .SelectMany(app => app.Features.SelectMany(feature => feature.Pictures)
+                .Select(picture => (File: $"{app.Slug}/{picture.File}", picture.Width, picture.Height)))
+            .Distinct();
+
+        foreach (var (file, width, height) in pictures)
         {
-            var response = await client.GetAsync(new Uri($"/pictures/{slug}/{picture.File}", UriKind.Relative), Token);
+            var response = await client.GetAsync(new Uri($"/pictures/{file}", UriKind.Relative), Token);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             var bytes = await response.Content.ReadAsByteArrayAsync(Token);
 
-            Assert.True(bytes.Length <= MaxPictureBytes, $"{picture.File} is {bytes.Length} bytes, at most {MaxPictureBytes} is allowed.");
-            if (picture.File.EndsWith(".svg", StringComparison.Ordinal))
+            Assert.True(bytes.Length <= MaxPictureBytes, $"{file} is {bytes.Length} bytes, at most {MaxPictureBytes} is allowed.");
+            if (file.EndsWith(".svg", StringComparison.Ordinal))
             {
                 Assert.Equal("image/svg+xml", response.Content.Headers.ContentType?.MediaType);
                 var svg = Encoding.UTF8.GetString(bytes);
                 Assert.DoesNotContain("<metadata", svg, StringComparison.OrdinalIgnoreCase);
-                Assert.Contains($"width=\"{picture.Width}\" height=\"{picture.Height}\"", svg, StringComparison.Ordinal);
+                Assert.Contains($"width=\"{width}\" height=\"{height}\"", svg, StringComparison.Ordinal);
             }
             else
             {
                 Assert.Equal("image/webp", response.Content.Headers.ContentType?.MediaType);
-                Assert.Equal((picture.Width, picture.Height), ReadWebpSizeAndRejectMetadata(bytes));
+                Assert.Equal((width, height), ReadWebpSizeAndRejectMetadata(bytes));
             }
         }
     }
@@ -291,32 +307,6 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
             var response = await client.GetAsync(new Uri(file, UriKind.Relative), Token);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             Assert.Equal("image/webp", response.Content.Headers.ContentType?.MediaType);
-        }
-    }
-
-    [Theory]
-    [MemberData(nameof(Slugs))]
-    public async Task DutchPictures_AreSmallWithoutMetadata_AndHaveTheStatedSize(string slug)
-    {
-        var app = AppPages.For(Language.Dutch).All.Single(page => page.Slug == slug);
-        var client = factory.CreateClient();
-
-        foreach (var picture in app.Features.SelectMany(feature => feature.Pictures).Distinct())
-        {
-            var response = await client.GetAsync(new Uri($"/pictures/{slug}/{picture.File}", UriKind.Relative), Token);
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            var bytes = await response.Content.ReadAsByteArrayAsync(Token);
-
-            Assert.True(bytes.Length <= MaxPictureBytes, $"{picture.File} is {bytes.Length} bytes, at most {MaxPictureBytes} is allowed.");
-            if (picture.File.EndsWith(".svg", StringComparison.Ordinal))
-            {
-                Assert.Equal("image/svg+xml", response.Content.Headers.ContentType?.MediaType);
-            }
-            else
-            {
-                Assert.Equal("image/webp", response.Content.Headers.ContentType?.MediaType);
-                Assert.Equal((picture.Width, picture.Height), ReadWebpSizeAndRejectMetadata(bytes));
-            }
         }
     }
 
