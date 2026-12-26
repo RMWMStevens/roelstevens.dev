@@ -1,8 +1,12 @@
 @* The button to the same page in the other language, the last item of the header's row of links.
    The flag and the letters name the language the button goes to, in that language itself, so
-   they are the same on every page. The flag is hidden from screen readers; the name is not. *@
+   they are the same on every page. The flag is hidden from screen readers; the name is not.
+   The svg stands tight against the letters, so the @if blocks carry no whitespace of their own. *@
 <li>
-    <a class="language" href="@Target" lang="@Code" hreflang="@Code" aria-label="@Name">@Flag<span>@Short</span></a>
+    <a class="language" href="@Target" lang="@Code" hreflang="@Code" aria-label="@Name">@if (To == Language.Dutch)
+    {<svg class="flag" width="21" height="14" viewBox="0 0 21 14" aria-hidden="true"><path fill="#ae1c28" d="M0 0h21v5H0z"/><path fill="#fff" d="M0 4.67h21v4.66H0z"/><path fill="#21468b" d="M0 9.33h21V14H0z"/></svg>}
+    else
+    {<svg class="flag" width="21" height="14" viewBox="0 0 21 14" aria-hidden="true"><path fill="#012169" d="M0 0h21v14H0z"/><path stroke="#fff" stroke-width="2.8" d="m0 0 21 14M21 0 0 14"/><path stroke="#c8102e" stroke-width="1.1" d="m0 0 21 14M21 0 0 14"/><path stroke="#fff" stroke-width="4.6" d="M10.5 0v14M0 7h21"/><path stroke="#c8102e" stroke-width="2.6" d="M10.5 0v14M0 7h21"/></svg>}<span>@Short</span></a>
 </li>
 
 @code {
@@ -20,10 +24,4 @@
     private string Short => To == Language.Dutch ? "NL" : "EN";
 
     private string Name => To == Language.Dutch ? "NL, Nederlands" : "EN, English";
-
-    private MarkupString Flag => To == Language.Dutch ? DutchFlag : EnglishFlag;
-
-    private static readonly MarkupString DutchFlag = (MarkupString)"<svg class=\"flag\" width=\"21\" height=\"14\" viewBox=\"0 0 21 14\" aria-hidden=\"true\"><path fill=\"#ae1c28\" d=\"M0 0h21v5H0z\"/><path fill=\"#fff\" d=\"M0 4.67h21v4.66H0z\"/><path fill=\"#21468b\" d=\"M0 9.33h21V14H0z\"/></svg>";
-
-    private static readonly MarkupString EnglishFlag = (MarkupString)"<svg class=\"flag\" width=\"21\" height=\"14\" viewBox=\"0 0 21 14\" aria-hidden=\"true\"><path fill=\"#012169\" d=\"M0 0h21v14H0z\"/><path stroke=\"#fff\" stroke-width=\"2.8\" d=\"m0 0 21 14M21 0 0 14\"/><path stroke=\"#c8102e\" stroke-width=\"1.1\" d=\"m0 0 21 14M21 0 0 14\"/><path stroke=\"#fff\" stroke-width=\"4.6\" d=\"M10.5 0v14M0 7h21\"/><path stroke=\"#c8102e\" stroke-width=\"2.6\" d=\"M10.5 0v14M0 7h21\"/></svg>";
 }
