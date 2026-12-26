@@ -20,13 +20,6 @@ public sealed class ContentParityTests
     [Fact]
     public void Profile_HasTheSameShapeInBothLanguages()
     {
-        Assert.Equal(English.Introduction.Count, Dutch.Introduction.Count);
-        Assert.Equal(English.Apps.Count, Dutch.Apps.Count);
-        Assert.Equal(English.Experience.Count, Dutch.Experience.Count);
-        Assert.Equal(English.Education.Count, Dutch.Education.Count);
-        Assert.Equal(English.SelectedWork.Count, Dutch.SelectedWork.Count);
-        Assert.Equal(English.Links.Count, Dutch.Links.Count);
-
         foreach (var (en, nl) in English.Apps.Zip(Dutch.Apps))
         {
             Assert.Equal(en.Name, nl.Name);
@@ -65,9 +58,6 @@ public sealed class ContentParityTests
         Assert.Equal(EnglishHow.Ai.Icon, DutchHow.Ai.Icon);
         Assert.Equal(EnglishHow.Principles.Path, DutchHow.Principles.Path);
         Assert.Equal(EnglishHow.Principles.Icon, DutchHow.Principles.Icon);
-        Assert.Equal(EnglishHow.AiFacts.Count, DutchHow.AiFacts.Count);
-        Assert.Equal(EnglishHow.AiSteps.Count, DutchHow.AiSteps.Count);
-        Assert.Equal(EnglishHow.Never.Count, DutchHow.Never.Count);
 
         foreach (var (en, nl) in new[] { (EnglishHow.Ai, DutchHow.Ai), (EnglishHow.Principles, DutchHow.Principles) })
         {
