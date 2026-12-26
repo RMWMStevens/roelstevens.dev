@@ -143,7 +143,7 @@ public static class AppPages
         Name: "TN.HealthPortal",
         Icon: IconName.Clipboard,
         GitHub: "https://github.com/RMWMStevens/TN.HealthPortal",
-        What: "A web portal for Topigs Norsvin, a pig breeding company. It keeps the health information of farms in one place: disease status, and the protocols for vaccination and deworming. Vets keep the pages of their own farms up to date.",
+        What: "A web portal for Topigs Norsvin, a pig breeding company. It keeps the health information of farms in one place: disease status, and the protocols for vaccination and deworming. Vets look up farms and add to protocols.",
         WhyHeading: "Why we made it",
         Why: "Health information is only useful when everyone writes it down the same way, and that rarely happens by itself. The portal puts it in one standard form, so a vet and an analyst read the same thing in it. Two of us built it as a school project at HAN.",
         Facts:
