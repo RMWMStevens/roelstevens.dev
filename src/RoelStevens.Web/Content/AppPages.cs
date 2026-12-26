@@ -55,9 +55,9 @@ public static class AppPages
         ],
         How:
         [
-            new("No internet access", "RSVP may read your calendars and set exact alarms, and nothing else. It sends nothing from your phone."),
+            new("No internet access", "RSVP may read your calendars and set exact alarms, and nothing else, so it can't send anything from your phone."),
             new("It draws only when something changes", "When an event starts or ends, at midnight, and when your calendar changes. Only while an event shows its time left, it draws every minute."),
-            new("Kotlin, without extra libraries", "It uses the widget system that is part of Android. That keeps the whole app at about 0.3 MB."),
+            new("Kotlin, without extra libraries", "It uses the widget system that's part of Android, so the whole app is only about 0.3 MB."),
         ]);
 
     public static AppPage NetWorth { get; } = new(
@@ -66,7 +66,7 @@ public static class AppPages
         Logo: "networth.svg",
         GitHub: "https://github.com/RMWMStevens/NetWorth",
         What: "A desktop app that shows the money of a household in one place: what there is, what comes in, where it goes and what changes. It reads the files you download from your bank, sorts the payments into categories, and shows the result in charts and tables, for one person or for everyone together.",
-        Why: "My money is in several bank and investment accounts, and none of them shows the whole picture. I also do not want to hand that picture to one more company. So NetWorth never goes online, and everything stays on my own PC.",
+        Why: "My money is in several bank and investment accounts, and none of them shows the whole picture. I also don't want to hand that picture to one more company, so NetWorth never goes online and everything stays on my own PC.",
         Facts:
         [
             new("Runs on", "Windows"),
@@ -96,7 +96,7 @@ public static class AppPages
         How:
         [
             new("It never goes online", "The app opens no network connection. A test fails as soon as its code uses a part of .NET that could."),
-            new("Encrypted on disk", "All data is in one encrypted database. Windows unlocks it when I sign in, and a recovery key on paper opens it when Windows cannot."),
+            new("Encrypted on disk", "All data is in one encrypted database. Windows unlocks it when I sign in, and a recovery key on paper opens it when Windows can't."),
             new("C#, .NET and Avalonia", "Compiled ahead of time to machine code, so it starts fast. The screens are made with Avalonia, a toolkit for desktop apps."),
         ]);
 
@@ -106,7 +106,7 @@ public static class AppPages
         Logo: "windows-install-automation.svg",
         GitHub: "https://github.com/RMWMStevens/WindowsInstallAutomation",
         What: "A script that sets up a fresh Windows PC. It installs the apps you pick, removes the ones you never asked for, and applies settings. It asks its questions first and then runs by itself.",
-        Why: "Setting up a PC by hand is a lot of clicking, and a Windows update can bring back what you removed. With this script it goes the same way every time, and I run it again when something has come back. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
+        Why: "Setting up a PC by hand is a lot of clicking, and a Windows update will happily bring back what you just removed. With this script it goes the same way every time, and I run it again when something has come back. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
         Facts:
         [
             new("Runs on", "Windows 11, or Windows 10 22H2"),
@@ -134,8 +134,8 @@ public static class AppPages
         How:
         [
             new("Only what is in Windows", "It runs in Windows PowerShell 5.1, which is part of Windows. Apps come from winget, the package manager of Windows."),
-            new("You can run it again", "It compares first and changes only what is different. It also remembers your answers of last time."),
-            new("The choices are data", "Apps and settings are in lists, apart from the code, so it is easy to make them your own."),
+            new("You can run it again", "It compares first and only changes what's different, and it remembers your answers from last time."),
+            new("The choices are data", "Apps and settings are in lists, apart from the code, so it's easy to make them your own."),
         ]);
 
     public static AppPage HealthPortal { get; } = new(
@@ -145,7 +145,7 @@ public static class AppPages
         GitHub: "https://github.com/RMWMStevens/TN.HealthPortal",
         What: "A web portal for Topigs Norsvin, a pig breeding company. It keeps the health information of farms in one place: disease status, and the protocols for vaccination and deworming. Vets keep the pages of their own farms up to date.",
         WhyHeading: "Why we made it",
-        Why: "Health information is only useful when everyone writes it down the same way. The portal puts it in one standard form, so vets and analysts speak the same language. Two of us built it as a school project at HAN.",
+        Why: "Health information is only useful when everyone writes it down the same way. The portal puts it in one standard form, so a vet and an analyst read the same thing in it. Two of us built it as a school project at HAN.",
         Facts:
         [
             new("Runs in", "The browser"),
@@ -196,7 +196,7 @@ public static class AppPages
         ],
         How:
         [
-            new("A black window per screen", "It covers a screen with a black window that stays on top, and that you do not see in the taskbar or in Alt+Tab."),
+            new("A black window per screen", "It covers a screen with a black window that stays on top, and that you don't see in the taskbar or in Alt+Tab."),
             new("No main window", "The app is an icon in the tray and four small classes in C#, without packages from others."),
         ]);
 
