@@ -51,14 +51,16 @@ public sealed class ErrorHandlingTests
         Assert.DoesNotContain(nameof(InvalidOperationException), body, StringComparison.Ordinal);
     }
 
-    // An error under /nl answers the Dutch error page, in the language of the address.
+    // An error under /nl answers the Dutch error page, in the language of the address. The Dutch
+    // page skips the API part up front, so the throw comes from a service the page injects.
     [Fact]
     public async Task DutchPage_ThatThrows_ShowsTheDutchErrorPage()
     {
         await using var factory = new SiteFactory();
         await using var broken = factory.WithWebHostBuilder(builder => builder
             .UseEnvironment("Production")
-            .ConfigureTestServices(services => services.AddSingleton<IApiDescriptionGroupCollectionProvider, ThrowingApiDescriptions>()));
+            .ConfigureTestServices(services => services.AddSingleton<IApiDescriptionGroupCollectionProvider>(
+                _ => throw new InvalidOperationException(SecretDetail))));
         var client = broken.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("http://127.0.0.1") });
 
         var response = await client.GetAsync(new Uri("/nl/hello", UriKind.Relative), Token);

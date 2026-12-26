@@ -100,7 +100,8 @@
     {
         AppPages.For(Language).TryGet(Slug, out _app);
 
-        if (!Registry.TryGet(Slug, out var project))
+        ProjectInfo? project = null;
+        if (Language == Language.Dutch || !Registry.TryGet(Slug, out project))
         {
             if (_app is null)
             {
@@ -110,8 +111,7 @@
             return;
         }
 
-        // The project is resolved in both languages, so a page that fails answers the error page
-        // in the language of its address. The Dutch page shows no API part.
+        _project = project;
         _baseUrl = Navigation.BaseUri.TrimEnd('/') + project.ApiPath;
         _endpoints = ApiDescriptions.ApiDescriptionGroups.Items
             .Where(group => group.GroupName == project.Slug)
@@ -124,17 +124,5 @@
             .OrderBy(endpoint => endpoint.Path, StringComparer.Ordinal)
             .ThenBy(endpoint => endpoint.Method, StringComparer.Ordinal)
             .ToList();
-
-        if (Language == Language.Dutch)
-        {
-            if (_app is null)
-            {
-                Navigation.NotFound();
-            }
-
-            return;
-        }
-
-        _project = project;
     }
 }
