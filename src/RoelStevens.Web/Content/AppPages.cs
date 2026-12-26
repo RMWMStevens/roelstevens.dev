@@ -61,7 +61,9 @@ public static class AppPages
                 new("No internet access", "RSVP may read your calendars and set exact alarms, and nothing else, so it can't send anything from your phone."),
                 new("It draws only when something changes", "That is when an event starts or ends, at midnight, and when your calendar changes. Only while an event shows its time left, it draws every minute."),
                 new("Kotlin, without extra libraries", "It uses the widget system that's part of Android, so the whole app is only about 0.3 MB."),
-            ]),
+            ],
+            PictureNote: null,
+            Example: null),
         NetWorth: new(
             Slug: "networth",
             Name: "NetWorth",
@@ -101,7 +103,8 @@ public static class AppPages
                 new("It never goes online", "The app opens no network connection, and a test fails as soon as its code uses a part of .NET that could."),
                 new("Encrypted on disk", "All data is in one encrypted database. Windows unlocks it when I sign in, and when Windows can't, a recovery key on paper opens it."),
                 new("C#, .NET and Avalonia", "It's compiled ahead of time to machine code, so it starts fast. The screens are made with Avalonia, a toolkit for desktop apps."),
-            ]),
+            ],
+            Example: null),
         WindowsInstallAutomation: new(
             Slug: "windowsinstallautomation",
             Name: "WindowsInstallAutomation",
@@ -139,7 +142,8 @@ public static class AppPages
                 new("Only what is in Windows", "It runs in Windows PowerShell 5.1, which is part of Windows, and gets the apps from winget, the package manager of Windows."),
                 new("You can run it again", "It compares first and only changes what's different, and it remembers your answers from last time."),
                 new("The choices are data", "Apps and settings are in lists, apart from the code, so it's easy to make them your own."),
-            ]),
+            ],
+            PictureNote: null),
         HealthPortal: new(
             Slug: "tnhealthportal",
             Name: "TN.HealthPortal",
@@ -174,7 +178,8 @@ public static class AppPages
             [
                 new("C# from front to back", "Blazor WebAssembly in the browser, an ASP.NET Core API behind it, and SQL Server through Entity Framework."),
                 new("In layers", "The screens, the API, the rules and the data are separate projects, so each can change without the others."),
-            ]),
+            ],
+            Example: null),
         ScreenDimmer: new(
             Slug: "screendimmer",
             Name: "ScreenDimmer",
@@ -200,7 +205,9 @@ public static class AppPages
             [
                 new("A black window per screen", "It covers each of the other screens with a black window that stays on top, and that you don't see in the taskbar or in Alt+Tab."),
                 new("No main window", "The app is an icon in the tray and four small classes in C#, without packages from others."),
-            ]));
+            ],
+            PictureNote: null,
+            Example: null));
 
     private static readonly AppPagesTexts Dutch = new(
         Rsvp: new(
@@ -251,7 +258,9 @@ public static class AppPages
                 new("Geen internettoegang", "RSVP mag je agenda's lezen en exacte alarmen zetten, en verder niks, dus hij kan ook niks vanaf je telefoon versturen."),
                 new("Hij tekent alleen als er iets verandert", "Dus als een afspraak begint of eindigt, om middernacht, en als er iets in je agenda verandert. Alleen zolang er een resterende tijd in beeld staat, tekent hij elke minuut."),
                 new("Kotlin, zonder extra libraries", "Hij gebruikt het widgetsysteem dat al in Android zit, dus de hele app is maar zo'n 0,3 MB."),
-            ]),
+            ],
+            PictureNote: null,
+            Example: null),
         NetWorth: new(
             Slug: "networth",
             Name: "NetWorth",
@@ -291,7 +300,8 @@ public static class AppPages
                 new("Hij gaat nooit online", "De app maakt geen netwerkverbinding, en er is een test die faalt zodra de code een onderdeel van .NET gebruikt dat dat wel zou kunnen."),
                 new("Versleuteld op schijf", "Alle gegevens staan in één versleutelde database. Windows opent hem als ik inlog, en lukt dat een keer niet, dan heb ik nog een herstelsleutel op papier."),
                 new("C#, .NET en Avalonia", "Hij is vooraf gecompileerd naar machinecode, dus hij start snel. De schermen zijn gemaakt met Avalonia, een toolkit voor desktopapps."),
-            ]),
+            ],
+            Example: null),
         WindowsInstallAutomation: new(
             Slug: "windowsinstallautomation",
             Name: "WindowsInstallAutomation",
@@ -329,7 +339,8 @@ public static class AppPages
                 new("Alleen wat al in Windows zit", "Het draait in Windows PowerShell 5.1, dat bij Windows hoort, en haalt de apps bij winget, de package manager van Windows."),
                 new("Je kunt het nog een keer draaien", "Het vergelijkt eerst en verandert alleen wat anders is, en het onthoudt je antwoorden van de vorige keer."),
                 new("De keuzes zijn data", "Apps en instellingen staan in lijsten, los van de code, dus je past ze makkelijk aan je eigen smaak aan."),
-            ]),
+            ],
+            PictureNote: null),
         HealthPortal: new(
             Slug: "tnhealthportal",
             Name: "TN.HealthPortal",
@@ -364,7 +375,8 @@ public static class AppPages
             [
                 new("C# van voor tot achter", "Blazor WebAssembly in de browser, een ASP.NET Core-API erachter, en SQL Server via Entity Framework."),
                 new("In lagen", "De schermen, de API, de regels en de data zijn aparte projecten, dus je kunt het een aanpassen zonder het ander te raken."),
-            ]),
+            ],
+            Example: null),
         ScreenDimmer: new(
             Slug: "screendimmer",
             Name: "ScreenDimmer",
@@ -390,7 +402,9 @@ public static class AppPages
             [
                 new("Eén zwart venster per scherm", "Hij legt over elk van de andere schermen een zwart venster dat bovenop blijft, en dat je niet in de taakbalk of in Alt+Tab ziet."),
                 new("Geen hoofdvenster", "De app is een icoon in de tray en vier kleine classes in C#, zonder packages van anderen."),
-            ]));
+            ],
+            PictureNote: null,
+            Example: null));
 
     /// <summary>The app pages in the language of the page.</summary>
     public static AppPagesTexts For(Language language) => language == Language.Dutch ? Dutch : English;
