@@ -1,19 +1,21 @@
 @page "/"
+@page "/nl"
 
 <PageTitle>@Profile.Name · @Profile.Role</PageTitle>
 
-<PageFrame>
+<CascadingValue Value="Language">
+<PageFrame EnglishPath="/">
     <div class="intro">
-        @foreach (var paragraph in Profile.Introduction)
+        @foreach (var paragraph in _profile.Introduction)
         {
             <p>@paragraph</p>
         }
     </div>
 
     <section>
-        <h2>Apps</h2>
+        <h2>@_texts.Apps</h2>
         <ul class="apps">
-            @foreach (var app in Profile.Apps)
+            @foreach (var app in _profile.Apps)
             {
                 <li class="panel">
                     <CardLink Class="app" Url="@app.Url">
@@ -28,9 +30,9 @@
     </section>
 
     <section>
-        <h2>How I work</h2>
+        <h2>@_texts.HowIWork</h2>
         <ul class="panel rows">
-            @foreach (var story in HowIWork.All)
+            @foreach (var story in _howIWork.All)
             {
                 <li>
                     <CardLink Class="row" Url="@story.Path">
@@ -46,19 +48,19 @@
     </section>
 
     <section>
-        <h2>Experience</h2>
-        <Timeline Entries="Profile.Experience" />
+        <h2>@_texts.Experience</h2>
+        <Timeline Entries="_profile.Experience" />
     </section>
 
     <section>
-        <h2>Education</h2>
-        <Timeline Entries="Profile.Education" />
+        <h2>@_texts.Education</h2>
+        <Timeline Entries="_profile.Education" />
     </section>
 
     <section>
-        <h2>Selected work</h2>
+        <h2>@_texts.SelectedWork</h2>
         <ul class="panel rows">
-            @foreach (var work in Profile.SelectedWork)
+            @foreach (var work in _profile.SelectedWork)
             {
                 <li>
                     <CardLink Class="row" Url="@work.Url">
@@ -88,9 +90,9 @@
     </section>
 
     <section id="contact">
-        <h2>Contact</h2>
+        <h2>@_texts.Contact</h2>
         <div class="panel contact">
-            <img class="photo" src="/@Assets["photo.jpg"]" alt="Portrait of @Profile.Name" width="336" height="336" />
+            <img class="photo" src="/@Assets["photo.jpg"]" alt="@string.Format(CultureInfo.InvariantCulture, _texts.PortraitOf, Profile.Name)" width="336" height="336" />
             <p class="area"><Icon Name="IconName.Pin" Size="20" />@Profile.Area</p>
             @* Razor drops HTML comments, so the two that keep Cloudflare from hiding the address go out as markup. *@
             @((MarkupString)"<!--email_off-->")
@@ -102,11 +104,30 @@
         </div>
     </section>
 </PageFrame>
+</CascadingValue>
 
 @* The nerd version: one more script of the site's own, on the home page besides menu.js. *@
 <script type="module" src="/@Assets["nerd.js"]"></script>
 
 @code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private Language Language => Languages.OfHttpContext(HttpContext);
+
+    private Texts _texts = null!;
+
+    private ProfileTexts _profile = null!;
+
+    private HowIWorkTexts _howIWork = null!;
+
+    protected override void OnInitialized()
+    {
+        _texts = Texts.For(Language);
+        _profile = Profile.For(Language);
+        _howIWork = HowIWork.For(Language);
+    }
+
     // The fingerprinted address of a project's logo in wwwroot/logos.
     private string LogoUrl(string file) => "/" + Assets["logos/" + file];
 }

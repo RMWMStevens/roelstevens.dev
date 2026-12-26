@@ -3,7 +3,7 @@
    arrow buttons to go through the pictures of a row. *@
 <div class="about">
     <section>
-        <h2>What it is</h2>
+        <h2>@Text.WhatItIs</h2>
         <p>@Page.What</p>
     </section>
     <section>
@@ -26,13 +26,13 @@
     @if (Page.PictureNote is not null)
     {
         <div class="headed">
-            <h2>What it does</h2>
+            <h2>@Text.WhatItDoes</h2>
             <p class="tag">@Page.PictureNote</p>
         </div>
     }
     else
     {
-        <h2>What it does</h2>
+        <h2>@Text.WhatItDoes</h2>
     }
     <ul class="features">
         @foreach (var (number, feature) in Page.Features.Index())
@@ -41,7 +41,7 @@
                 <div class="shots">
                     @foreach (var (index, picture) in feature.Pictures.Index())
                     {
-                        <button type="button" class="picture @Shape(picture)" popovertarget="@PopupId(number, index)" aria-label="Show larger: @picture.Alt">
+                        <button type="button" class="picture @Shape(picture)" popovertarget="@PopupId(number, index)" aria-label="@string.Format(CultureInfo.InvariantCulture, Text.ShowLarger, picture.Alt)">
                             <img src="@Address(picture)" alt="" width="@picture.Width" height="@picture.Height" loading="lazy" />
                         </button>
                     }
@@ -58,13 +58,13 @@
 @if (Page.Example is { } example)
 {
     <section>
-        <h2>Try it</h2>
+        <h2>@Text.TryIt</h2>
         <pre class="console"><code><b>@example.Command</b></code><span class="caption">@example.Caption</span></pre>
     </section>
 }
 
 <section>
-    <h2>How it works</h2>
+    <h2>@Text.HowItWorks</h2>
     <ul class="panel how">
         @foreach (var item in Page.How)
         {
@@ -96,16 +96,16 @@
                     @feature.Title
                     @if (size > 1)
                     {
-                        <span class="count">@position of @size</span>
+                        <span class="count">@string.Format(CultureInfo.InvariantCulture, Text.OfTotal, position, size)</span>
                     }
-                    <button type="button" popovertarget="@PopupId(number, index)" popovertargetaction="hide" aria-label="Close" autofocus><Icon Name="IconName.Close" /></button>
+                    <button type="button" popovertarget="@PopupId(number, index)" popovertargetaction="hide" aria-label="@Text.Close" autofocus><Icon Name="IconName.Close" /></button>
                 </div>
                 <img class="@Shape(picture)" src="@Address(picture)" alt="@picture.Alt" width="@picture.Width" height="@picture.Height" loading="lazy" />
             </div>
             @if (size > 1)
             {
-                <button type="button" class="step previous" aria-label="Previous picture" hidden><Icon Name="IconName.Back" /></button>
-                <button type="button" class="step next" aria-label="Next picture" hidden><Icon Name="IconName.Forward" /></button>
+                <button type="button" class="step previous" aria-label="@Text.PreviousPicture" hidden><Icon Name="IconName.Back" /></button>
+                <button type="button" class="step next" aria-label="@Text.NextPicture" hidden><Icon Name="IconName.Forward" /></button>
             }
         </div>
     }
@@ -115,6 +115,11 @@
 <script type="module" src="/@Assets["pictures.js"]"></script>
 
 @code {
+    [CascadingParameter]
+    private Language Language { get; set; }
+
+    private Texts Text => Texts.For(Language);
+
     [Parameter, EditorRequired]
     public AppPage Page { get; set; } = null!;
 

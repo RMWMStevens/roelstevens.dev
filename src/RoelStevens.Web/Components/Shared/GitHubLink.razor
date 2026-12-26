@@ -1,8 +1,13 @@
 @* The icon on a card or row that opens the code. It is a link of its own, placed over the card
    with CSS: a link inside a link is not valid HTML. *@
-<a class="repo" href="@Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab" aria-label="@Name on GitHub"><Icon Name="IconName.GitHub" /></a>
+<a class="repo" href="@Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab" aria-label="@string.Format(CultureInfo.InvariantCulture, Text.OnGitHub, Name)"><Icon Name="IconName.GitHub" /></a>
 
 @code {
+    [CascadingParameter]
+    private Language Language { get; set; }
+
+    private Texts Text => Texts.For(Language);
+
     [Parameter, EditorRequired]
     public string Name { get; set; } = string.Empty;
 

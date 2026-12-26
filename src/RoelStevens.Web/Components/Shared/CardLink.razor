@@ -1,8 +1,8 @@
-@* A card or row is one link with an arrow. A page of this site opens in the same tab, another
-   site in a new one. *@
+@* A card or row is one link with an arrow. A page of this site opens in the same tab, in the
+   language of the page; another site in a new one. *@
 @if (Url.StartsWith('/'))
 {
-    <a class="@Class" href="@Url">
+    <a class="@Class" href="@Languages.PathIn(Language, Url)">
         @ChildContent
         <Icon Name="IconName.Forward" Class="arrow" />
     </a>
@@ -16,6 +16,9 @@ else
 }
 
 @code {
+    [CascadingParameter]
+    private Language Language { get; set; }
+
     [Parameter, EditorRequired]
     public string Url { get; set; } = string.Empty;
 

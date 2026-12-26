@@ -15,7 +15,7 @@ public sealed partial class ProjectRegistry
     /// Returns the slugs that would clash with the site's own routes.
     /// </summary>
     public static IReadOnlySet<string> ReservedSlugs { get; } =
-        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ai", "api", "error", "health", "not-found", "openapi", "principles" };
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ai", "api", "error", "health", "nl", "not-found", "openapi", "principles" };
 
     private readonly Dictionary<string, IProjectModule> _modulesBySlug = new(StringComparer.OrdinalIgnoreCase);
 

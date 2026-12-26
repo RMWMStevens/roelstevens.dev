@@ -1,10 +1,12 @@
 @page "/principles"
+@page "/nl/principes"
 
-<StoryView Page="HowIWork.Principles">
+<CascadingValue Value="Language">
+<StoryView Page="HowIWork.For(Language).Principles">
     <section>
-        <h2>@HowIWork.NeverHeading</h2>
+        <h2>@HowIWork.For(Language).NeverHeading</h2>
         <ul class="never">
-            @foreach (var never in HowIWork.Never)
+            @foreach (var never in HowIWork.For(Language).Never)
             {
                 <li class="panel">
                     <h3>@never.Title</h3>
@@ -12,6 +14,14 @@
                 </li>
             }
         </ul>
-        <p class="panel notice">@HowIWork.NeverNote</p>
+        <p class="panel notice">@HowIWork.For(Language).NeverNote</p>
     </section>
 </StoryView>
+</CascadingValue>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private Language Language => Languages.OfHttpContext(HttpContext);
+}
