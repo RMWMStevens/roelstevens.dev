@@ -16,8 +16,8 @@ public static class AppPages
         Name: "RSVP",
         Logo: "rsvp.svg",
         GitHub: "https://github.com/RMWMStevens/RSVP",
-        What: "An Android widget that puts your calendar on the home screen: today, the days after it, and how much time is left of what is on now. You choose which calendars it shows, how many days, and how it looks. A tap on an event opens it in your calendar app.",
-        Why: "I want to see my own appointments at a glance, and not every calendar I can open. For years I used another widget for that. It gave me the idea for this one, which I wrote from scratch, so that I can keep it working and make it look the way I like.",
+        What: "An Android widget that puts your calendar on the home screen: today, the days after it, and how much time is left of what's on now. You choose which calendars it shows, how many days, and how it looks. Tap an event and it opens in your calendar app.",
+        Why: "I want to see my own appointments at a glance, and not every calendar I can open. For years I used another widget for that, which gave me the idea for this one. I wrote it from scratch, so I can keep it working and make it look the way I like.",
         Facts:
         [
             new("Runs on", "Android 12 or newer"),
@@ -28,20 +28,20 @@ public static class AppPages
         [
             new(
                 "Today and the days after it",
-                "The widget lists today and the next two weeks, or fewer days, or more. Tap an event to open it.",
+                "The widget lists today and the next two weeks, but you can make that fewer days, or more. Tap an event to open it.",
                 [new("events-synth.webp", "The widget in the Synth look: a list of events for today and tomorrow, one of them with 1h15m left", 720, 1060)]),
             new(
                 "Settings on top of the widget",
-                "Each widget has its own settings, and a change shows at once. Labels such as \"me\" and \"work\" filter the list with one tap.",
+                "Each widget has its own settings, and you see a change at once. Labels such as \"me\" and \"work\" filter the list with one tap.",
                 [new("edit-look.webp", "The settings panel below the widget, with the eight looks and the background slider", 720, 1531)]),
             new(
                 "From one row to the whole screen",
-                "The list fits itself to the size you give it. A second widget shows only today, one line per event.",
+                "The list fits itself to the size you give it. If you only care about today, a second widget shows just that, one line per event.",
                 [new("sizes.webp", "Small and narrow versions of the widget next to each other", 720, 1478)]),
             // The pictures are in the order of the names in the text.
             new(
                 "Eight looks",
-                "Synth, Clean, Classic, Sunset, Ticket, Board, Material and Metro. The background goes from solid to see-through.",
+                "Synth, Clean, Classic, Sunset, Ticket, Board, Material and Metro, because picking one was too hard. The background goes from solid to see-through.",
                 [
                     new("events-synth.webp", "The Synth look: cards with a glowing border", 720, 1060),
                     new("events-clean.webp", "The Clean look: Synth without the bright line", 720, 1060),
@@ -56,7 +56,7 @@ public static class AppPages
         How:
         [
             new("No internet access", "RSVP may read your calendars and set exact alarms, and nothing else, so it can't send anything from your phone."),
-            new("It draws only when something changes", "When an event starts or ends, at midnight, and when your calendar changes. Only while an event shows its time left, it draws every minute."),
+            new("It draws only when something changes", "That is when an event starts or ends, at midnight, and when your calendar changes. Only while an event shows its time left, it draws every minute."),
             new("Kotlin, without extra libraries", "It uses the widget system that's part of Android, so the whole app is only about 0.3 MB."),
         ]);
 
@@ -82,22 +82,22 @@ public static class AppPages
                 [new("overview.webp", "The Overview screen, with the net worth per month in a chart", 3360, 2026)]),
             new(
                 "Where the money goes",
-                "Spending per category, next to the 12 months before, with the payments behind each number.",
+                "Spending per category, next to the 12 months before. The payments behind each number are there too, so \"where did it all go\" has an answer.",
                 [new("spending.webp", "The Spending screen, with an amount per category", 3360, 2610)]),
             new(
                 "Fixed costs, found by the app",
-                "It finds the payments that come back, adds them up per month and per year, and points out when a price went up.",
+                "It finds the payments that come back, adds them up per month and per year, and points out when a price went up. Companies tend to be a bit quiet about that last part.",
                 [new("fixed-costs.webp", "The Fixed costs screen, with the cost per month and per year", 3360, 2020)]),
             new(
                 "Rules sort the payments",
-                "Each payment says why it is in its category. A correction counts for one payment, or for everything from that shop.",
+                "Each payment says why it's in its category. If that's wrong you correct it, for one payment or for everything from that shop.",
                 [new("transactions.webp", "The Transactions screen, with a category for each payment", 3360, 2020)]),
         ],
         How:
         [
-            new("It never goes online", "The app opens no network connection. A test fails as soon as its code uses a part of .NET that could."),
-            new("Encrypted on disk", "All data is in one encrypted database. Windows unlocks it when I sign in, and a recovery key on paper opens it when Windows can't."),
-            new("C#, .NET and Avalonia", "Compiled ahead of time to machine code, so it starts fast. The screens are made with Avalonia, a toolkit for desktop apps."),
+            new("It never goes online", "The app opens no network connection, and a test fails as soon as its code uses a part of .NET that could."),
+            new("Encrypted on disk", "All data is in one encrypted database. Windows unlocks it when I sign in, and when Windows can't, a recovery key on paper opens it."),
+            new("C#, .NET and Avalonia", "It's compiled ahead of time to machine code, so it starts fast. The screens are made with Avalonia, a toolkit for desktop apps."),
         ]);
 
     public static AppPage WindowsInstallAutomation { get; } = new(
@@ -105,7 +105,7 @@ public static class AppPages
         Name: "WindowsInstallAutomation",
         Logo: "windows-install-automation.svg",
         GitHub: "https://github.com/RMWMStevens/WindowsInstallAutomation",
-        What: "A script that sets up a fresh Windows PC. It installs the apps you pick, removes the ones you never asked for, and applies settings. It asks its questions first and then runs by itself.",
+        What: "A script that sets up a fresh Windows PC. It installs the apps you pick, removes the ones you never asked for, and applies settings. It asks its questions first and then runs by itself, so you can go and get a coffee.",
         Why: "Setting up a PC by hand is a lot of clicking, and a Windows update will happily bring back what you just removed. With this script it goes the same way every time, and I run it again when something has come back. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
         Facts:
         [
@@ -117,15 +117,15 @@ public static class AppPages
         [
             new(
                 "Pick your apps",
-                "A menu of apps in groups. Pick them by number, by range or a whole group at once, and the script installs them.",
+                "The apps are in a menu, in groups. Pick them by number, by range or a whole group at once, and the script installs them.",
                 [new("app-menu.webp", "The app menu in PowerShell, with numbered apps in groups", 1500, 1269)]),
             new(
                 "You decide what changes",
-                "Apps to remove, general settings, privacy, and my own taste: each is a question. The general ones default to yes, my taste to no.",
+                "Apps to remove, general settings, privacy, and my own taste: each is a question. The general ones default to yes and my taste defaults to no, which is probably for the best.",
                 [new("questions.webp", "The questions of the script, with their answers", 1500, 1089)]),
             new(
                 "Try it without changing anything",
-                "A dry run says what would change and changes nothing. A real run makes a restore point first, and the script can put its settings back.",
+                "A dry run says what would change and changes nothing. A real run makes a restore point first, and the script can also put its settings back.",
                 [new("dry-run.webp", "A dry run that lists what the script would change", 1500, 1119)]),
         ],
         Example: new(
@@ -133,7 +133,7 @@ public static class AppPages
             "& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -WhatIf"),
         How:
         [
-            new("Only what is in Windows", "It runs in Windows PowerShell 5.1, which is part of Windows. Apps come from winget, the package manager of Windows."),
+            new("Only what is in Windows", "It runs in Windows PowerShell 5.1, which is part of Windows, and gets the apps from winget, the package manager of Windows."),
             new("You can run it again", "It compares first and only changes what's different, and it remembers your answers from last time."),
             new("The choices are data", "Apps and settings are in lists, apart from the code, so it's easy to make them your own."),
         ]);
@@ -145,7 +145,7 @@ public static class AppPages
         GitHub: "https://github.com/RMWMStevens/TN.HealthPortal",
         What: "A web portal for Topigs Norsvin, a pig breeding company. It keeps the health information of farms in one place: disease status, and the protocols for vaccination and deworming. Vets look up farms and add to protocols.",
         WhyHeading: "Why we made it",
-        Why: "Health information is only useful when everyone writes it down the same way. The portal puts it in one standard form, so a vet and an analyst read the same thing in it. Two of us built it as a school project at HAN.",
+        Why: "Health information is only useful when everyone writes it down the same way, and that rarely happens by itself. The portal puts it in one standard form, so a vet and an analyst read the same thing in it. Two of us built it as a school project at HAN.",
         Facts:
         [
             new("Runs in", "The browser"),
@@ -161,11 +161,11 @@ public static class AppPages
                 [new("farm-list.webp", "A list of twelve made-up farms", 1920, 1179)]),
             new(
                 "One page per farm",
-                "Address, kinds of production, disease status and history in the same place for every farm, with a health report as PDF.",
+                "Address, kinds of production, disease status and history are in the same place for every farm, and there's a health report as PDF.",
                 [new("farm.webp", "The page of one farm, with its disease status", 1920, 1185)]),
             new(
                 "Protocols in one form",
-                "Vaccination and deworming plans have the same columns everywhere, and a vet adds a line with a known or a new product.",
+                "Vaccination and deworming plans have the same columns everywhere, and a vet adds a line with a known product or a new one.",
                 [new("vaccination-protocol.webp", "The vaccination protocol of a farm as a table", 1920, 1067)]),
         ],
         How:
@@ -179,8 +179,8 @@ public static class AppPages
         Name: "ScreenDimmer",
         Logo: "screendimmer.svg",
         GitHub: "https://github.com/RMWMStevens/ScreenDimmer",
-        What: "A small tray app for people with more than one screen. One double-click turns every screen but the main one black, and another one brings them back. The screens stay on, so your windows stay where they are. Good for a film or a game in the dark.",
-        Why: "For years I used DisplayFusion for only this. It can do much more, and I had to switch all of that off, on every PC and for every Windows user. So I wrote an app that does this one thing, and uses very little memory.",
+        What: "A small tray app for people with more than one screen. Double-click it and every screen but the main one goes black, double-click again and they're back. The screens stay on, so your windows stay where they are. Good for a film or a game in the dark.",
+        Why: "For years I used DisplayFusion for only this. It can do much more, so I had to switch all of that off, on every PC and for every Windows user. In the end I wrote an app that does this one thing, and uses very little memory.",
         Facts:
         [
             new("Runs on", "Windows"),
@@ -191,12 +191,12 @@ public static class AppPages
         [
             new(
                 "Only your main screen is left",
-                "Double-click the icon in the tray, or press Ctrl and the decimal point of the number pad. Put the app in the Startup folder to start it with Windows.",
+                "Double-click the icon in the tray, or press Ctrl and the decimal point of the number pad. Put the app in the Startup folder if you want it to start with Windows.",
                 [new("before-after.svg", "Drawing: two screens that are both on, and the same two screens with the second one black", 960, 220)]),
         ],
         How:
         [
-            new("A black window per screen", "It covers a screen with a black window that stays on top, and that you don't see in the taskbar or in Alt+Tab."),
+            new("A black window per screen", "It covers each of the other screens with a black window that stays on top, and that you don't see in the taskbar or in Alt+Tab."),
             new("No main window", "The app is an icon in the tray and four small classes in C#, without packages from others."),
         ]);
 

@@ -16,7 +16,7 @@ Only Roel's decisions are recorded. "Recommendation accepted under Roel's auto m
 
 ## Pages and links
 
-Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decision. There is one file per topic: a later decision goes into the same page, with its own date. This page stays at or under 10,000 bytes.
+Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decision. There is one file per topic: a later decision goes into the same page, with its own date. This page stays at or under 15,000 bytes.
 
 A link to another record has its number, its page title and the anchor of its heading.
 
@@ -39,3 +39,4 @@ When a later record replaces one, the old record gets a line `**Replaced by** {l
 | [20261225-ai-and-principles.md](20261225-ai-and-principles.md) | The pages about how he builds with AI and about his principles |
 | [20261225-top-nav-bar.md](20261225-top-nav-bar.md) | The bar at the top of every page, the header around it and the look of the nerd version's hint |
 | [20261226-readme-style.md](20261226-readme-style.md) | The style of the READMEs: his own words, every fact kept |
+| [20261226-decision-records.md](20261226-decision-records.md) | The decision record pages themselves: their size limit |
