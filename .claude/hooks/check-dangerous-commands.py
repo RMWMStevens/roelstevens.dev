@@ -75,6 +75,7 @@ POWERSHELL_VALUE_OPTIONS = {"-executionpolicy", "-exec", "-ex", "-ep", "-windows
                             "-outputformat", "-version", "-v", "-psconsolefile", "-configurationname",
                             "-encodedcommand", "-enc", "-e"}
 POWERSHELL_REMOTE_PARAMETERS = {"-computername", "-hostname", "-session", "-tosession", "-fromsession", "-cn"}
+CHANGE_DIRECTORY_COMMANDS = {"cd", "set-location", "sl", "pushd", "chdir"}
 RECURSIVE_DELETE_COMMANDS = {"rm", "remove-item", "ri", "rmdir", "rd", "del", "erase"}
 
 
@@ -172,7 +173,10 @@ def expanded_text_commands(command: str, posix: bool) -> list[str]:
 
 
 def substitutions(text: str, posix: bool) -> list[str]:
-    """Returns the commands inside `$(...)` and, for Bash, backticks. Single-quoted text and comments run nothing."""
+    """
+    Returns the commands inside `$(...)` and, for Bash, backticks. Single-quoted text and comments run nothing.
+    For Bash, `split_segments` already splits a `$(...)` outside quotes, so this returns only one in double quotes.
+    """
     escape = "\\" if posix else "`"
     found: list[str] = []
     in_double_quotes = False
@@ -191,7 +195,7 @@ def substitutions(text: str, posix: bool) -> list[str]:
                 and (posix or not text.startswith("#>", index))):
             end = text.find("\n", index)
             index = len(text) if end == -1 else end
-        elif text.startswith("$(", index):
+        elif text.startswith("$(", index) and (in_double_quotes or not posix):
             end = closing_bracket(text, index + 2)
             found.append(text[index + 2:end])
             index = end
@@ -205,7 +209,10 @@ def substitutions(text: str, posix: bool) -> list[str]:
 
 
 def split_segments(command: str, posix: bool) -> list[list[str]]:
-    """Splits a command line into simple commands, each a list of tokens without redirections."""
+    """
+    Splits a command line into simple commands, each a list of tokens without redirections.
+    For Bash, `["("]` and `[")"]` stand between them where a subshell starts and ends.
+    """
     text = without_quoted_text_blocks(command, posix).replace("\n", " ; ")
     punctuation = BASH_PUNCTUATION if posix else POWERSHELL_PUNCTUATION
     try:
@@ -219,6 +226,8 @@ def split_segments(command: str, posix: bool) -> list[list[str]]:
         if token and set(token) <= set(punctuation):
             skip_redirect_target = bool(set(token) & set("<>")) and not set(token) & set(";(){}")
             if not skip_redirect_target:
+                if posix:
+                    segments += [[bracket] for bracket in token if bracket in "()"]
                 segments.append([])
             elif segments[-1] and segments[-1][-1].isdigit():
                 segments[-1].pop()
@@ -515,7 +524,7 @@ def check_segment(tokens: list[str], repo_dir: str | None, command: str) -> tupl
 
     name, args = command_name(tokens[0]), tokens[1:]
 
-    if name in ("cd", "set-location", "sl", "pushd", "chdir") and args:
+    if name in CHANGE_DIRECTORY_COMMANDS and args:
         return None, to_native_path(args[-1].strip("\"'"))
     if name == "git":
         return check_git(tokens, repo_dir, command), repo_dir
@@ -578,13 +587,26 @@ def find_violations(command: str, posix: bool, repo_dir: str | None, full_comman
     """Checks each simple command, and the commands that run inside another one."""
     violations = []
     segment_dir = repo_dir
+    last_dir = repo_dir
+    outer_dirs: list[str | None] = []
     try:
         segments = split_segments(command, posix)
     except ValueError:
         # An unreadable inner command must not drop what the outer one holds.
         segments = []
+    # A `)` in a `case` pattern, quotes or a comment ends no subshell. When the brackets don't pair up, every `cd` stays.
+    is_balanced = segments.count(["("]) == segments.count([")"])
     for tokens in segments:
+        # A `cd` in a Bash subshell ends with it.
+        if tokens == ["("]:
+            outer_dirs.append(segment_dir)
+            continue
+        if tokens == [")"]:
+            segment_dir = outer_dirs.pop() if outer_dirs and is_balanced else segment_dir
+            continue
         violation, segment_dir = check_segment(tokens, segment_dir, full_command)
+        if command_name("".join(strip_prefixes(tokens)[:1])) in CHANGE_DIRECTORY_COMMANDS:
+            last_dir = segment_dir
         if violation:
             violations.append(violation)
         nested = nested_command(tokens, posix)
@@ -593,9 +615,10 @@ def find_violations(command: str, posix: bool, repo_dir: str | None, full_comman
 
     inner_commands = substitutions(without_quoted_text_blocks(command, posix), posix)
     inner_commands += expanded_text_commands(command, posix)
-    # Uses the folder the line ends in: the usual form is `cd <repo> && ... $(...)`.
+    # Uses the folder of the last `cd`, also one in a subshell: the usual forms are `cd <repo> && ... $(...)` and
+    # `(cd <repo> && ... $(...))`.
     for inner in inner_commands:
-        violations += find_violations(inner, posix, segment_dir, full_command)
+        violations += find_violations(inner, posix, last_dir, full_command)
     return violations
 
 

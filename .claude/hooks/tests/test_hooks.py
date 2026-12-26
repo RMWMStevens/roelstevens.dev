@@ -326,6 +326,48 @@ class DangerousCommandsTests(HookTestCase):
             to_main = f'cd "{on_main.replace(os.sep, "/")}" && echo "$(git push)"'
             self.assertAllows(shell(to_feature, cwd=on_main), cwd=on_main)
             self.assertBlocks(shell(to_main, cwd=on_feature), cwd=on_feature)
+            # Also when a command in another folder holds a `$(...)` too.
+            main, feature = (f'"{folder.replace(os.sep, "/")}"' for folder in (on_main, on_feature))
+            for sha in ('sha="$(git rev-parse HEAD)"', "sha=$(git rev-parse HEAD)", "n=$((n+1))",
+                        'sha="$(git rev-parse HEAD)"; a=(x y)'):
+                with self.subTest(sha=sha):
+                    self.assertAllows(shell(f'{sha}; cd {feature} && out="$(git push)"', cwd=on_main), cwd=on_main)
+                    in_text = f"{sha}; cd {main}; cat <<EOF\n$(git push)\nEOF"
+                    self.assertBlocks(shell(in_text, cwd=on_feature), cwd=on_feature)
+
+    def test_a_cd_in_a_subshell_ends_with_it(self):
+        with tempfile.TemporaryDirectory() as on_main, tempfile.TemporaryDirectory() as on_feature:
+            self._init_repo(on_main)
+            self._init_repo(on_feature)
+            subprocess.run(["git", "switch", "-q", "-c", "feature/x"], cwd=on_feature, check=True)
+            main, feature = (f'"{folder.replace(os.sep, "/")}"' for folder in (on_main, on_feature))
+            for command in (
+                f"( cd {main} && git status ) && git push",
+                f"(cd {main}; (cd {main}; ls)); git push",
+                f"x=$(cd {main} && git rev-parse HEAD); git push",
+                f"(cd {main} && git status); out=$(git push 2>&1)",
+            ):
+                with self.subTest(command=command):
+                    self.assertAllows(shell(command, cwd=on_feature), cwd=on_feature)
+            for command in (
+                f'(cd {main} && out="$(git push 2>&1)"; echo "$out")',
+                f"(cd {main} && echo `git push`)",
+                f"(cd {main} && out=$(git push))",
+                f'(cd {main} && out=$(echo "$(git push)"))',
+                f'echo "==="; (cd {main} && out="$(git push)")',
+                f'x="$(date)"; (true); cd {main}; cat <<< "$(git push)"',
+                f"(cd {feature}; ls); cd {main}; out=\"$(git push)\"",
+                f'(cd {main}; case "$x" in a) echo hi;; esac; git push)',
+                f'(cd {main}; grep -c ")" f; git push)',
+            ):
+                with self.subTest(command=command):
+                    self.assertBlocks(shell(command, cwd=on_feature), cwd=on_feature)
+            self.assertAllows(shell(f'( cd {feature} && out="$(git push)" )', cwd=on_main), cwd=on_main)
+            self.assertBlocks(shell(f"(cd {feature} && git status); git push", cwd=on_main), cwd=on_main)
+            self.assertBlocks(shell(f"(cd {main} && git push)", cwd=on_feature), cwd=on_feature)
+            self.assertBlocks(shell(f"cd {main}; (cd {feature}; ls); git push", cwd=on_feature), cwd=on_feature)
+            # PowerShell brackets start no subshell, so the `cd` stays.
+            self.assertBlocks(shell(f"(cd {main}); git push", "PowerShell", cwd=on_feature), cwd=on_feature)
 
     def test_unreadable_inner_command_keeps_the_outer_block(self):
         self.assertBlocks(shell("ssh deploy@example.test; bash -c 'echo \\'"))
