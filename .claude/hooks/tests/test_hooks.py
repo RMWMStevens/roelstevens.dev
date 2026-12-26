@@ -327,6 +327,25 @@ class DangerousCommandsTests(HookTestCase):
             self.assertAllows(shell(to_feature, cwd=on_main), cwd=on_main)
             self.assertBlocks(shell(to_main, cwd=on_feature), cwd=on_feature)
 
+    def test_a_cd_in_a_subshell_ends_with_it(self):
+        with tempfile.TemporaryDirectory() as on_main, tempfile.TemporaryDirectory() as on_feature:
+            self._init_repo(on_main)
+            self._init_repo(on_feature)
+            subprocess.run(["git", "switch", "-q", "-c", "feature/x"], cwd=on_feature, check=True)
+            main, feature = (f'"{folder.replace(os.sep, "/")}"' for folder in (on_main, on_feature))
+            for command in (
+                f"( cd {main} && git status ) && git push",
+                f"(cd {main}; (cd {main}; ls)); git push",
+                f"x=$(cd {main} && git rev-parse HEAD); git push",
+            ):
+                with self.subTest(command=command):
+                    self.assertAllows(shell(command, cwd=on_feature), cwd=on_feature)
+            self.assertBlocks(shell(f"(cd {feature} && git status); git push", cwd=on_main), cwd=on_main)
+            self.assertBlocks(shell(f"(cd {main} && git push)", cwd=on_feature), cwd=on_feature)
+            self.assertBlocks(shell(f"cd {main}; (cd {feature}; ls); git push", cwd=on_feature), cwd=on_feature)
+            # PowerShell brackets start no subshell, so the `cd` stays.
+            self.assertBlocks(shell(f"(cd {main}); git push", "PowerShell", cwd=on_feature), cwd=on_feature)
+
     def test_unreadable_inner_command_keeps_the_outer_block(self):
         self.assertBlocks(shell("ssh deploy@example.test; bash -c 'echo \\'"))
 

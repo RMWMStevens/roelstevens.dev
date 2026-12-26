@@ -205,7 +205,10 @@ def substitutions(text: str, posix: bool) -> list[str]:
 
 
 def split_segments(command: str, posix: bool) -> list[list[str]]:
-    """Splits a command line into simple commands, each a list of tokens without redirections."""
+    """
+    Splits a command line into simple commands, each a list of tokens without redirections.
+    For Bash, `["("]` and `[")"]` stand between them where a subshell starts and ends.
+    """
     text = without_quoted_text_blocks(command, posix).replace("\n", " ; ")
     punctuation = BASH_PUNCTUATION if posix else POWERSHELL_PUNCTUATION
     try:
@@ -219,6 +222,8 @@ def split_segments(command: str, posix: bool) -> list[list[str]]:
         if token and set(token) <= set(punctuation):
             skip_redirect_target = bool(set(token) & set("<>")) and not set(token) & set(";(){}")
             if not skip_redirect_target:
+                if posix:
+                    segments += [[bracket] for bracket in token if bracket in "()"]
                 segments.append([])
             elif segments[-1] and segments[-1][-1].isdigit():
                 segments[-1].pop()
@@ -578,12 +583,20 @@ def find_violations(command: str, posix: bool, repo_dir: str | None, full_comman
     """Checks each simple command, and the commands that run inside another one."""
     violations = []
     segment_dir = repo_dir
+    outer_dirs: list[str | None] = []
     try:
         segments = split_segments(command, posix)
     except ValueError:
         # An unreadable inner command must not drop what the outer one holds.
         segments = []
     for tokens in segments:
+        # A `cd` in a Bash subshell ends with it.
+        if tokens == ["("]:
+            outer_dirs.append(segment_dir)
+            continue
+        if tokens == [")"]:
+            segment_dir = outer_dirs.pop() if outer_dirs else segment_dir
+            continue
         violation, segment_dir = check_segment(tokens, segment_dir, full_command)
         if violation:
             violations.append(violation)
