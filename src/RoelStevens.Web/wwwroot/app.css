@@ -389,6 +389,13 @@ dl {
     .nav .menu {
         top: calc(anchor(bottom) + 0.5rem);
     }
+
+    /* The narrow list starts at its button: at the right edge it would not reach a button that
+       stands at the left. */
+    #hardware-menu {
+        right: auto;
+        left: clamp(var(--side), anchor(left), 100% - var(--side) - 22rem);
+    }
 }
 
 /* The hardware list has two items: narrower, and one below the other. */
@@ -478,7 +485,8 @@ dl {
     color: var(--accent);
 }
 
-/* A browser without popovers cannot open the list. The apps are on the home page too. */
+/* A browser without popovers cannot open the lists. The apps are on the home page too; the
+   hardware pages are then only at their own address. */
 @supports not selector(:popover-open) {
     .nav .menu,
     .nav .opener {

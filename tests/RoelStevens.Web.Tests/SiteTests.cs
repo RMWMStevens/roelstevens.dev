@@ -314,7 +314,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Contains($"<title>{title} · {Profile.Name}</title>", html, StringComparison.Ordinal);
     }
 
-    // The site describes each app as it will be, never what is missing.
+    // The site describes each app as it will be, never what is missing. Only the hardware pages
+    // say "Coming later", also in the bar, until their texts are ready.
     [Theory]
     [InlineData("/")]
     [InlineData("/hello")]
@@ -763,7 +764,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl/gone", 13)]
     public async Task Links_ToOtherSites_OpenInANewTab(string path, int sameTab)
     {
-        // Every page has the profile links in its footer, and RSipe in the list of the bar. The home
+        // Every page has the profile links in its footer, and RSipe in the list of the apps. The home
         // page has the profile links in the header and Contact too, plus RSipe's card and a GitHub
         // icon per app. An app page has one GitHub button, and one more for its latest release when
         // it has one; a project page's OpenAPI link stays in the same tab, like every link within

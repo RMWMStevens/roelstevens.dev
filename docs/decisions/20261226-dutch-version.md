@@ -37,6 +37,8 @@ Source: the design of the Dutch version, with Roel's answers. Date: 2026-12-26. 
 
 **Why:** no reason given. **Undo:** hard once people share the links.
 
+The hardware pages also have Dutch words, `/nl/hardware/geschiedenis` and `/nl/hardware/efficientie`: the autopilot's choice (2026-12-27), not a decision of Roel's.
+
 ## 4. Which screenshots do the Dutch app pages show?
 
 **Decision:** Dutch ones for NetWorth, the only app there with Dutch screens; English ones for the rest (Roel, 2026-12-26).

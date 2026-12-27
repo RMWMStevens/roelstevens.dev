@@ -20,7 +20,7 @@ Source: the "Hardware" list in the bar and its two pages (2026-12-27); only Roel
 - **"Coming later" (chosen):** the pages are live but hold no text yet.
 - First texts from facts Roel fills in (the advice): content at once, but he has no time for a review now.
 
-**Why:** "I don't want to publish the page with these placeholders and don't have time for a full review/write-up right now". It is an exception to the site's "no coming soon" wording, which is about the apps. **Undo:** easy.
+**Why:** "I don't want to publish the page with these placeholders and don't have time for a full review/write-up right now". It is an exception to [record 9, App pages](20261225-app-pages.md#9-may-the-site-say-that-something-is-unfinished), which is about the apps. **Undo:** easy.
 
 ## 3. What will the History page be about?
 

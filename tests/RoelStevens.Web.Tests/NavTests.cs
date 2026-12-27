@@ -216,11 +216,11 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Matches("<main id=\"content\" class=\"inner\">\\s*<div class=\"title\">(?:(?!</div>).)*?<h1>", Regex.Replace(html, "\\s+", " "));
     }
 
-    // The items of the home page's list: one for every app, so a check on each of them checks all.
+    // The items of the home page's list of the apps: one for every app, so a check on each of them checks all.
     private async Task<List<string>> GetListAsync(string path = "/")
     {
         var header = await GetHeaderAsync(path);
-        var list = Regex.Match(header, "<div class=\"menu\"[^>]*>(?<list>.*?)</div>", RegexOptions.Singleline).Groups["list"].Value;
+        var list = Regex.Match(header, "<div class=\"menu\" id=\"apps-menu\"[^>]*>(?<list>.*?)</div>", RegexOptions.Singleline).Groups["list"].Value;
         var items = Regex.Matches(list, "<a [^>]*>.*?</a>", RegexOptions.Singleline).Select(match => match.Value).ToList();
         Assert.Equal(Listed.Count, items.Count);
         return items;
