@@ -18,6 +18,5 @@ public enum IconName
     Key,
     LinkedIn,
     Mail,
-    Person,
     Pin,
 }

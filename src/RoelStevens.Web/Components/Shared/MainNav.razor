@@ -6,7 +6,7 @@
 <nav class="nav" aria-label="@Text.Main">
     <ul>
         <li>
-            <button type="button" class="opener" popovertarget="apps-menu" aria-current="@(Items.Any(item => IsHere(Href(item.Url))) ? "true" : null)">@Text.AppsAndProjects<Icon Name="IconName.Down" Size="18" Class="down" /></button>
+            <button type="button" class="opener" popovertarget="apps-menu" aria-current="@(Items.Any(item => IsHere(Href(item.Url))) ? "true" : null)">@Text.Apps<Icon Name="IconName.Down" Size="18" Class="down" /></button>
             <div class="menu" id="apps-menu" popover>
                 <ul>
                     @foreach (var item in Items)
@@ -48,7 +48,7 @@
 
     private Texts Text => Texts.For(Language);
 
-    // The apps of the home page, in its order: my own apps, then the selected work.
+    // The apps of the home page, in its order: my apps and tools, then the previous work.
     private IReadOnlyList<(string Name, string Line, string Url, string? Logo, IconName? Icon)> Items =>
     [
         .. Profile.For(Language).Apps.Select(app => (app.Name, app.Line, app.Url, (string?)app.Logo, (IconName?)null)),

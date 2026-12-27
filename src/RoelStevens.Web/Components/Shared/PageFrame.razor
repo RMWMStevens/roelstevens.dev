@@ -30,7 +30,6 @@
                 <div class="tools">
                     <ul class="links">
                         <ProfileLinks />
-                        @ContactLink
                         @LanguageSwitch
                     </ul>
                     <MainNav />
@@ -45,10 +44,12 @@
                     <span class="name">@Profile.Name</span>
                 </a>
                 <MainNav />
-                <ul class="links">
-                    @ContactLink
-                    @LanguageSwitch
-                </ul>
+                @if (LanguageSwitch is { } language)
+                {
+                    <ul class="links">
+                        @language
+                    </ul>
+                }
             </div>
         }
     </div>
@@ -137,11 +138,6 @@
 
     [Parameter, EditorRequired]
     public RenderFragment? ChildContent { get; set; }
-
-    // The button to the Contact section of the home page, an item of a "links" list.
-    private RenderFragment ContactLink =>
-        @<li><a href="@Languages.PathIn(Language, "/#contact")"><Icon Name="IconName.Person" Size="20" /><span class="label">@Text.Contact</span></a></li>
-    ;
 
     // The button to the other language, unless this page has no version there (an API page).
     private RenderFragment? LanguageSwitch =>

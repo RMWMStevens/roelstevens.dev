@@ -621,8 +621,12 @@ function box(title, arrow, lines, width, height) {
     while (content.length < height) {
         content.push([]);
     }
+    // A name that leaves no room for the whole top edge gets a shorter one.
+    const short = title.length + arrow.length + 9 > width;
+    const [start, tail, end] = short ? ['+[ ', arrow.trim(), '+'] : ['+--[ ', arrow, '-+'];
+    const dashes = '-'.repeat(Math.max(0, width - start.length - title.length - 2 - tail.length - end.length));
     return [
-        [['+--[ ', 'edge'], [title, 'strong'], [` ]${'-'.repeat(Math.max(0, width - title.length - arrow.length - 9))}`, 'edge'], [arrow, 'threat'], ['-+', 'edge']],
+        [[start, 'edge'], [title, 'strong'], [` ]${dashes}`, 'edge'], [tail, 'threat'], [end, 'edge']],
         ...content.map(line => [['| ', 'edge'], ...pad(line, inner), [' |', 'edge']]),
         [[`+${'-'.repeat(width - 2)}+`, 'edge']],
     ];
@@ -653,8 +657,8 @@ function headerLines(cols) {
     const text = [
         ...set.name.split('\n').slice(1).map(line => [[line, 'strong']]),
         [], [[read(home, '.role'), '']],
-        // Without Contact and the language button: the nerd version's header shows the links to other sites.
-        [], ...buttons(home.querySelectorAll('.links a:not([href$="#contact"], .language)'), 34),
+        // Without the language button: the nerd version's header shows the links to other sites.
+        [], ...buttons(home.querySelectorAll('.links a:not(.language)'), 34),
     ];
     if (!wide) {
         return [...logo, [], ...text];
@@ -666,7 +670,7 @@ function headerLines(cols) {
 const sectionLines = {
     '.app'(apps, cols) {
         // At most three boxes next to each other, as on the page: with more, a box gets too narrow to read.
-        const side = cols >= 90, width = side ? Math.floor((cols - 4) / 3) : cols;
+        const side = cols >= 100, width = side ? Math.floor((cols - 4) / 3) : cols;
         const content = apps.map(app => paragraph(read(app, 'p'), width - 4));
         const height = side ? Math.max(...content.map(lines => lines.length)) : 0;
         const boxes = apps.map((app, i) => {

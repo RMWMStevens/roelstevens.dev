@@ -15,6 +15,7 @@ public sealed record ProfileTexts(
     OwnApp App2,
     OwnApp App3,
     OwnApp App4,
+    OwnApp App5,
     TimelineEntry Job1,
     TimelineEntry Job2,
     TimelineEntry Job3,
@@ -23,19 +24,18 @@ public sealed record ProfileTexts(
     TimelineEntry School2,
     SelectedWork Work1,
     SelectedWork Work2,
-    SelectedWork Work3,
     ExternalLink GitHub,
     ExternalLink LinkedIn)
 {
     public IReadOnlyList<string> Introduction => [Intro1, Intro2, Intro3, Intro4];
 
-    public IReadOnlyList<OwnApp> Apps => [App1, App2, App3, App4];
+    public IReadOnlyList<OwnApp> Apps => [App1, App2, App3, App4, App5];
 
     public IReadOnlyList<TimelineEntry> Experience => [Job1, Job2, Job3, Job4];
 
     public IReadOnlyList<TimelineEntry> Education => [School1, School2];
 
-    public IReadOnlyList<SelectedWork> SelectedWork => [Work1, Work2, Work3];
+    public IReadOnlyList<SelectedWork> SelectedWork => [Work1, Work2];
 
     public IReadOnlyList<ExternalLink> Links => [GitHub, LinkedIn];
 }

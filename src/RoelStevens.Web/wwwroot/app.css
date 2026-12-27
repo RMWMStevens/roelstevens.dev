@@ -266,12 +266,12 @@ dl {
     overflow-wrap: anywhere;
 }
 
-/* Other pages: a small logo with the name at the left, the bar and Contact at the right. */
+/* Other pages: a small logo with the name at the left, the bar and the language button at the right. */
 .bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    /* Contact stays at the right, also on a line of its own. */
+    /* The language button stays at the right, also on a line of its own. */
     justify-content: flex-end;
     gap: 1rem;
 }
@@ -632,16 +632,27 @@ div.intro p:first-child {
     grid-template-columns: auto 1fr auto;
     align-content: start;
     align-items: center;
-    gap: 0.875rem 1rem;
+    gap: 0.875rem 0.75rem;
     height: 100%;
     padding: 1.5rem 1.25rem 1.25rem;
     overflow-wrap: anywhere;
 }
 
-/* A name that breaks over two lines stays compact. */
+/* A name that breaks over two or three lines stays compact, and the logo and the arrow stay at
+   the top next to it. */
 .app h3 {
-    font-size: 1.375rem;
+    min-width: 0;
+    font-size: 1.25rem;
     line-height: 1.2;
+}
+
+.app .logo,
+.app .arrow {
+    align-self: start;
+}
+
+.app .arrow {
+    margin-top: 0.75rem;
 }
 
 /* The technologies of a work row are labels, as the skills are. */
@@ -897,10 +908,33 @@ dd a:focus-visible {
     font: 400 1rem/1.5 var(--text-font);
 }
 
-/* The home page leaves room above the logo for the hint. */
+/* The home page leaves room above the logo for the hint. Its language button stands alone in the
+   top right corner, at the height of the one on the other pages. */
 @media (min-width: 40.01rem) {
     .band:not(.small) .inner {
         padding-top: 2.25rem;
+    }
+
+    /* The content of the header stays in the middle. */
+    .home {
+        flex: 1;
+        align-content: center;
+    }
+
+    /* The name's link is as wide as the name, so it does not run under the language button. */
+    .home h1 a {
+        width: fit-content;
+    }
+
+    /* The hint is placed from the top of the first row, not from the top of the header. */
+    .hint {
+        grid-row-start: 1;
+    }
+
+    .home .links li:has(.language) {
+        position: absolute;
+        top: -0.15625rem;
+        right: 0;
     }
 }
 
@@ -947,7 +981,7 @@ main {
 }
 
 /* Three cards next to each other need this width; below it they stand under each other. */
-@media (max-width: 56rem) {
+@media (max-width: 62rem) {
     .apps {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -1001,6 +1035,11 @@ main {
         margin-top: 0.5rem;
     }
 
+    /* The language button stands at the far right of the GitHub and LinkedIn line. */
+    .home .links li:has(.language) {
+        margin-left: auto;
+    }
+
     .home .nav {
         grid-column: 1 / -1;
         grid-row: 4;
@@ -1026,7 +1065,7 @@ main {
         scale: 1 -1;
     }
 
-    /* The bar gets a row below the name and Contact. */
+    /* The bar gets a row below the name and the language button. */
     .bar .nav {
         order: 1;
         width: 100%;
@@ -1058,7 +1097,7 @@ main {
     }
 
     .app {
-        column-gap: min(1rem, 4vw);
+        column-gap: min(0.75rem, 4vw);
     }
 
     .contact {
@@ -1134,6 +1173,13 @@ main {
 
     .note {
         padding-inline: 1rem;
+    }
+}
+
+/* The narrowest phones: a little less space between the buttons keeps all three on one line. */
+@media (max-width: 22rem) {
+    .home .links {
+        column-gap: 0.25rem;
     }
 }
 

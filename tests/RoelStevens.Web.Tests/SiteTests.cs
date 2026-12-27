@@ -238,14 +238,31 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Single(Regex.Matches(decoded, Regex.Escape(Profile.Tagline)));
     }
 
-    [Fact]
-    public async Task Home_SectionsAreInOrder()
+    [Theory]
+    [InlineData("/", new[] { "Apps & tools", "How I work", "Experience", "Education", "Previous work", "Contact" })]
+    [InlineData("/nl", new[] { "Apps & tools", "Hoe ik werk", "Werkervaring", "Opleiding", "Eerdere projecten", "Contact" })]
+    public async Task Home_SectionsAreInOrder(string path, string[] expected)
     {
-        var html = await GetHtmlAsync("/");
+        var html = await GetHtmlAsync(path);
 
-        var headings = Regex.Matches(html, "<h2>(?<title>[^<]+)</h2>").Select(match => match.Groups["title"].Value);
+        var headings = Regex.Matches(html, "<h2>(?<title>[^<]+)</h2>").Select(match => WebUtility.HtmlDecode(match.Groups["title"].Value));
 
-        Assert.Equal(["Apps", "How I work", "Experience", "Education", "Selected work", "Contact"], headings);
+        Assert.Equal(expected, headings);
+    }
+
+    // WindowsInstallAutomation is one of the tools, so it has a card with the apps and no row.
+    [Theory]
+    [InlineData("/", Language.English)]
+    [InlineData("/nl", Language.Dutch)]
+    public async Task Home_HasFiveCardsAndTwoRowsOfPreviousWork(string path, Language language)
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(path));
+
+        var cards = Regex.Matches(html, """<a class="app"[^>]*>.*?</a>""", RegexOptions.Singleline)
+            .Select(card => Regex.Replace(Regex.Match(card.Value, "<h3>(?<name>.*?)</h3>", RegexOptions.Singleline).Groups["name"].Value, "<wbr ?/?>", string.Empty));
+
+        Assert.Equal(["RSipe", "RSVP", "NetWorth", "MusiKeys", "WindowsInstallAutomation"], cards);
+        Assert.Equal(["TN.HealthPortal", "ScreenDimmer"], Profile.For(language).SelectedWork.Select(work => work.Name));
     }
 
     [Fact]
@@ -257,9 +274,9 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
         foreach (var app in Profile.Apps)
         {
-            var card = Assert.Single(cards, card => card.Value.Contains($"<h3>{app.Name}</h3>", StringComparison.Ordinal));
-            Assert.Contains($"href=\"{app.Url}\"", card.Value, StringComparison.Ordinal);
-            Assert.Contains(app.Description, card.Value, StringComparison.Ordinal);
+            var card = CardByName(cards, app.Name);
+            Assert.Contains($"href=\"{app.Url}\"", card, StringComparison.Ordinal);
+            Assert.Contains(app.Description, card, StringComparison.Ordinal);
         }
 
         Assert.Contains("A desktop app that keeps track of my money: net worth, spending and fixed costs.", html, StringComparison.Ordinal);
@@ -292,8 +309,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
         foreach (var app in Profile.Apps)
         {
-            var card = Assert.Single(cards, card => card.Value.Contains($"<h3>{app.Name}</h3>", StringComparison.Ordinal));
-            Assert.Matches(LogoPattern(app.Logo), card.Value);
+            Assert.Matches(LogoPattern(app.Logo), CardByName(cards, app.Name));
         }
 
         foreach (var work in Profile.SelectedWork)
@@ -312,11 +328,15 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         }
     }
 
-    // A row is found by its name, which may carry a <wbr> between its words. Only the tag is
-    // stripped, never whitespace: a name rendered with spaces must not match, because nerd.js
-    // reads the row as text and would show the spaces.
-    private static string RowByName(MatchCollection cards, string name) =>
-        Assert.Single(cards, card => Regex.Replace(card.Value, "<wbr ?/?>", string.Empty).Contains($"<strong>{name}</strong>", StringComparison.Ordinal)).Value;
+    // A card or row is found by its name, which may carry a <wbr> between its words. Only the tag
+    // is stripped, never whitespace: a name rendered with spaces must not match, because nerd.js
+    // reads it as text and would show the spaces.
+    private static string CardByName(MatchCollection cards, string name) => ByName(cards, $"<h3>{name}</h3>");
+
+    private static string RowByName(MatchCollection cards, string name) => ByName(cards, $"<strong>{name}</strong>");
+
+    private static string ByName(MatchCollection cards, string title) =>
+        Assert.Single(cards, card => Regex.Replace(card.Value, "<wbr ?/?>", string.Empty).Contains(title, StringComparison.Ordinal)).Value;
 
     // The technologies of a work row are labels, and a long name breaks between its words, not in one.
     [Fact]
@@ -677,24 +697,24 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // the language button and the links within the site do not. A link of another kind fails here
     // until it has a choice.
     [Theory]
-    [InlineData("/", 22)]
-    [InlineData("/ai", 12)]
-    [InlineData("/principles", 12)]
-    [InlineData("/hello", 12)]
-    [InlineData("/not-found", 12)]
-    [InlineData("/rsvp", 12)]
-    [InlineData("/networth", 12)]
-    [InlineData("/windowsinstallautomation", 12)]
-    [InlineData("/tnhealthportal", 12)]
-    [InlineData("/screendimmer", 12)]
-    [InlineData("/musikeys", 12)]
-    [InlineData("/nl", 22)]
-    [InlineData("/nl/ai", 12)]
-    [InlineData("/nl/principes", 12)]
-    [InlineData("/nl/rsvp", 12)]
-    [InlineData("/nl/networth", 12)]
-    [InlineData("/nl/musikeys", 12)]
-    [InlineData("/nl/gone", 12)]
+    [InlineData("/", 21)]
+    [InlineData("/ai", 11)]
+    [InlineData("/principles", 11)]
+    [InlineData("/hello", 11)]
+    [InlineData("/not-found", 11)]
+    [InlineData("/rsvp", 11)]
+    [InlineData("/networth", 11)]
+    [InlineData("/windowsinstallautomation", 11)]
+    [InlineData("/tnhealthportal", 11)]
+    [InlineData("/screendimmer", 11)]
+    [InlineData("/musikeys", 11)]
+    [InlineData("/nl", 21)]
+    [InlineData("/nl/ai", 11)]
+    [InlineData("/nl/principes", 11)]
+    [InlineData("/nl/rsvp", 11)]
+    [InlineData("/nl/networth", 11)]
+    [InlineData("/nl/musikeys", 11)]
+    [InlineData("/nl/gone", 11)]
     public async Task Links_ToOtherSites_OpenInANewTab(string path, int sameTab)
     {
         // Every page has the profile links in its footer, and RSipe in the list of the bar. The home
@@ -706,7 +726,6 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         var appPaths = AppPages.For(language).All.Select(app => Languages.PathIn(language, app.Path)).ToList();
         var storyPaths = HowIWork.For(language).All.Select(page => Languages.PathIn(language, page.Path)).ToList();
         var home = Languages.PathIn(language, "/");
-        var contact = Languages.PathIn(language, "/#contact");
         var app = AppPages.For(language).All.FirstOrDefault(page => Languages.PathIn(language, page.Path) == path);
 
         var newTab = Profile.Links.Count + 1 + (path is "/" or "/nl" ? (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count : app is not null ? 1 + (app.Release is not null ? 1 : 0) : 0);
@@ -728,7 +747,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
             }
             else
             {
-                Assert.True(href is "#" or "#content" || href == home || href == contact || appPaths.Contains(href) || storyPaths.Contains(href) || href.StartsWith("mailto:", StringComparison.Ordinal) || href.StartsWith("/openapi/", StringComparison.Ordinal) || link.Contains("class=\"language\"", StringComparison.Ordinal), $"Choose whether this link opens a new tab: {link}");
+                Assert.True(href is "#" or "#content" || href == home || appPaths.Contains(href) || storyPaths.Contains(href) || href.StartsWith("mailto:", StringComparison.Ordinal) || href.StartsWith("/openapi/", StringComparison.Ordinal) || link.Contains("class=\"language\"", StringComparison.Ordinal), $"Choose whether this link opens a new tab: {link}");
                 Assert.DoesNotContain(" target=", link, StringComparison.Ordinal);
                 Assert.DoesNotContain(" aria-describedby=", link, StringComparison.Ordinal);
                 kept.Add(link);
