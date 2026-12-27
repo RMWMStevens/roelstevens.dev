@@ -672,7 +672,7 @@ const sectionLines = {
     '.app'(apps, cols) {
         // At most three boxes next to each other, as on the page: with more, a box gets too narrow to read.
         // From 100 columns a box has the 32 characters that the longest name needs.
-        const side = cols >= 100,width = side ? Math.floor((cols - 4) / 3) : cols;
+        const side = cols >= 100, width= side ? Math.floor((cols - 4) / 3) : cols;
         const content = apps.map(app => paragraph(read(app, 'p'), width - 4));
         const height = side ? Math.max(...content.map(lines => lines.length)) : 0;
         const boxes = apps.map((app, i) => {
