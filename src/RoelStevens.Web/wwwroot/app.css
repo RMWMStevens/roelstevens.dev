@@ -931,9 +931,11 @@ dd a:focus-visible {
         grid-row-start: 1;
     }
 
+    /* Half the small logo of the other pages, less the extra padding above, less half the button.
+       The button stays 44px high when the browser's text is larger. */
     .home .links li:has(.language) {
         position: absolute;
-        top: -0.15625rem;
+        top: calc(1.21875rem - 22px);
         right: 0;
     }
 }

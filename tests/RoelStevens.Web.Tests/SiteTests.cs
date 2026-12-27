@@ -261,8 +261,13 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         var cards = Regex.Matches(html, """<a class="app"[^>]*>.*?</a>""", RegexOptions.Singleline)
             .Select(card => Regex.Replace(Regex.Match(card.Value, "<h3>(?<name>.*?)</h3>", RegexOptions.Singleline).Groups["name"].Value, "<wbr ?/?>", string.Empty));
 
+        var heading = Regex.Escape($"<h2>{Texts.For(language).SelectedWork}</h2>");
+        var previous = Regex.Match(html, heading + ".*?</section>", RegexOptions.Singleline).Value;
+        var rows = Regex.Matches(previous, "<strong>(?<name>.*?)</strong>")
+            .Select(row => Regex.Replace(row.Groups["name"].Value, "<wbr ?/?>", string.Empty));
+
         Assert.Equal(["RSipe", "RSVP", "NetWorth", "MusiKeys", "WindowsInstallAutomation"], cards);
-        Assert.Equal(["TN.HealthPortal", "ScreenDimmer"], Profile.For(language).SelectedWork.Select(work => work.Name));
+        Assert.Equal(["TN.HealthPortal", "ScreenDimmer"], rows);
     }
 
     [Fact]

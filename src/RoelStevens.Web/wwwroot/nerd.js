@@ -652,7 +652,8 @@ function logoLines({ letters, signature }) {
 }
 
 function headerLines(cols) {
-    const home = document.querySelector('.home'), wide = cols >= 100;
+    // The wide logo (46), the gap (2) and the wide name (54) need 102 columns.
+    const home = document.querySelector('.home'), wide = cols >= 102;
     const set = wide ? art.wide : art.narrow, logo = logoLines(set);
     const text = [
         ...set.name.split('\n').slice(1).map(line => [[line, 'strong']]),
@@ -670,7 +671,8 @@ function headerLines(cols) {
 const sectionLines = {
     '.app'(apps, cols) {
         // At most three boxes next to each other, as on the page: with more, a box gets too narrow to read.
-        const side = cols >= 100, width = side ? Math.floor((cols - 4) / 3) : cols;
+        // From 100 columns a box has the 32 characters that the longest name needs.
+        const side = cols >= 100,width = side ? Math.floor((cols - 4) / 3) : cols;
         const content = apps.map(app => paragraph(read(app, 'p'), width - 4));
         const height = side ? Math.max(...content.map(lines => lines.length)) : 0;
         const boxes = apps.map((app, i) => {

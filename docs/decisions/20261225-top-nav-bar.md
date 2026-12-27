@@ -104,6 +104,8 @@ Source: the bar at the top of every page and the header around it (2026-12-25); 
 
 **Why:** "I strongly prefer B". **Undo:** easy.
 
+**Replaces** [record 11 of the look page](20261222-look.md#11-where-does-the-language-button-stand) and, for the place, [record 2 of the Dutch version page](20261226-dutch-version.md#2-how-does-the-language-button-look).
+
 ## 10. Does the header have a Contact button?
 
 **Decision:** no, on no page; the Contact section of the home page stays (Roel, 2026-12-27).
