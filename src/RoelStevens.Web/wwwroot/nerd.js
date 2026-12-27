@@ -700,8 +700,11 @@ const sectionLines = {
             // A row of How I work has no code. The button stands on a line of its own.
             const repo = row.parentElement.querySelector('.repo') ? [[], repoButton(row)] : [];
             const body = [...paragraph(read(row, '.body > span'), cols - 2), ...labels(readAll(row, '.foot > span'), cols - 2, 'warm1'), ...repo];
+            // A long title goes on over the next line, so it stays within the columns.
+            const [title, ...more] = paragraph(read(row, 'strong'), cols - 4, 'strong');
             return [...(i ? [[]] : []), ...linked([
-                [...pad([['* ', 'threat'], [read(row, 'strong'), 'strong']], cols - 2), [row.href ? '->' : '', 'threat']],
+                [...pad([['* ', 'threat'], ...title], cols - 2), [row.href ? '->' : '', 'threat']],
+                ...more.map(line => [['  ', ''], ...line]),
                 ...body.map(line => [['  ', ''], ...line]),
             ], row)];
         });
