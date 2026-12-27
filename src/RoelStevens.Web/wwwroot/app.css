@@ -346,8 +346,8 @@ dl {
     rotate: 180deg;
 }
 
-/* The list of the apps. The browser opens and closes it; menu.js closes it when a link is
-   followed or the page is left, where the browser would leave it open. */
+/* A list of the bar. The browser opens and closes it; menu.js closes it when a link is followed
+   or the page is left, where the browser would leave it open. */
 .menu {
     /* The space beside the page's content, as .inner has it: the list ends where the content ends. */
     --side: max(clamp(1rem, 4vw, 2rem), 50% - 29rem);
@@ -368,19 +368,46 @@ dl {
     --below: 6rem;
 }
 
-/* Right below its button. A browser without this keeps the place above. */
+/* Right below its own button. A browser without this keeps the place above. */
 @supports (top: anchor(bottom)) {
-    .nav .opener {
-        anchor-name: --opener;
+    [popovertarget="apps-menu"] {
+        anchor-name: --apps;
+    }
+
+    [popovertarget="hardware-menu"] {
+        anchor-name: --hardware;
+    }
+
+    #apps-menu {
+        position-anchor: --apps;
+    }
+
+    #hardware-menu {
+        position-anchor: --hardware;
     }
 
     .nav .menu {
-        position-anchor: --opener;
         top: calc(anchor(bottom) + 0.5rem);
+    }
+
+    /* The narrow list starts at its button: at the right edge it would not reach a button that
+       stands at the left. */
+    #hardware-menu {
+        right: auto;
+        left: clamp(var(--side), anchor(left), 100% - var(--side) - 22rem);
     }
 }
 
-/* The nerd version draws copies of the header: the list must not open at one of their buttons. */
+/* The hardware list has two items: narrower, and one below the other. */
+#hardware-menu {
+    width: min(22rem, 100% - 2 * var(--side));
+}
+
+#hardware-menu ul {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* The nerd version draws copies of the header: a list must not open at one of their buttons. */
 .copy .opener {
     anchor-name: none;
 }
@@ -458,7 +485,8 @@ dl {
     color: var(--accent);
 }
 
-/* A browser without popovers cannot open the list. The apps are on the home page too. */
+/* A browser without popovers cannot open the lists. The apps are on the home page too; the
+   hardware pages are then only at their own address. */
 @supports not selector(:popover-open) {
     .nav .menu,
     .nav .opener {
@@ -713,7 +741,7 @@ a.app:focus-visible,
     overflow-wrap: anywhere;
 }
 
-/* A title in a row, in the list of the apps and in the bar of a picture has the font of all titles. */
+/* A title in a row, in a list of the bar and in the bar of a picture has the font of all titles. */
 .body strong,
 .menu strong,
 .whole-bar {
@@ -727,7 +755,7 @@ a.app:focus-visible,
     line-height: 1.35;
 }
 
-/* The text below a title is muted, on every page. */
+/* The text below a title in a row is muted, on every page. */
 .body > span:not(.foot),
 .timeline .at ~ p {
     color: var(--muted);
@@ -1071,6 +1099,25 @@ main {
     .bar .nav {
         order: 1;
         width: 100%;
+    }
+
+    /* Smaller letters and less space, so the four items of the bar fit on one row. */
+    .nav > ul {
+        gap: 2px;
+    }
+
+    .nav > ul > li > a,
+    .nav .opener {
+        padding-inline: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .nav .opener {
+        gap: 2px;
+    }
+
+    .nav .down {
+        width: 14px;
     }
 
     .menu {

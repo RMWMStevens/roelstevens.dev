@@ -1,0 +1,15 @@
+@page "/hardware/history"
+@page "/nl/hardware/geschiedenis"
+
+<PageTitle>@Text.History · @Profile.Name</PageTitle>
+
+<PageFrame Title="@Text.History" EnglishPath="@HardwarePaths.History">
+    <p class="intro">@Text.ComingLater.</p>
+</PageFrame>
+
+@code {
+    [CascadingParameter]
+    private Language Language { get; set; }
+
+    private Texts Text => Texts.For(Language);
+}

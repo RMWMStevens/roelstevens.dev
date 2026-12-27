@@ -1,0 +1,15 @@
+@page "/hardware/efficiency"
+@page "/nl/hardware/efficientie"
+
+<PageTitle>@Text.Efficiency · @Profile.Name</PageTitle>
+
+<PageFrame Title="@Text.Efficiency" EnglishPath="@HardwarePaths.Efficiency">
+    <p class="intro">@Text.ComingLater.</p>
+</PageFrame>
+
+@code {
+    [CascadingParameter]
+    private Language Language { get; set; }
+
+    private Texts Text => Texts.For(Language);
+}

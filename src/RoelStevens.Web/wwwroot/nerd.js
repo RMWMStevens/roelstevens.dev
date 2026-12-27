@@ -1085,7 +1085,7 @@ function openNerdVersion() {
     show();
 }
 
-// A press on the top bar while the list of the apps is open only closes the list. It is read at
+// A press on the top bar while a list of the bar is open only closes the list. It is read at
 // the press: by the click the browser has closed the list.
 let closingList = false;
 bar.addEventListener('pointerdown', () => {

@@ -17,6 +17,8 @@ Source: the bar at the top of every page and the header around it (2026-12-25); 
 
 **Replaced by** [record 11](#11-what-is-the-list-in-the-bar-called) (2026-12-27): the name of the list.
 
+**Replaced by** [record 1, The hardware pages](20261227-hardware-pages.md#1-does-the-bar-get-a-list-for-hardware) (2026-12-27): a second list, "Hardware".
+
 ## 2. Where does the bar stand on the home page?
 
 **Decision:** on a desktop at the far right, on the line of the GitHub, LinkedIn and Contact buttons, which stand below "Software Engineer" (Roel, 2026-12-25).
