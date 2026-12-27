@@ -10,7 +10,8 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     public static TheoryData<string> OtherPaths => new(
-        AppPages.All.Select(app => app.Path).Concat(HowIWork.All.Select(page => page.Path)).Concat(["/hello", "/not-found", "/a/b/c", "/Error"]));
+        AppPages.All.Select(app => app.Path).Concat(HowIWork.All.Select(page => page.Path))
+            .Concat(["/hardware/history", "/hardware/efficiency", "/hello", "/not-found", "/a/b/c", "/Error"]));
 
     public static TheoryData<string> Paths => new(new[] { "/" }.Concat(OtherPaths.Select(path => path.Data)));
 
@@ -23,13 +24,14 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     [Theory]
     [MemberData(nameof(Paths))]
-    public async Task Page_HasOneBarWithTheListAiAndPrinciples(string path)
+    public async Task Page_HasOneBarWithTheListsAiAndPrinciples(string path)
     {
         var header = await GetHeaderAsync(path);
 
         var bar = Assert.Single(Regex.Matches(header, "<nav class=\"nav\" aria-label=\"Main\">.*?</nav>", RegexOptions.Singleline)).Value;
-        Assert.Matches("<button type=\"button\" class=\"opener\" popovertarget=\"apps-menu\"[^>]*>Apps<", bar);
+        Assert.Equal([("apps-menu", "Apps"), ("hardware-menu", "Hardware")], Openers(bar));
         Assert.Matches("<div class=\"menu\" id=\"apps-menu\" popover(=\"\")?>", bar);
+        Assert.Matches("<div class=\"menu\" id=\"hardware-menu\" popover(=\"\")?>", bar);
         Assert.Matches("<a href=\"/ai\"[^>]*>AI</a>", bar);
         Assert.Matches("<a href=\"/principles\"[^>]*>Principles</a>", bar);
         Assert.DoesNotContain(">Home<", header, StringComparison.Ordinal);
@@ -98,6 +100,46 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Contains("popovertarget=\"apps-menu\" aria-current=\"true\"", current[0], StringComparison.Ordinal);
         Assert.Contains($"href=\"{marked}\"", current[1], StringComparison.Ordinal);
         Assert.Contains("aria-current=\"page\"", current[1], StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("/", "History", "/hardware/history", "Efficiency", "/hardware/efficiency", "Coming later")]
+    [InlineData("/nl", "Geschiedenis", "/nl/hardware/geschiedenis", "Efficiëntie", "/nl/hardware/efficientie", "Komt later")]
+    public async Task HardwareList_HoldsBothPagesWithAnIconNameAndLine(
+        string path, string history, string historyPath, string efficiency, string efficiencyPath, string line)
+    {
+        var header = await GetHeaderAsync(path);
+
+        var list = Regex.Match(header, "<div class=\"menu\" id=\"hardware-menu\"[^>]*>(?<list>.*?)</div>", RegexOptions.Singleline).Groups["list"].Value;
+        var items = Regex.Matches(list, "<a [^>]*>.*?</a>", RegexOptions.Singleline).Select(match => WebUtility.HtmlDecode(match.Value)).ToList();
+        Assert.Equal(2, items.Count);
+        foreach (var (item, (name, href, drawing)) in items.Zip(new[]
+        {
+            (history, historyPath, "M12 7v5l3.5 2"),
+            (efficiency, efficiencyPath, "M13 3 5 13.5h6L10 21l8-10.5h-6z"),
+        }))
+        {
+            Assert.Contains($"href=\"{href}\"", item, StringComparison.Ordinal);
+            Assert.Contains($"<strong>{name}</strong><span class=\"what\">{line}</span>", item, StringComparison.Ordinal);
+            Assert.Contains("class=\"glyph\"", item, StringComparison.Ordinal);
+            Assert.Contains(drawing, item, StringComparison.Ordinal);
+            Assert.DoesNotContain("target=", item, StringComparison.Ordinal);
+        }
+    }
+
+    [Theory]
+    [InlineData("/hardware/history", "/hardware/history")]
+    [InlineData("/Hardware/Efficiency/", "/hardware/efficiency")]
+    [InlineData("/nl/hardware/geschiedenis", "/nl/hardware/geschiedenis")]
+    [InlineData("/nl/hardware/efficientie", "/nl/hardware/efficientie")]
+    public async Task Bar_OnAHardwarePage_MarksTheHardwareListAndThePage(string path, string marked)
+    {
+        var header = await GetHeaderAsync(path);
+
+        var current = Regex.Matches(header, "<[^>]*aria-current=[^>]*>").Select(match => match.Value).ToList();
+        Assert.Equal(2, current.Count);
+        Assert.Contains("popovertarget=\"hardware-menu\" aria-current=\"true\"", current[0], StringComparison.Ordinal);
+        Assert.Contains($"href=\"{marked}\" aria-current=\"page\"", current[1], StringComparison.Ordinal);
     }
 
     [Theory]
@@ -191,12 +233,12 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl/principes")]
     [InlineData("/nl/rsvp")]
     [InlineData("/nl/gone")]
-    public async Task DutchPage_HasOneBarWithTheDutchListAiAndPrincipes(string path)
+    public async Task DutchPage_HasOneBarWithTheDutchListsAiAndPrincipes(string path)
     {
         var header = await GetHeaderAsync(path);
 
         var bar = Assert.Single(Regex.Matches(header, "<nav class=\"nav\" aria-label=\"Hoofdmenu\">.*?</nav>", RegexOptions.Singleline)).Value;
-        Assert.Matches("<button type=\"button\" class=\"opener\" popovertarget=\"apps-menu\"[^>]*>Apps<", bar);
+        Assert.Equal([("apps-menu", "Apps"), ("hardware-menu", "Hardware")], Openers(bar));
         Assert.Matches("<a href=\"/nl/ai\"[^>]*>AI</a>", bar);
         Assert.Matches("<a href=\"/nl/principes\"[^>]*>Principes</a>", bar);
     }
@@ -275,6 +317,10 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
         Assert.DoesNotContain("Contact", header, StringComparison.OrdinalIgnoreCase);
     }
+
+    // The buttons that open a list, in their order: the list's id and the button's words.
+    private static List<(string, string)> Openers(string bar) =>
+        [.. Regex.Matches(bar, "<button [^>]*popovertarget=\"([^\"]+)\"[^>]*>([^<]*)<").Select(match => (match.Groups[1].Value, match.Groups[2].Value))];
 
     private async Task<string> GetHeaderAsync(string path) =>
         Regex.Match(await GetHtmlAsync(path), "<header.*?</header>", RegexOptions.Singleline).Value;

@@ -6,7 +6,7 @@ namespace RoelStevens.Web.Security;
 /// Adds security headers to every response, including error responses.
 /// </summary>
 /// <remarks>
-/// Every page runs one script of the site's own (menu.js, which closes the list of the bar), the
+/// Every page runs one script of the site's own (menu.js, which closes the lists of the bar), the
 /// home page also the nerd version and the app pages also the picture navigation, so every page's
 /// policy allows scripts from the site itself. Inline scripts and scripts from elsewhere stay
 /// blocked, no page sends inline styles, and JSON responses allow nothing at all.
