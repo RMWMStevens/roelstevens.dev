@@ -621,8 +621,12 @@ function box(title, arrow, lines, width, height) {
     while (content.length < height) {
         content.push([]);
     }
+    // A name that leaves no room for the whole top edge gets a shorter one.
+    const short = title.length + arrow.length + 9 > width;
+    const [start, tail, end] = short ? ['+[ ', arrow.trim(), '+'] : ['+--[ ', arrow, '-+'];
+    const dashes = '-'.repeat(Math.max(0, width - start.length - title.length - 2 - tail.length - end.length));
     return [
-        [['+--[ ', 'edge'], [title, 'strong'], [` ]${'-'.repeat(Math.max(0, width - title.length - arrow.length - 9))}`, 'edge'], [arrow, 'threat'], ['-+', 'edge']],
+        [[start, 'edge'], [title, 'strong'], [` ]${dashes}`, 'edge'], [tail, 'threat'], [end, 'edge']],
         ...content.map(line => [['| ', 'edge'], ...pad(line, inner), [' |', 'edge']]),
         [[`+${'-'.repeat(width - 2)}+`, 'edge']],
     ];
@@ -648,13 +652,14 @@ function logoLines({ letters, signature }) {
 }
 
 function headerLines(cols) {
-    const home = document.querySelector('.home'), wide = cols >= 100;
+    // The wide logo (46), the gap (2) and the wide name (54) need 102 columns.
+    const home = document.querySelector('.home'), wide = cols >= 102;
     const set = wide ? art.wide : art.narrow, logo = logoLines(set);
     const text = [
         ...set.name.split('\n').slice(1).map(line => [[line, 'strong']]),
         [], [[read(home, '.role'), '']],
-        // Without Contact and the language button: the nerd version's header shows the links to other sites.
-        [], ...buttons(home.querySelectorAll('.links a:not([href$="#contact"], .language)'), 34),
+        // Without the language button: the nerd version's header shows the links to other sites.
+        [], ...buttons(home.querySelectorAll('.links a:not(.language)'), 34),
     ];
     if (!wide) {
         return [...logo, [], ...text];
@@ -666,7 +671,8 @@ function headerLines(cols) {
 const sectionLines = {
     '.app'(apps, cols) {
         // At most three boxes next to each other, as on the page: with more, a box gets too narrow to read.
-        const side = cols >= 90, width = side ? Math.floor((cols - 4) / 3) : cols;
+        // From 100 columns a box has the 32 characters that the longest name needs.
+        const side = cols >= 100, width= side ? Math.floor((cols - 4) / 3) : cols;
         const content = apps.map(app => paragraph(read(app, 'p'), width - 4));
         const height = side ? Math.max(...content.map(lines => lines.length)) : 0;
         const boxes = apps.map((app, i) => {
@@ -696,8 +702,11 @@ const sectionLines = {
             // A row of How I work has no code. The button stands on a line of its own.
             const repo = row.parentElement.querySelector('.repo') ? [[], repoButton(row)] : [];
             const body = [...paragraph(read(row, '.body > span'), cols - 2), ...labels(readAll(row, '.foot > span'), cols - 2, 'warm1'), ...repo];
+            // A long title goes on over the next line, so it stays within the columns.
+            const [title, ...more] = paragraph(read(row, 'strong'), cols - 4, 'strong');
             return [...(i ? [[]] : []), ...linked([
-                [...pad([['* ', 'threat'], [read(row, 'strong'), 'strong']], cols - 2), [row.href ? '->' : '', 'threat']],
+                [...pad([['* ', 'threat'], ...title], cols - 2), [row.href ? '->' : '', 'threat']],
+                ...more.map(line => [['  ', ''], ...line]),
                 ...body.map(line => [['  ', ''], ...line]),
             ], row)];
         });

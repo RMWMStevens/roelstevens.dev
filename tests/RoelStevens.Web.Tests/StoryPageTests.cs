@@ -111,7 +111,8 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
             Assert.DoesNotContain("class=\"repo\"", row, StringComparison.Ordinal);
             Assert.DoesNotContain(" target=", row, StringComparison.Ordinal);
         });
-        Assert.True(html.IndexOf("<h2>Apps</h2>", StringComparison.Ordinal) < section.Index);
+        var apps = html.IndexOf("<h2>Apps & tools</h2>", StringComparison.Ordinal);
+        Assert.InRange(apps, 0, section.Index - 1);
     }
 
     // The title, the two blocks at the top, the page's own middle part and then the lists.

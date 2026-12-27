@@ -12,14 +12,14 @@
     </div>
 
     <section>
-        <h2>@_texts.Apps</h2>
+        <h2>@_texts.AppsAndTools</h2>
         <ul class="apps">
             @foreach (var app in _profile.Apps)
             {
                 <li class="panel">
                     <CardLink Class="app" Url="@app.Url">
                         <img class="logo" src="@LogoUrl(app.Logo)" alt="" width="48" height="48" />
-                        <h3>@app.Name</h3>
+                        <h3><BrokenName Name="@app.Name" /></h3>
                         <p>@app.Description</p>
                     </CardLink>
                     <GitHubLink Name="@app.Name" Url="@app.GitHub" />

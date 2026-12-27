@@ -28,7 +28,7 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
         var header = await GetHeaderAsync(path);
 
         var bar = Assert.Single(Regex.Matches(header, "<nav class=\"nav\" aria-label=\"Main\">.*?</nav>", RegexOptions.Singleline)).Value;
-        Assert.Matches("<button type=\"button\" class=\"opener\" popovertarget=\"apps-menu\"[^>]*>Apps &amp; projects<", bar);
+        Assert.Matches("<button type=\"button\" class=\"opener\" popovertarget=\"apps-menu\"[^>]*>Apps<", bar);
         Assert.Matches("<div class=\"menu\" id=\"apps-menu\" popover(=\"\")?>", bar);
         Assert.Matches("<a href=\"/ai\"[^>]*>AI</a>", bar);
         Assert.Matches("<a href=\"/principles\"[^>]*>Principles</a>", bar);
@@ -113,19 +113,44 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     [Theory]
     [MemberData(nameof(Paths))]
-    public async Task Header_LinksToTheContactSection(string path)
+    public async Task Header_HasNoContactButton(string path)
     {
         var header = await GetHeaderAsync(path);
 
-        Assert.Single(Regex.Matches(header, "<a href=\"/#contact\">.*?<span class=\"label\">Contact</span></a>", RegexOptions.Singleline));
+        Assert.DoesNotContain("Contact", header, StringComparison.OrdinalIgnoreCase);
     }
 
+    // An old link to /#contact still ends at the section.
     [Fact]
-    public async Task Home_HasTheContactSectionTheHeaderLinksTo()
+    public async Task Home_KeepsItsContactSection()
     {
         var html = await GetHtmlAsync("/");
 
         Assert.Matches("<section id=\"contact\">\\s*<h2>Contact</h2>", html);
+    }
+
+    // The language button comes after the bar, so it stands at the right of it.
+    [Theory]
+    [InlineData("/ai")]
+    [InlineData("/principles")]
+    [InlineData("/rsvp")]
+    [InlineData("/nl/ai")]
+    [InlineData("/nl/gone")]
+    public async Task Header_OtherThanHome_HasTheLanguageButtonAfterTheBar(string path)
+    {
+        var header = await GetHeaderAsync(path);
+
+        Assert.Matches(new Regex("</nav>.*?<ul class=\"links\">\\s*<li>\\s*<a class=\"language\"", RegexOptions.Singleline), header);
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/nl")]
+    public async Task Header_OfTheHomePage_HasTheLanguageButtonAfterLinkedIn(string path)
+    {
+        var header = await GetHeaderAsync(path);
+
+        Assert.Matches(new Regex("linkedin\\.com(?:(?!</li>).)*</li>\\s*<li>\\s*<a class=\"language\"", RegexOptions.Singleline), header);
     }
 
     // The header, the Contact section and the footer.
@@ -171,7 +196,7 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
         var header = await GetHeaderAsync(path);
 
         var bar = Assert.Single(Regex.Matches(header, "<nav class=\"nav\" aria-label=\"Hoofdmenu\">.*?</nav>", RegexOptions.Singleline)).Value;
-        Assert.Matches("<button type=\"button\" class=\"opener\" popovertarget=\"apps-menu\"[^>]*>Apps &amp; projecten<", bar);
+        Assert.Matches("<button type=\"button\" class=\"opener\" popovertarget=\"apps-menu\"[^>]*>Apps<", bar);
         Assert.Matches("<a href=\"/nl/ai\"[^>]*>AI</a>", bar);
         Assert.Matches("<a href=\"/nl/principes\"[^>]*>Principes</a>", bar);
     }
@@ -244,11 +269,11 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl")]
     [InlineData("/nl/ai")]
     [InlineData("/nl/rsvp")]
-    public async Task DutchHeader_LinksToTheDutchContactSection(string path)
+    public async Task DutchHeader_HasNoContactButton(string path)
     {
         var header = await GetHeaderAsync(path);
 
-        Assert.Single(Regex.Matches(header, "<a href=\"/nl#contact\">.*?<span class=\"label\">Contact</span></a>", RegexOptions.Singleline));
+        Assert.DoesNotContain("Contact", header, StringComparison.OrdinalIgnoreCase);
     }
 
     private async Task<string> GetHeaderAsync(string path) =>

@@ -55,6 +55,13 @@ public static class Profile
             Logo: AppPages.MusiKeys.Logo!,
             Url: AppPages.MusiKeys.Path,
             GitHub: AppPages.MusiKeys.GitHub),
+        App5: new(
+            Name: AppPages.WindowsInstallAutomation.Name,
+            Line: "Sets up a new Windows PC",
+            Description: "A script that turns a fresh Windows install into a PC I want to use. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in, because not everyone shares my taste.",
+            Logo: AppPages.WindowsInstallAutomation.Logo!,
+            Url: AppPages.WindowsInstallAutomation.Path,
+            GitHub: AppPages.WindowsInstallAutomation.GitHub),
         Job1: new(
             Period: "2021 – now",
             Title: "Software Engineer",
@@ -92,14 +99,6 @@ public static class Profile
             Description: "Completed in three years, with several internships.",
             Skills: []),
         Work1: new(
-            Name: AppPages.WindowsInstallAutomation.Name,
-            Line: "Sets up a new Windows PC",
-            Description: "A script that turns a fresh Windows install into a PC I want to use. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in, because not everyone shares my taste.",
-            Technologies: ["PowerShell"],
-            Logo: AppPages.WindowsInstallAutomation.Logo,
-            Url: AppPages.WindowsInstallAutomation.Path,
-            GitHub: AppPages.WindowsInstallAutomation.GitHub),
-        Work2: new(
             Name: AppPages.HealthPortal.Name,
             Line: "Farm information for vets",
             Description: "A portal for Topigs Norsvin that puts information about farms and protocols in one standard form, so a vet and an analyst read the same thing in it. Built around a multi-layered architecture and design patterns.",
@@ -107,7 +106,7 @@ public static class Profile
             Icon: AppPages.HealthPortal.Icon,
             Url: AppPages.HealthPortal.Path,
             GitHub: AppPages.HealthPortal.GitHub),
-        Work3: new(
+        Work2: new(
             Name: AppPages.ScreenDimmer.Name,
             Line: "Dims the other screens",
             Description: "A tray app that turns every screen but the main one black, and uses very little memory.",
@@ -152,6 +151,13 @@ public static class Profile
             Logo: AppPages.For(Language.Dutch).MusiKeys.Logo!,
             Url: AppPages.For(Language.Dutch).MusiKeys.Path,
             GitHub: AppPages.For(Language.Dutch).MusiKeys.GitHub),
+        App5: new(
+            Name: AppPages.For(Language.Dutch).WindowsInstallAutomation.Name,
+            Line: "Richt een nieuwe Windows-pc in",
+            Description: "Een script dat van een kale Windows-installatie een pc maakt waar ik op wil werken. Anderen kunnen het ook gebruiken: standaard krijg je veilige, algemene instellingen, en mijn eigen voorkeuren zet je er zelf bij aan, want niet iedereen deelt mijn smaak.",
+            Logo: AppPages.For(Language.Dutch).WindowsInstallAutomation.Logo!,
+            Url: AppPages.For(Language.Dutch).WindowsInstallAutomation.Path,
+            GitHub: AppPages.For(Language.Dutch).WindowsInstallAutomation.GitHub),
         Job1: new(
             Period: "2021 – nu",
             Title: "Software Engineer",
@@ -189,14 +195,6 @@ public static class Profile
             Description: "In drie jaar afgerond, met meerdere stages.",
             Skills: []),
         Work1: new(
-            Name: AppPages.For(Language.Dutch).WindowsInstallAutomation.Name,
-            Line: "Richt een nieuwe Windows-pc in",
-            Description: "Een script dat van een kale Windows-installatie een pc maakt waar ik op wil werken. Anderen kunnen het ook gebruiken: standaard krijg je veilige, algemene instellingen, en mijn eigen voorkeuren zet je er zelf bij aan, want niet iedereen deelt mijn smaak.",
-            Technologies: ["PowerShell"],
-            Logo: AppPages.For(Language.Dutch).WindowsInstallAutomation.Logo,
-            Url: AppPages.For(Language.Dutch).WindowsInstallAutomation.Path,
-            GitHub: AppPages.For(Language.Dutch).WindowsInstallAutomation.GitHub),
-        Work2: new(
             Name: AppPages.For(Language.Dutch).HealthPortal.Name,
             Line: "Boerderijgegevens voor dierenartsen",
             Description: "Een portaal voor Topigs Norsvin dat gegevens over boerderijen en protocollen in één vaste vorm zet, zodat een dierenarts en een analist er hetzelfde in lezen. Opgebouwd rond een meerlagige architectuur en designpatterns.",
@@ -204,7 +202,7 @@ public static class Profile
             Icon: AppPages.For(Language.Dutch).HealthPortal.Icon,
             Url: AppPages.For(Language.Dutch).HealthPortal.Path,
             GitHub: AppPages.For(Language.Dutch).HealthPortal.GitHub),
-        Work3: new(
+        Work2: new(
             Name: AppPages.For(Language.Dutch).ScreenDimmer.Name,
             Line: "Dimt de andere schermen",
             Description: "Een tray-app die elk scherm behalve het hoofdscherm zwart maakt, en bijna geen geheugen gebruikt.",

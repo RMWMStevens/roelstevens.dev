@@ -15,6 +15,8 @@ Source: the bar at the top of every page and the header around it (2026-12-25); 
 
 **Why:** "I want it to be easier to access certain pages". **Undo:** easy.
 
+**Replaced by** [record 11](#11-what-is-the-list-in-the-bar-called) (2026-12-27): the name of the list.
+
 ## 2. Where does the bar stand on the home page?
 
 **Decision:** on a desktop at the far right, on the line of the GitHub, LinkedIn and Contact buttons, which stand below "Software Engineer" (Roel, 2026-12-25).
@@ -25,6 +27,8 @@ Source: the bar at the top of every page and the header around it (2026-12-25); 
 
 **Why:** no reason given. **Undo:** easy.
 
+**Replaced by** [record 10](#10-does-the-header-have-a-contact-button) (2026-12-27): there is no Contact button on that line any more.
+
 ## 3. What do GitHub, LinkedIn and Contact look like?
 
 **Decision:** only icons on a phone, LinkedIn's own logo, and a person icon that goes to the Contact section (Roel, 2026-12-25).
@@ -32,6 +36,8 @@ Source: the bar at the top of every page and the header around it (2026-12-25); 
 **Alternatives:** No other options were weighed: Roel's wish.
 
 **Why:** Roel's wish. **Undo:** easy.
+
+**Replaced by** [record 10](#10-does-the-header-have-a-contact-button) (2026-12-27): no Contact button and no person icon; GitHub and LinkedIn stay as they were.
 
 ## 4. What does the list of apps show?
 
@@ -52,6 +58,8 @@ Source: the bar at the top of every page and the header around it (2026-12-25); 
 - GitHub, LinkedIn and Contact as icons: an app page then has two GitHub buttons.
 
 **Why:** the advice. **Undo:** easy.
+
+**Replaced by** [record 10](#10-does-the-header-have-a-contact-button) (2026-12-27): no Contact button; only the language button stands at the right.
 
 ## 6. Where does the nerd version's hint stand, and how does it look?
 
@@ -85,3 +93,35 @@ Source: the bar at the top of every page and the header around it (2026-12-25); 
 - A loop: more playful, but busier.
 
 **Why:** the earlier arrow was "too straight". **Undo:** easy.
+
+## 9. Where does the language button stand?
+
+**Decision:** at the top right of every page, except the home page on a phone, where it stands at the far right of the GitHub and LinkedIn line (Roel, 2026-12-27).
+
+**Alternatives**
+- **Only the button moves (chosen, with that exception):** the bar stays where it was; on the home page of a desktop the button stands alone in the corner.
+- The whole bar moves to the top of the home page (the advice): one spot everywhere, but a header 58 px higher, and on a phone the bar goes above the name.
+
+**Why:** "I strongly prefer B". **Undo:** easy.
+
+**Replaces** [record 11 of the look page](20261222-look.md#11-where-does-the-language-button-stand) and, for the place, [record 2 of the Dutch version page](20261226-dutch-version.md#2-how-does-the-language-button-look).
+
+## 10. Does the header have a Contact button?
+
+**Decision:** no, on no page; the Contact section of the home page stays (Roel, 2026-12-27).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** "It's not necessary, and already exists on the home page." **Undo:** easy.
+
+**Replaces** [record 2](#2-where-does-the-bar-stand-on-the-home-page), [record 3](#3-what-do-github-linkedin-and-contact-look-like) and [record 5](#5-what-stands-at-the-right-of-the-header-on-the-other-pages), where they speak of Contact.
+
+## 11. What is the list in the bar called?
+
+**Decision:** "Apps", in both languages (Roel, 2026-12-27).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** Roel's wish. **Undo:** easy.
+
+**Replaces** [record 1](#1-which-top-bar), for the name of the list.
