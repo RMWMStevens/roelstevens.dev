@@ -25,6 +25,8 @@ Source: the design of the Dutch version, with Roel's answers. Date: 2026-12-26. 
 
 **Why:** no reason given. **Undo:** easy.
 
+**Replaced by** [record 9 of the top bar page](20261225-top-nav-bar.md#9-where-does-the-language-button-stand) (2026-12-27): the place of the button; the flag and the letters stay.
+
 ## 3. Which addresses do the Dutch pages get?
 
 **Decision:** `/nl/principes` for the principles page; the others are the English address with `/nl` in front (Roel, 2026-12-26).
@@ -82,5 +84,15 @@ Source: the design of the Dutch version, with Roel's answers. Date: 2026-12-26. 
 **Alternatives**
 - **English only (chosen, the advice).**
 - Dutch too: every API project then needs Dutch texts.
+
+**Why:** no reason given. **Undo:** easy.
+
+## 9. What is "Previous work" called in Dutch?
+
+**Decision:** "Eerdere projecten" (Roel, 2026-12-27).
+
+**Alternatives**
+- **Eerdere projecten (chosen, the advice):** clearly about projects, next to "Werkervaring" for the jobs.
+- Eerder werk: the literal translation, but it can read as earlier jobs.
 
 **Why:** no reason given. **Undo:** easy.
