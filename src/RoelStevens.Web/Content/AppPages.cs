@@ -266,12 +266,12 @@ public static class AppPages
             [
                 new(
                     "Find the step that works",
-                    "Press Ctrl + Alt + F9 while the screen is dim: each press tries the next of 8 steps, the last one a fully white screen of 2 seconds. When the brightness is back, Ctrl + Alt + F10 saves that step. Both are in the menu of the tray icon too. The strongest steps are a sudden white screen, so leave those alone if you're sensitive to flashes.",
+                    "Press Ctrl + Alt + F9 while the screen is dim: each press tries the next of 8 steps, the last one a fully white screen of 2 seconds. When the brightness is back, Ctrl + Alt + F10 saves that step. Both are in the menu of the tray icon too. Steps 7 and 8 are a sudden, fully white screen, so stop before those if you're sensitive to flashes.",
                     [new("dim-and-bright.svg", "Drawing: a screen that has dimmed, and the same screen at full brightness again", 960, 360)]),
             ],
             How:
             [
-                new("It leaves games and films alone", "It does nothing while a game, a video or another app is full screen, with the desktop in front, on a locked PC, or after 5 minutes without mouse or keyboard. A game in a normal window looks like any other program, so there it does flash. It only uses the main screen."),
+                new("It leaves games and films alone", "It doesn't repeat the step while a game, a video or another app is full screen, with the desktop in front, on a locked PC, or after 5 minutes without mouse or keyboard. A game in a normal window looks like any other program, so there it does flash. It only uses the main screen."),
                 new("A fade without jumps", "A repeated white flash fades in and out. Faint white only has a few brightness levels, so every pixel gets a slightly different opacity. At 3% on my screen, that turned 14 large steps into 103 small ones."),
                 new("No tricks", "It asks Windows which window is in front and when you last used the mouse or keyboard: no driver, no faked input, and it doesn't open other programs. It's C#, compiled to one exe of about 1.2 MB."),
                 new("Burn-in is your own risk", "Your monitor dims to protect itself against burn-in. This app works against that while you use the PC, so that risk is yours."),
@@ -533,12 +533,12 @@ public static class AppPages
             [
                 new(
                     "Zoek de stap die werkt",
-                    "Druk op Ctrl + Alt + F9 als het scherm gedimd is: elke druk probeert de volgende van 8 stappen, met als laatste 2 seconden een helemaal wit scherm. Is de helderheid terug, dan bewaar je die stap met Ctrl + Alt + F10. Allebei staan ze ook in het menu van het icoon in de tray. De sterkste stappen zijn een plotseling wit scherm, dus sla die over als je gevoelig bent voor flitsen.",
+                    "Druk op Ctrl + Alt + F9 als het scherm gedimd is: elke druk probeert de volgende van 8 stappen, met als laatste 2 seconden een helemaal wit scherm. Is de helderheid terug, dan bewaar je die stap met Ctrl + Alt + F10. Allebei staan ze ook in het menu van het icoon in de tray. Stap 7 en 8 zijn een plotseling, helemaal wit scherm, dus stop daarvoor als je gevoelig bent voor flitsen.",
                     [new("dim-and-bright.svg", "Tekening: een scherm dat gedimd is, en hetzelfde scherm weer op volle helderheid", 960, 360)]),
             ],
             How:
             [
-                new("Games en films laat hij met rust", "Hij doet niks als een game, een video of een andere app het hele scherm vult, als het bureaublad voorop staat, op een vergrendelde pc, of na 5 minuten zonder muis of toetsenbord. Een game in een gewoon venster ziet eruit als elk ander programma, dus daar flitst hij wel. Hij gebruikt alleen het hoofdscherm."),
+                new("Games en films laat hij met rust", "Hij herhaalt de stap niet als een game, een video of een andere app het hele scherm vult, als het bureaublad voorop staat, op een vergrendelde pc, of na 5 minuten zonder muis of toetsenbord. Een game in een gewoon venster ziet eruit als elk ander programma, dus daar flitst hij wel. Hij gebruikt alleen het hoofdscherm."),
                 new("Een fade zonder sprongen", "Een herhaalde witte flits fadet in en uit. Vaag wit heeft maar een paar helderheidsniveaus, dus elke pixel krijgt een net iets andere dekking. Bij 3% werden het op mijn scherm 103 kleine stappen in plaats van 14 grote."),
                 new("Geen trucjes", "Hij vraagt Windows welk venster voorop staat en wanneer je voor het laatst de muis of het toetsenbord gebruikte: geen driver, geen nagebootste invoer, en hij opent geen andere programma's. Het is C#, gecompileerd tot één exe van zo'n 1,2 MB."),
                 new("Inbranden is je eigen risico", "Je monitor dimt om zichzelf tegen inbranden te beschermen. Deze app werkt dat tegen zolang je de pc gebruikt, dus dat risico is voor jou."),
