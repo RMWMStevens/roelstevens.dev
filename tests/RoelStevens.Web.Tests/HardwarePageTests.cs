@@ -73,19 +73,14 @@ public sealed class HardwarePageTests(SiteFactory factory) : IClassFixture<SiteF
     public void Page_SaysNothingAboutHowMuchTheHomeServersHold(Language language)
     {
         var story = HardwareStory.For(language);
-        var servers = story.Timelines.SelectMany(timeline => timeline.Entries)
-            .Where(entry => (entry.Title + entry.At + entry.Text).Contains("server", StringComparison.OrdinalIgnoreCase)
-                || (entry.Title + string.Concat(entry.Parts.Select(part => part.Text))).Contains("NAS", StringComparison.Ordinal))
-            .ToList();
-
-        Assert.NotEmpty(servers);
-        var said = servers.SelectMany(entry => new[] { entry.Title, entry.At, entry.Text }
+        var servers = story.Timelines.Single(timeline => timeline.Heading == (language == Language.Dutch ? "Thuisservers" : "Home servers"));
+        var said = servers.Entries.SelectMany(entry => new[] { entry.Title, entry.At, entry.Text }
                 .Concat(entry.Parts.SelectMany(part => new[] { part.Title, part.Text }))
                 .Concat(entry.Photos.Select(photo => photo.Alt)))
             .Concat(story.Now.Select(fact => fact.Text));
 
-        // "4 TB", "4TB" and "four drives"; the memory of a computer is in GB.
-        Assert.All(said, text => Assert.DoesNotMatch("\\d\\s?TB\\b|terabyte|\\b(\\d+|two|three|four|five|six|twee|drie|vier|vijf|zes) (drives|disks|bays|schijven)\\b", text));
+        // "4 TB", "4TB", "four drives" and "two external drives"; the memory of a computer is in GB.
+        Assert.All(said, text => Assert.DoesNotMatch("\\d\\s?TB\\b|terabyte|\\b(\\d+|two|three|four|five|six|twee|drie|vier|vijf|zes) ((external|internal|externe|interne) )?(drives|disks|bays|schijven)\\b", text));
     }
 
     private static List<AppPicture> Photos(Language language) =>

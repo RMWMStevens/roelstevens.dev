@@ -669,6 +669,9 @@ function headerLines(cols) {
 }
 
 const sectionLines = {
+    '.lead'([lead], cols) {
+        return [...paragraph(plain(lead.textContent), Math.min(cols, 80)), []];
+    },
     '.app'(apps, cols) {
         // At most three boxes next to each other, as on the page: with more, a box gets too narrow to read.
         // From 100 columns a box has the 32 characters that the longest name needs.

@@ -40,6 +40,7 @@ public sealed class TextMarkupTests
     [InlineData("data:text/html,hello")]
     [InlineData("http://example.com/")]
     [InlineData("//example.com/")]
+    [InlineData("/\\example.com/")]
     [InlineData("example.com")]
     public void Parse_LinkThatIsNeitherHttpsNorAPageOfTheSite_Throws(string address)
     {

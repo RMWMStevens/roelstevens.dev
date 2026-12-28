@@ -781,8 +781,9 @@ a.app:focus-visible,
     color: var(--muted);
 }
 
-/* The first period of every list has the accent. */
-.timeline > li:first-child .period {
+/* The newest period has the accent: the first one, or the last on the hardware page, which runs from old to new. */
+.timeline:not(.with-photos) > li:first-child .period,
+.timeline.with-photos > li:last-child .period {
     color: var(--accent);
     font-weight: 600;
 }
@@ -1770,17 +1771,6 @@ main {
     column-gap: 1.25rem;
 }
 
-/* It runs from old to new, so here the last period has the accent, not the first. */
-.timeline.with-photos > li:first-child .period {
-    color: var(--muted);
-    font-weight: inherit;
-}
-
-.timeline.with-photos > li:last-child .period {
-    color: var(--accent);
-    font-weight: 600;
-}
-
 .with-photos > li:not(:has(.photos)) > div {
     grid-column: 2 / -1;
 }
@@ -1789,10 +1779,6 @@ main {
     display: grid;
     align-content: start;
     gap: 0.75rem;
-}
-
-.photos .picture {
-    align-self: start;
 }
 
 .photos .picture img {
@@ -1854,7 +1840,8 @@ main {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .with-photos > li > :is(*, .parts),
+    .with-photos > li > *,
+    .with-photos > li > .parts,
     .with-photos > li:not(:has(.photos)) > div {
         grid-column: 1;
     }

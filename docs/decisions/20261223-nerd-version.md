@@ -234,6 +234,8 @@ The language button is back with the Dutch version: [record 2 of the Dutch versi
 
 **Replaced by** [record 10 of the AI page and principles page](20261225-ai-and-principles.md#10-which-tools-does-the-introduction-on-the-home-page-name) (2026-12-25): the phrase that changes is now "Claude Code and Vibe write most of the code"; the new words stay.
 
+The sentences that "a little upset with you right now" and "opinions about you" stood in are rewritten (2026-12-28). In their place "the tech guy" becomes "the patient guy" and "in performance and efficiency" becomes "in people who can't read": the autopilot's choice, not a decision of Roel's.
+
 ## 23. On which tap do the words change?
 
 **Decision:** they build up: the hint and two quiet facts on the first tap, the title and the rest in red on the second (chosen by Roel, 2026-12-24).

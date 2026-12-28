@@ -136,7 +136,7 @@ public static class HardwareStory
             [
                 new("2019 – 2021", "MSERVER", "ASRock DeskMini 310",
                     "A home server for game servers, family backups and a small media library, with some SSD storage and external hard drives wired up everywhere. The 'M' was for Media, as well as Minecraft!",
-                    [new("server-deskmini.webp", "A small black computer and two external drives between a lot of cables", 1000, 1142)],
+                    [new("server-deskmini.webp", "A small black computer and external drives between a lot of cables", 1000, 1142)],
                     [
                         new("Processor", "Intel Core i5-8400"),
                         new("Memory", "Corsair Vengeance DDR4-2666, 32 GB"),
@@ -298,7 +298,7 @@ public static class HardwareStory
             [
                 new("2019 – 2021", "MSERVER", "ASRock DeskMini 310",
                     "Een thuisserver voor gameservers, back-ups van de familie en een kleine mediabibliotheek, met wat ssd's en overal externe harde schijven aan kabeltjes. De 'M' stond voor Media, maar ook voor Minecraft!",
-                    [new("server-deskmini.webp", "Een kleine zwarte computer en twee externe schijven tussen een hoop kabels", 1000, 1142)],
+                    [new("server-deskmini.webp", "Een kleine zwarte computer en externe schijven tussen een hoop kabels", 1000, 1142)],
                     [
                         new("Processor", "Intel Core i5-8400"),
                         new("Geheugen", "Corsair Vengeance DDR4-2666, 32 GB"),
@@ -314,7 +314,7 @@ public static class HardwareStory
                         new("Voeding", "Seasonic Prime Fanless PX-450, 450 W"),
                         new("Behuizing", "Silverstone FARA H1M"),
                     ]),
-                new("2024 – nu", "Een paar tientjes watt", "Intel NUC 13 Pro en een NAS met alleen ssd's",
+                new("2024 – nu", "Een paar tientallen watt", "Intel NUC 13 Pro en een NAS met alleen ssd's",
                     "Een simpele NUC die dag en nacht draait op een paar tientallen watt, naast een NAS voor ssd's. Dat was eerst een Synology DS620slim, met Samsung 870 QVO-schijven. Die zijn niet echt bedoeld voor servers, omdat je er minder op kunt schrijven voordat ze slijten, maar ik zou ze één keer vullen en daarna vooral lezen. Nu is het een Asustor Flashstor 12 Pro Gen2, met twee netwerkpoorten van 10 Gbps en ruimte om te groeien.",
                     [
                         new("server-synology.webp", "De eerste NAS, een Synology die nauwelijks groter is dan de telefoon ervoor", 920, 789),

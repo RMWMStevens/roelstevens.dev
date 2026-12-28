@@ -69,7 +69,7 @@ Source: the "Hardware" list in the bar and its two pages (2026-12-27); only Roel
 
 **Alternatives**
 - **The latest (chosen):** the eye goes to what he uses now.
-- The first, as on the resume: emphasis on the oldest date.
+- Fewer parts per computer: a shorter page, with fewer technical details.
 
 **Why:** "otherwise the emphasis is on the oldest date". **Undo:** easy.
 

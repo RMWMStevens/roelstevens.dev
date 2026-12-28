@@ -151,4 +151,4 @@ No other options were weighed: Roel's wish.
 
 **Why:** no shared link breaks. **Undo:** hard once links are shared.
 
-**Replaces** [record 4](#4-which-addresses-do-the-pages-get), for `/principles`.
+**Replaces** [record 4](#4-which-addresses-do-the-pages-get), for `/principles`, and [record 3 of the Dutch page](20261226-dutch-version.md#3-which-addresses-do-the-dutch-pages-get), for the three Dutch addresses.

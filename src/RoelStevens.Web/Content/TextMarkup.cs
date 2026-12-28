@@ -39,8 +39,9 @@ public static partial class TextMarkup
     public static string Plain(string text) => string.Concat(Parse(text).Select(part => part.Text));
 
     // "//host" is another site without its scheme, so a page of this site has one slash.
+    // A browser reads a backslash as a slash, so no address holds one.
     private static string Checked(string address) =>
-        address.StartsWith("https://", StringComparison.Ordinal) || (address.StartsWith('/') && !address.StartsWith("//", StringComparison.Ordinal))
+        !address.Contains('\\') && (address.StartsWith("https://", StringComparison.Ordinal) || (address.StartsWith('/') && !address.StartsWith("//", StringComparison.Ordinal)))
             ? address
             : throw new InvalidOperationException($"A link in a text goes to https:// or to a page of this site, not to '{address}'.");
 
