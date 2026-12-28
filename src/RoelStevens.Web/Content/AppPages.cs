@@ -132,11 +132,11 @@ public static class AppPages
                     [new("questions.webp", "The questions of the script, with their answers", 1500, 1089)]),
                 new(
                     "Try it without changing anything",
-                    "A real run makes a [restore point]{A saved state of Windows you can go back to.} first, and the script can also put its settings back.",
+                    "Start with a dry run. A real run makes a [restore point]{A saved state of Windows you can go back to.} first, and the script can also put its settings back.",
                     [new("dry-run.webp", "A dry run that lists what the script would change", 1500, 1119)]),
             ],
             Example: new(
-                "A dry run: it shows what would change, and changes nothing.",
+                "A dry run from PowerShell:",
                 "& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -WhatIf"),
             How:
             [
@@ -399,11 +399,11 @@ public static class AppPages
                     [new("questions.webp", "De vragen van het script, met de antwoorden", 1500, 1089)]),
                 new(
                     "Proberen zonder iets te veranderen",
-                    "Een echte run maakt eerst een [herstelpunt]{Een bewaarde toestand van Windows waar je naar terug kunt.}, en het script kan zijn instellingen ook weer terugzetten.",
+                    "Begin met een dry run. Een echte run maakt eerst een [herstelpunt]{Een bewaarde toestand van Windows waar je naar terug kunt.}, en het script kan zijn instellingen ook weer terugzetten.",
                     [new("dry-run.webp", "Een dry run die opsomt wat het script zou veranderen", 1500, 1119)]),
             ],
             Example: new(
-                "Een dry run: je ziet wat er zou veranderen, en er verandert niks.",
+                "Een dry run vanuit PowerShell:",
                 "& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -WhatIf"),
             How:
             [
