@@ -16,6 +16,7 @@ public sealed record ProfileTexts(
     OwnApp App3,
     OwnApp App4,
     OwnApp App5,
+    OwnApp App6,
     TimelineEntry Job1,
     TimelineEntry Job2,
     TimelineEntry Job3,
@@ -29,7 +30,7 @@ public sealed record ProfileTexts(
 {
     public IReadOnlyList<string> Introduction => [Intro1, Intro2, Intro3, Intro4];
 
-    public IReadOnlyList<OwnApp> Apps => [App1, App2, App3, App4, App5];
+    public IReadOnlyList<OwnApp> Apps => [App1, App2, App3, App4, App5, App6];
 
     public IReadOnlyList<TimelineEntry> Experience => [Job1, Job2, Job3, Job4];
 
