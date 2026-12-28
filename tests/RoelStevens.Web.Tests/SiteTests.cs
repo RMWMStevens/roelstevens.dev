@@ -640,7 +640,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     }
 
     // Every page but the home page, the app pages and the hardware page loads one script of the
-    // site's own, menu.js, which closes the list of the bar, and nothing inline.
+    // site's own, menu.js (the list of the bar, and Escape on a term), and nothing inline.
     [Theory]
     [InlineData("/hello")]
     [InlineData("/not-found")]
@@ -662,7 +662,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     // The pages with popups, the app pages and the hardware page, load two scripts of the site's
     // own, pictures.js for the arrow keys, a swipe and the arrow buttons in the popups, and menu.js
-    // for the list of the bar, and nothing inline. Every spelling that shows the page loads them.
+    // for the list of the bar and Escape on a term, and nothing inline. Every spelling that shows
+    // the page loads them.
     [Theory]
     [MemberData(nameof(AppPathSpellings))]
     [InlineData("/hardware")]
