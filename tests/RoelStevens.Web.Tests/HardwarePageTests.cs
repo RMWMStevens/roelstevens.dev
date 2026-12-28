@@ -66,6 +66,17 @@ public sealed class HardwarePageTests(SiteFactory factory) : IClassFixture<SiteF
         }
     }
 
+    // KVM and UPS are not written out in the text: a popup says what they mean.
+    [Theory]
+    [InlineData("/hardware")]
+    [InlineData("/nl/hardware")]
+    public async Task Page_ExplainsKvmAndUpsInAPopup(string path)
+    {
+        var html = await GetHtmlAsync(path);
+
+        Assert.All(["KVM", "UPS"], term => Assert.Matches($"<span role=\"button\" tabindex=\"0\" aria-describedby=\"term-{term}\">{term}</span><span role=\"tooltip\" id=\"term-{term}\">[^<]+</span>", html));
+    }
+
     // How much the home servers can hold is nobody's business: it would make them a target.
     [Theory]
     [InlineData(Language.English)]

@@ -5,8 +5,8 @@ using RoelStevens.Web.Content;
 namespace RoelStevens.Web.Components.Shared;
 
 /// <summary>
-/// A text with its links and emphasis. A class and not a Razor file, so no space of the file's own
-/// comes between the pieces.
+/// A text with its links, terms and emphasis. A class and not a Razor file, so no space of the file's
+/// own comes between the pieces.
 /// </summary>
 public sealed class LinkedText : ComponentBase
 {
@@ -16,7 +16,7 @@ public sealed class LinkedText : ComponentBase
     [Parameter, EditorRequired]
     public string Text { get; set; } = string.Empty;
 
-    /// <summary>False in a card or row, which is one link itself: a link in its text shows as its words.</summary>
+    /// <summary>False in a card or row, which is one link itself: a link or term in its text shows as its words.</summary>
     [Parameter]
     public bool Links { get; set; } = true;
 
@@ -49,9 +49,29 @@ public sealed class LinkedText : ComponentBase
                 builder.AddContent(9, part.Text);
                 builder.CloseElement();
             }
+            else if (part.Meaning is { } meaning && Links)
+            {
+                // It takes the focus by keyboard and by tap, so the style sheet alone shows the explanation.
+                // Not a <button>: that is one box, and the full stop after it could start the next line alone.
+                var id = "term-" + string.Concat(part.Text.Where(char.IsAsciiLetterOrDigit));
+                builder.OpenElement(10, "span");
+                builder.AddAttribute(11, "class", "term");
+                builder.OpenElement(12, "span");
+                builder.AddAttribute(13, "role", "button");
+                builder.AddAttribute(14, "tabindex", "0");
+                builder.AddAttribute(15, "aria-describedby", id);
+                builder.AddContent(16, part.Text);
+                builder.CloseElement();
+                builder.OpenElement(17, "span");
+                builder.AddAttribute(18, "role", "tooltip");
+                builder.AddAttribute(19, "id", id);
+                builder.AddContent(20, meaning);
+                builder.CloseElement();
+                builder.CloseElement();
+            }
             else
             {
-                builder.AddContent(10, part.Text);
+                builder.AddContent(21, part.Text);
             }
         }
     }

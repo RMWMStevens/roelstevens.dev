@@ -32,6 +32,24 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     public static TheoryData<string> DutchStoryPaths => new(HowIWork.For(Language.Dutch).All.Select(page => Languages.PathIn(Language.Dutch, page.Path)));
 
+    public static TheoryData<string> TextPaths => new(new[] { "/", "/hardware" }
+        .Concat(AppPages.All.Select(app => app.Path))
+        .Concat(HowIWork.All.Select(page => page.Path))
+        .SelectMany(path => new[] { path, Languages.PathIn(Language.Dutch, path) }));
+
+    // A term's mark that a page shows as it is written, or a term explained twice on one page (two
+    // elements with the same id), is a mistake in the text.
+    [Theory]
+    [MemberData(nameof(TextPaths))]
+    public async Task Page_ShowsNoRawMark_AndExplainsATermOnce(string path)
+    {
+        var html = await GetHtmlAsync(path);
+
+        Assert.DoesNotContain("]{", html, StringComparison.Ordinal);
+        var terms = Regex.Matches(html, "id=\"term-(?<term>[A-Za-z0-9]+)\"").Select(match => match.Groups["term"].Value).ToList();
+        Assert.Equal(terms.Distinct(), terms);
+    }
+
     // The deploy job reads the commit from the end of this line.
     [Fact]
     public async Task Health_ReturnsHealthyWithVersionAndCommit()
@@ -622,7 +640,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     }
 
     // Every page but the home page, the app pages and the hardware page loads one script of the
-    // site's own, menu.js, which closes the list of the bar, and nothing inline.
+    // site's own, menu.js (the list of the bar, and Escape on a term), and nothing inline.
     [Theory]
     [InlineData("/hello")]
     [InlineData("/not-found")]
@@ -644,7 +662,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     // The pages with popups, the app pages and the hardware page, load two scripts of the site's
     // own, pictures.js for the arrow keys, a swipe and the arrow buttons in the popups, and menu.js
-    // for the list of the bar, and nothing inline. Every spelling that shows the page loads them.
+    // for the list of the bar and Escape on a term, and nothing inline. Every spelling that shows
+    // the page loads them.
     [Theory]
     [MemberData(nameof(AppPathSpellings))]
     [InlineData("/hardware")]
@@ -737,7 +756,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/", 9, 25)]
     [InlineData("/ai", 2, 13)]
     [InlineData("/ethos", 0, 13)]
-    [InlineData("/hardware", 2, 13)]
+    [InlineData("/hardware", 3, 13)]
     [InlineData("/hello", 0, 13)]
     [InlineData("/not-found", 0, 13)]
     [InlineData("/rsvp", 0, 13)]
@@ -750,7 +769,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl", 9, 25)]
     [InlineData("/nl/ai", 2, 13)]
     [InlineData("/nl/ethos", 0, 13)]
-    [InlineData("/nl/hardware", 2, 13)]
+    [InlineData("/nl/hardware", 3, 13)]
     [InlineData("/nl/rsvp", 0, 13)]
     [InlineData("/nl/networth", 1, 13)]
     [InlineData("/nl/musikeys", 1, 13)]
@@ -1075,12 +1094,12 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl/windowsinstallautomation", "Eén regel in PowerShell")]
     [InlineData("/nl/tnhealthportal", "Waarom we het gemaakt hebben")]
     [InlineData("/nl/screendimmer", "Uitpakken en starten")]
-    [InlineData("/nl/musikeys", "Het app-bestand (APK) op GitHub")]
+    [InlineData("/nl/musikeys", "De APK op GitHub")]
     [InlineData("/nl/undimoled", "Eén .exe op GitHub, zonder installatie")]
     [InlineData("/nl/gone", "Deze pagina bestaat niet.")]
     public async Task DutchPages_ShowTheirOwnTexts(string path, string text)
     {
-        var html = WebUtility.HtmlDecode(await GetHtmlAsync(path, allowNotFound: true));
+        var html = WebUtility.HtmlDecode(PageText.Unmarked(await GetHtmlAsync(path, allowNotFound: true)));
 
         Assert.Contains(text, html, StringComparison.Ordinal);
     }

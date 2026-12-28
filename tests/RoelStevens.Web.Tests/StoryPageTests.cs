@@ -64,7 +64,7 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
     [Fact]
     public async Task AiPage_SaysRightAfterTheStepsThatItIsOnlyForHisOwnProjects()
     {
-        var html = await GetHtmlAsync("/ai");
+        var html = PageText.Unmarked(await GetHtmlAsync("/ai"));
 
         var headings = Regex.Matches(html, "<h2>(?<title>[^<]+)</h2>").Select(match => match.Groups["title"].Value).ToList();
         Assert.Equal("Only for my own projects", headings[headings.IndexOf(HowIWork.AiStepsHeading) + 1]);
