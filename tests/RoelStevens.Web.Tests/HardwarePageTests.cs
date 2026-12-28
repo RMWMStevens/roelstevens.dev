@@ -66,7 +66,7 @@ public sealed class HardwarePageTests(SiteFactory factory) : IClassFixture<SiteF
         }
     }
 
-    // The two terms of the page are not written out in the text: a popup says what they mean.
+    // KVM and UPS are not written out in the text: a popup says what they mean.
     [Theory]
     [InlineData("/hardware")]
     [InlineData("/nl/hardware")]
@@ -74,8 +74,7 @@ public sealed class HardwarePageTests(SiteFactory factory) : IClassFixture<SiteF
     {
         var html = await GetHtmlAsync(path);
 
-        Assert.Equal(["KVM", "UPS"], Regex.Matches(html, "<button type=\"button\" aria-describedby=\"term-(?<term>[A-Za-z0-9]+)\">").Select(match => match.Groups["term"].Value).Order());
-        Assert.Equal(2, Regex.Count(html, "<span role=\"tooltip\" id=\"term-(KVM|UPS)\">[^<]+</span>"));
+        Assert.All(["KVM", "UPS"], term => Assert.Matches($"<button type=\"button\" aria-describedby=\"term-{term}\">{term}</button><span role=\"tooltip\" id=\"term-{term}\">[^<]+</span>", html));
     }
 
     // How much the home servers can hold is nobody's business: it would make them a target.

@@ -97,9 +97,9 @@ Source: the "Hardware" list in the bar and its two pages (2026-12-27); only Roel
 
 **Why:** Nvidia's GTX Titan, on sale since February 2013, was faster, so it was not the fastest card for consumers. **Undo:** easy.
 
-## 10. How does the page explain short words like KVM and UPS?
+## 10. How does the site explain words like KVM and UPS?
 
-**Decision:** a dotted line under the word, with a short explanation in a popup, not written out in the text (Roel, 2026-12-28).
+**Decision:** a dotted line under the word, with a short explanation in a popup, not written out in the text. On every page, also for other words a non-technical reader may not know (Roel, 2026-12-28).
 
 **Alternatives:** No other options were weighed: Roel's wish.
 

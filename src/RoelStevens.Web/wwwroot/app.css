@@ -104,9 +104,19 @@ a {
 }
 
 /* A term with a dotted line below it; a mouseover, the focus or a tap shows what it means.
-   The explanation takes the width of its paragraph, so it never sticks out of a narrow screen. */
-p:has(> .term) {
+   The explanation takes the width of its paragraph or fact, so it never sticks out of a narrow screen. */
+:is(p, dd):has(> .term) {
     position: relative;
+}
+
+/* A fact lays its words next to each other as boxes: with a term they stay one running text. */
+dd:has(> .term) {
+    display: block;
+}
+
+/* A card cuts off what sticks out of it, and an explanation near its bottom does. */
+.panel:has(.term) {
+    overflow: visible;
 }
 
 .term button {

@@ -25,7 +25,7 @@ public static class AppPages
             Facts:
             [
                 new("Runs on", "Android 12 or newer"),
-                new("Get it", "The app file (APK) on GitHub"),
+                new("Get it", "The [APK]{The file that installs an Android app.} on GitHub"),
                 new("Internet access", "None"),
             ],
             Features:
@@ -103,7 +103,7 @@ public static class AppPages
             [
                 new("It never goes online", "The app opens no network connection, and a test fails as soon as its code uses a part of .NET that could."),
                 new("Encrypted on disk", "All data is in one encrypted database. Windows unlocks it when I sign in, and when Windows can't, a recovery key on paper opens it."),
-                new("C#, .NET and Avalonia", "It's compiled ahead of time to machine code, so it starts fast. The screens are made with [Avalonia](https://avaloniaui.net/), a toolkit for desktop apps."),
+                new("C#, .NET and Avalonia", "It's [compiled ahead of time]{Turned into processor instructions before release, not while it runs.} to machine code, so it starts fast. The screens are made with [Avalonia](https://avaloniaui.net/), a toolkit for desktop apps."),
             ],
             Example: null),
         WindowsInstallAutomation: new(
@@ -112,7 +112,7 @@ public static class AppPages
             Logo: "windows-install-automation.svg",
             GitHub: "https://github.com/RMWMStevens/WindowsInstallAutomation",
             What: "A script that sets up a fresh Windows PC. It installs the apps you pick, removes the ones you never asked for, and applies more optimal settings. It asks its questions first and then runs by itself, so you can go and get a coffee.",
-            Why: "Setting up a PC by hand is a lot of clicking, and a Windows update will happily bring back what you just removed. With this script it goes the same way every time, and I run it again when something has come back. It's not just for me: the defaults are safe, general settings, and my personal ones are opt-in, and in a dry run you can try it without making any changes just yet.",
+            Why: "Setting up a PC by hand is a lot of clicking, and a Windows update will happily bring back what you just removed. With this script it goes the same way every time, and I run it again when something has come back. It's not just for me: the defaults are safe, general settings, and my personal ones are [opt-in]{Off unless you switch them on yourself.}, and you can try it in a [dry run]{It shows what would change, and changes nothing.} first.",
             WhyHeading: "Why I made it",
             Facts:
             [
@@ -132,7 +132,7 @@ public static class AppPages
                     [new("questions.webp", "The questions of the script, with their answers", 1500, 1089)]),
                 new(
                     "Try it without changing anything",
-                    "A dry run says what would change and changes nothing. A real run makes a restore point first, and the script can also put its settings back.",
+                    "A dry run says what would change and changes nothing. A real run makes a [restore point]{A saved state of Windows you can go back to.} first, and the script can also put its settings back.",
                     [new("dry-run.webp", "A dry run that lists what the script would change", 1500, 1119)]),
             ],
             Example: new(
@@ -140,7 +140,7 @@ public static class AppPages
                 "& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -WhatIf"),
             How:
             [
-                new("On Windows, with Windows", "It runs in Windows PowerShell 5.1, which is a built-in part of Windows, and gets the apps from [winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/), its default package manager."),
+                new("On Windows, with Windows", "It runs in [Windows PowerShell 5.1]{A tool for running commands, built into Windows.}, and gets the apps from [winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/), its default [package manager]{A tool that installs and updates programs for you.}."),
                 new("You can run it again", "It remembers your answers from last time, runs a compare, and only changes what's different this time."),
                 new("The choices are data", "Apps and settings are in lists, apart from the code, so it's easy to make them your own."),
             ],
@@ -186,8 +186,8 @@ public static class AppPages
             Name: "ScreenDimmer",
             Logo: "screendimmer.svg",
             GitHub: "https://github.com/RMWMStevens/ScreenDimmer",
-            What: "A small tray app for people with more than one monitor on Windows. Double-click it and every screen but the main one goes black, double-click again and they're back. The screens stay on, so your windows stay where they are. Perfect for during a film or a game in dark rooms.",
-            Why: "For years I used [DisplayFusion](https://www.displayfusion.com/) for only this purpose. It can do much more than what I needed it for, so every new install I turned all of that off, yet it still used hundreds of megabytes of RAM. In the end I wrote an app that does the one thing I actually wanted, while using very little memory.",
+            What: "A small [tray app]{An app that sits as a small icon next to the clock.} for people with more than one monitor on Windows. Double-click it and every screen but the main one goes black, double-click again and they're back. The screens stay on, so your windows stay where they are. Perfect for during a film or a game in dark rooms.",
+            Why: "For years I used [DisplayFusion](https://www.displayfusion.com/) for only this purpose. It can do much more than what I needed it for, so every new install I turned all of that off, yet it still used hundreds of megabytes of [RAM]{The computer's working memory, shared by all open programs.}. In the end I wrote an app that does the one thing I actually wanted, while using very little memory.",
             WhyHeading: "Why I made it",
             Facts:
             [
@@ -221,7 +221,7 @@ public static class AppPages
             Facts:
             [
                 new("Runs on", "Android 12 or newer"),
-                new("Get it", "The app file (APK) on GitHub"),
+                new("Get it", "The [APK]{The file that installs an Android app.} on GitHub"),
                 new("Internet access", "None"),
             ],
             Features:
@@ -241,7 +241,7 @@ public static class AppPages
             ],
             How:
             [
-                new("No permissions at all", "The app asks for nothing on your phone, and its build fails as soon as any permission appears (also transitive ones from libraries)."),
+                new("No permissions at all", "The app asks for nothing on your phone, and its build fails as soon as any permission appears (also [transitive]{Brought in by a library the app uses, not asked for by the app itself.} ones from libraries)."),
                 new("Kotlin and C++", "The menus are Kotlin, and the sound and the falling tiles are C++: [Oboe](https://github.com/google/oboe) for the sound and OpenGL ES for the drawing. This way a tap sounds with as little delay as possible."),
                 new("Your best results stay with you", "The app keeps your best result of each song, and a new phone set up from the old one takes your results and unlocked songs along."),
             ],
@@ -253,8 +253,8 @@ public static class AppPages
             Logo: "undimoled.svg",
             GitHub: "https://github.com/RMWMStevens/UndimOLED",
             Release: "https://github.com/RMWMStevens/UndimOLED/releases/latest",
-            What: "A small Windows tray app for OLED monitors that dim themselves while you work. When the screen goes dim, you press a hotkey, and each press tries a stronger step, from a small grey block to a white flash. Once the brightness is back you say so, and it repeats that step every 2 minutes.",
-            Why: "My personal OLED monitor, a Philips Evnia 42M2N8900, gets darker by itself when I work in small windows for a while, without any OSD setting to stop that. Opening a bright website brought the brightness back, so I made something that does that for me, only much less visible. I made it for my own monitor, so on yours another step may be needed, or none may work at all.",
+            What: "A small Windows [tray app]{An app that sits as a small icon next to the clock.} for [OLED]{A screen where every pixel makes its own light.} monitors that dim themselves while you work. When the screen goes dim, you press a hotkey, and each press tries a stronger step, from a small grey block to a white flash. Once the brightness is back you say so, and it repeats that step every 2 minutes.",
+            Why: "My personal OLED monitor, a Philips Evnia 42M2N8900, gets darker by itself when I work in small windows for a while, without any [OSD]{The monitor's own settings menu, opened with its buttons.} setting to stop that. Opening a bright website brought the brightness back, so I made something that does that for me, only much less visible. I made it for my own monitor, so on yours another step may be needed, or none may work at all.",
             WhyHeading: "Why I made it",
             Facts:
             [
@@ -274,7 +274,7 @@ public static class AppPages
                 new("It leaves games and films alone", "It doesn't repeat the step while a game, a video or another app is full screen, on a locked PC, or after 5 minutes without mouse or keyboard. A game in a normal window looks like any other program, so there it does flash. It only uses the main screen."),
                 new("A fade without jumps", "Every white flash fades in and out. Faint white only has a few brightness levels, so every pixel gets a slightly different opacity. At 3% on my screen, that turned 14 large steps into 103 small ones."),
                 new("No tricks", "It asks Windows which window is in front and when you last used the mouse or keyboard: no driver, no faked input, and it doesn't open other programs. It's C#, compiled to one .exe of about 1.2 MB."),
-                new("Burn-in is your own risk", "Your monitor dims to protect itself against burn-in. This app works against that while you use the PC, so that risk is yours. *Use this only if you're managing your brightness levels and static content well!*"),
+                new("Burn-in is your own risk", "Your monitor dims to protect itself against [burn-in]{A faint ghost image left behind when the same picture shows for too long.}. This app works against that while you use the PC, so that risk is yours. *Use this only if you're managing your brightness levels and static content well!*"),
             ],
             PictureNote: null,
             Example: null));
@@ -292,7 +292,7 @@ public static class AppPages
             Facts:
             [
                 new("Draait op", "Android 12 of nieuwer"),
-                new("Aan de slag", "Het app-bestand (APK) op GitHub"),
+                new("Aan de slag", "De [APK]{Het bestand waarmee je een Android-app installeert.} op GitHub"),
                 new("Internettoegang", "Geen"),
             ],
             Features:
@@ -370,7 +370,7 @@ public static class AppPages
             [
                 new("Hij gaat nooit online", "De app maakt geen netwerkverbinding, en er is een test die faalt zodra de code een onderdeel van .NET gebruikt dat dat wel zou kunnen."),
                 new("Versleuteld op schijf", "Alle gegevens staan in één versleutelde database. Windows opent hem als ik inlog, en lukt dat een keer niet, dan heb ik nog een herstelsleutel op papier."),
-                new("C#, .NET en Avalonia", "Hij is vooraf gecompileerd naar machinecode, dus hij start snel. De schermen zijn gemaakt met [Avalonia](https://avaloniaui.net/), een toolkit voor desktopapps."),
+                new("C#, .NET en Avalonia", "Hij is [vooraf gecompileerd]{Al vóór het uitbrengen omgezet in instructies voor de processor.} naar machinecode, dus hij start snel. De schermen zijn gemaakt met [Avalonia](https://avaloniaui.net/), een toolkit voor desktopapps."),
             ],
             Example: null),
         WindowsInstallAutomation: new(
@@ -379,7 +379,7 @@ public static class AppPages
             Logo: "windows-install-automation.svg",
             GitHub: "https://github.com/RMWMStevens/WindowsInstallAutomation",
             What: "Een script dat een verse Windows-pc inricht. Het installeert de apps die jij kiest, verwijdert de apps waar je nooit om hebt gevraagd, en zet betere instellingen neer. Het stelt eerst al zijn vragen en doet de rest daarna vanzelf, dus jij kunt koffie gaan halen.",
-            Why: "Een pc met de hand inrichten is een hoop geklik, en een Windows-update zet daarna vrolijk terug wat je net had verwijderd. Met dit script gaat het elke keer hetzelfde, en is er weer iets teruggekomen, dan draai ik het gewoon nog een keer. Het is er niet alleen voor mij: standaard krijg je veilige, algemene instellingen, mijn eigen voorkeuren zet je er zelf bij aan, en met een dry run probeer je het zonder dat er al iets verandert.",
+            Why: "Een pc met de hand inrichten is een hoop geklik, en een Windows-update zet daarna vrolijk terug wat je net had verwijderd. Met dit script gaat het elke keer hetzelfde, en is er weer iets teruggekomen, dan draai ik het gewoon nog een keer. Het is er niet alleen voor mij: standaard krijg je veilige, algemene instellingen, mijn eigen voorkeuren zet je er zelf bij aan, en met een [dry run]{Je ziet wat er zou veranderen, en er verandert niets.} probeer je het eerst uit.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:
             [
@@ -399,7 +399,7 @@ public static class AppPages
                     [new("questions.webp", "De vragen van het script, met de antwoorden", 1500, 1089)]),
                 new(
                     "Proberen zonder iets te veranderen",
-                    "Een dry run vertelt wat er zou veranderen en verandert niks. Een echte run maakt eerst een herstelpunt, en het script kan zijn instellingen ook weer terugzetten.",
+                    "Een dry run vertelt wat er zou veranderen en verandert niks. Een echte run maakt eerst een [herstelpunt]{Een bewaarde toestand van Windows waar je naar terug kunt.}, en het script kan zijn instellingen ook weer terugzetten.",
                     [new("dry-run.webp", "Een dry run die opsomt wat het script zou veranderen", 1500, 1119)]),
             ],
             Example: new(
@@ -407,7 +407,7 @@ public static class AppPages
                 "& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -WhatIf"),
             How:
             [
-                new("Op Windows, met Windows", "Het draait in Windows PowerShell 5.1, dat standaard in Windows zit, en haalt de apps bij [winget](https://learn.microsoft.com/nl-nl/windows/package-manager/winget/), de standaard package manager van Windows."),
+                new("Op Windows, met Windows", "Het draait in [Windows PowerShell 5.1]{Een programma voor commando's dat standaard in Windows zit.}, en haalt de apps bij [winget](https://learn.microsoft.com/nl-nl/windows/package-manager/winget/), de standaard [package manager]{Een tool die programma's voor je installeert en bijwerkt.} van Windows."),
                 new("Je kunt het nog een keer draaien", "Het onthoudt je antwoorden van de vorige keer, vergelijkt, en verandert alleen wat er deze keer anders is."),
                 new("De keuzes zijn data", "Apps en instellingen staan in lijsten, los van de code, dus je past ze makkelijk aan je eigen smaak aan."),
             ],
@@ -453,8 +453,8 @@ public static class AppPages
             Name: "ScreenDimmer",
             Logo: "screendimmer.svg",
             GitHub: "https://github.com/RMWMStevens/ScreenDimmer",
-            What: "Een kleine tray-app voor mensen met meer dan één monitor op Windows. Dubbelklik erop en elk scherm behalve het hoofdscherm wordt zwart, dubbelklik nog een keer en ze zijn er weer. De schermen blijven aan, dus je vensters blijven staan waar ze stonden. Perfect voor tijdens een film of een game in het donker.",
-            Why: "Jarenlang gebruikte ik [DisplayFusion](https://www.displayfusion.com/) alleen hiervoor. Dat kan veel meer dan ik nodig had, dus bij elke nieuwe installatie zette ik dat allemaal uit, en toch gebruikte het nog honderden megabytes aan RAM. Uiteindelijk heb ik een app gemaakt die precies dat ene doet wat ik wilde, en bijna geen geheugen gebruikt.",
+            What: "Een kleine [tray-app]{Een app die als klein icoontje naast de klok staat.} voor mensen met meer dan één monitor op Windows. Dubbelklik erop en elk scherm behalve het hoofdscherm wordt zwart, dubbelklik nog een keer en ze zijn er weer. De schermen blijven aan, dus je vensters blijven staan waar ze stonden. Perfect voor tijdens een film of een game in het donker.",
+            Why: "Jarenlang gebruikte ik [DisplayFusion](https://www.displayfusion.com/) alleen hiervoor. Dat kan veel meer dan ik nodig had, dus bij elke nieuwe installatie zette ik dat allemaal uit, en toch gebruikte het nog honderden megabytes aan [RAM]{Het werkgeheugen, dat alle open programma's samen delen.}. Uiteindelijk heb ik een app gemaakt die precies dat ene doet wat ik wilde, en bijna geen geheugen gebruikt.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:
             [
@@ -488,7 +488,7 @@ public static class AppPages
             Facts:
             [
                 new("Draait op", "Android 12 of nieuwer"),
-                new("Aan de slag", "Het app-bestand (APK) op GitHub"),
+                new("Aan de slag", "De [APK]{Het bestand waarmee je een Android-app installeert.} op GitHub"),
                 new("Internettoegang", "Geen"),
             ],
             Features:
@@ -520,8 +520,8 @@ public static class AppPages
             Logo: "undimoled.svg",
             GitHub: "https://github.com/RMWMStevens/UndimOLED",
             Release: "https://github.com/RMWMStevens/UndimOLED/releases/latest",
-            What: "Een kleine tray-app voor Windows, voor OLED-monitoren die zichzelf dimmen terwijl je werkt. Wordt het scherm donker, dan druk je op een sneltoets, en elke druk probeert een sterkere stap, van een klein grijs blokje tot een witte flits. Is de helderheid terug, dan geef je dat aan, en herhaalt hij die stap elke 2 minuten.",
-            Why: "Mijn eigen OLED-monitor, een Philips Evnia 42M2N8900, wordt vanzelf donkerder als ik een tijdje in kleine vensters werk, en geen instelling in het OSD houdt dat tegen. Een felle website openen bracht de helderheid terug, dus heb ik iets gemaakt dat dat voor me doet, maar dan veel minder zichtbaar. Ik heb het voor mijn eigen monitor gemaakt, dus op de jouwe is misschien een andere stap nodig, of werkt er geen enkele.",
+            What: "Een kleine [tray-app]{Een app die als klein icoontje naast de klok staat.} voor Windows, voor [OLED]{Een scherm waarin elke pixel zelf licht geeft.}-monitoren die zichzelf dimmen terwijl je werkt. Wordt het scherm donker, dan druk je op een sneltoets, en elke druk probeert een sterkere stap, van een klein grijs blokje tot een witte flits. Is de helderheid terug, dan geef je dat aan, en herhaalt hij die stap elke 2 minuten.",
+            Why: "Mijn eigen OLED-monitor, een Philips Evnia 42M2N8900, wordt vanzelf donkerder als ik een tijdje in kleine vensters werk, en geen instelling in het [OSD]{Het eigen instellingenmenu van de monitor, via de knoppen.} houdt dat tegen. Een felle website openen bracht de helderheid terug, dus heb ik iets gemaakt dat dat voor me doet, maar dan veel minder zichtbaar. Ik heb het voor mijn eigen monitor gemaakt, dus op de jouwe is misschien een andere stap nodig, of werkt er geen enkele.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:
             [
@@ -541,7 +541,7 @@ public static class AppPages
                 new("Games en films laat hij met rust", "Hij herhaalt de stap niet als een game, een video of een andere app het hele scherm vult, op een vergrendelde pc, of na 5 minuten zonder muis of toetsenbord. Een game in een gewoon venster ziet eruit als elk ander programma, dus daar flitst hij wel. Hij gebruikt alleen het hoofdscherm."),
                 new("Een fade zonder sprongen", "Elke witte flits fadet in en uit. Vaag wit heeft maar een paar helderheidsniveaus, dus elke pixel krijgt een net iets andere dekking. Bij 3% werden het op mijn scherm 103 kleine stappen in plaats van 14 grote."),
                 new("Geen trucjes", "Hij vraagt Windows welk venster voorop staat en wanneer je voor het laatst de muis of het toetsenbord gebruikte: geen driver, geen nagebootste invoer, en hij opent geen andere programma's. Het is C#, gecompileerd tot één .exe van zo'n 1,2 MB."),
-                new("Inbranden is je eigen risico", "Je monitor dimt om zichzelf tegen inbranden te beschermen. Deze app werkt dat tegen zolang je de pc gebruikt, dus dat risico is voor jou. *Gebruik dit alleen als je goed op je helderheid en stilstaande beelden let!*"),
+                new("Inbranden is je eigen risico", "Je monitor dimt om zichzelf tegen [inbranden]{Een vage schim die achterblijft als hetzelfde beeld te lang blijft staan.} te beschermen. Deze app werkt dat tegen zolang je de pc gebruikt, dus dat risico is voor jou. *Gebruik dit alleen als je goed op je helderheid en stilstaande beelden let!*"),
             ],
             PictureNote: null,
             Example: null));

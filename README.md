@@ -9,7 +9,7 @@ The source code for https://roelstevens.dev/: my small portfolio site, which als
 - Each of my own apps, except RSipe (rsipe.com), has a page at `/{app}` with screenshots and how it works. Its text is in `src/RoelStevens.Web/Content/AppPages.cs`, its pictures in `wwwroot/pictures/{app}/`.
 - `/ai` says how I build with AI and `/ethos` what you'll never find in my apps. Their text is in `src/RoelStevens.Web/Content/HowIWork.cs`.
 - `/hardware` is about my computers, old to new, with photos. Its text is in `src/RoelStevens.Web/Content/HardwareStory.cs`, its pictures in `wwwroot/pictures/hardware/`.
-- A text in `Content/` may hold `[label](address)`, which becomes a link (only `https://` or a page of this site), and `*words*`, which is emphasised.
+- A text in `Content/` may hold `[label](address)`, which becomes a link (only `https://` or a page of this site), `*words*`, which is emphasised, and `[term]{explanation}`, a word with a dotted line below it whose explanation pops up on a mouseover, focus or tap (not in a card that is one link).
 - The site speaks English and Dutch: `/` is English and `/nl` the same pages in Dutch, with a button in the header to switch. Every text lives in both languages in `src/RoelStevens.Web/Content/` and `wwwroot/nerd.js`, except the API pages, which stay English.
 
 ## Run it locally

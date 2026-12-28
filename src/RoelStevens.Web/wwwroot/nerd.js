@@ -558,7 +558,9 @@ async function openVoid(stage, x, pageWidth, line, skipped, speed) {
 // The drawing is ASCII only: the accents come off (é becomes e), the dashes and the middle dot become
 // plain characters. The typed sentences above keep their accents.
 const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().replace(/[\u2013\u2014]/g, '-').replace(/\u00b7/g, '|');
-const read = (parent, selector) => plain(parent.querySelector(selector)?.textContent ?? '');
+// The words of an element as the page shows them: without the popups that explain a term.
+const words = found => [...found.querySelectorAll('[role="tooltip"]')].reduce((text, popup) => text.replace(popup.textContent, ''), found.textContent);
+const read = (parent, selector) => { const found = parent.querySelector(selector); return found ? plain(words(found)) : ''; };
 const readAll = (parent, selector) => [...parent.querySelectorAll(selector)].map(found => plain(found.textContent));
 const lengthOf = line => line.reduce((sum, [text]) => sum + text.length, 0);
 const pad = (line, width) => [...line, [' '.repeat(Math.max(0, width - lengthOf(line))), '']];
@@ -723,7 +725,7 @@ function pageLines(cols) {
     const lines = [
         ...headerLines(cols), [],
         [['='.repeat(cols), 'threat']], [['-'.repeat(cols), 'threat']], [['- '.repeat(cols / 2), 'threat']], [],
-        ...[...document.querySelectorAll('main .intro p')].flatMap(p => [...paragraph(plain(p.textContent), Math.min(cols, 80)), []]),
+        ...[...document.querySelectorAll('main .intro p')].flatMap(p => [...paragraph(plain(words(p)), Math.min(cols, 80)), []]),
     ];
     for (const section of document.querySelectorAll('main section')) {
         const title = read(section, 'h2').toUpperCase();
