@@ -120,3 +120,13 @@ Source: the "Hardware" list in the bar and its two pages (2026-12-27); only Roel
 **Alternatives:** No other options were weighed: Roel's wish.
 
 **Why:** Roel gave no reason. **Undo:** hard once public.
+
+## 13. Does Escape close an explanation?
+
+**Decision:** yes, with a few lines in `menu.js`, the script every page already loads (chosen by Roel, 2026-12-28; also the advice). Adds to [record 10](#10-how-does-the-site-explain-words-like-kvm-and-ups).
+
+**Alternatives**
+- **Escape closes it (chosen):** what the web accessibility standard asks (WCAG 2.2 AA, 1.4.13), for more JavaScript.
+- No script: a popup closes only when the pointer or the focus moves away.
+
+**Why:** Roel gave no reason. **Undo:** easy.

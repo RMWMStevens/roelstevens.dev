@@ -144,6 +144,11 @@ dd:has(> .term) {
     display: block;
 }
 
+/* Closed with Escape (menu.js). */
+.term.closed [role="tooltip"] {
+    display: none;
+}
+
 /* The line below the heading of the apps. */
 .lead {
     margin-bottom: 1rem;
