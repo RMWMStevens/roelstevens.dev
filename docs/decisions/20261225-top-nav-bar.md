@@ -19,6 +19,8 @@ Source: the bar at the top of every page and the header around it (2026-12-25); 
 
 **Replaced by** [record 1, The hardware pages](20261227-hardware-pages.md#1-does-the-bar-get-a-list-for-hardware) (2026-12-27): a second list, "Hardware".
 
+**Replaced by** [record 4, The hardware pages](20261227-hardware-pages.md#4-how-many-hardware-pages) (2026-12-28): "Hardware" is a plain link, and Principles is called Ethos.
+
 ## 2. Where does the bar stand on the home page?
 
 **Decision:** on a desktop at the far right, on the line of the GitHub, LinkedIn and Contact buttons, which stand below "Software Engineer" (Roel, 2026-12-25).

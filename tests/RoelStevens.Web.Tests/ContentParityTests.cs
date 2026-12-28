@@ -56,10 +56,10 @@ public sealed class ContentParityTests
     {
         Assert.Equal(EnglishHow.Ai.Path, DutchHow.Ai.Path);
         Assert.Equal(EnglishHow.Ai.Icon, DutchHow.Ai.Icon);
-        Assert.Equal(EnglishHow.Principles.Path, DutchHow.Principles.Path);
-        Assert.Equal(EnglishHow.Principles.Icon, DutchHow.Principles.Icon);
+        Assert.Equal(EnglishHow.Ethos.Path, DutchHow.Ethos.Path);
+        Assert.Equal(EnglishHow.Ethos.Icon, DutchHow.Ethos.Icon);
 
-        foreach (var (en, nl) in new[] { (EnglishHow.Ai, DutchHow.Ai), (EnglishHow.Principles, DutchHow.Principles) })
+        foreach (var (en, nl) in new[] { (EnglishHow.Ai, DutchHow.Ai), (EnglishHow.Ethos, DutchHow.Ethos) })
         {
             Assert.Equal(en.About.Count, nl.About.Count);
             Assert.Equal(en.Groups.Count, nl.Groups.Count);
@@ -67,6 +67,26 @@ public sealed class ContentParityTests
             {
                 Assert.Equal(enGroup.Items.Count, nlGroup.Items.Count);
             }
+        }
+    }
+
+    [Fact]
+    public void HardwareStory_HasTheSameShapeInBothLanguages()
+    {
+        var english = HardwareStory.For(Language.English);
+        var dutch = HardwareStory.For(Language.Dutch);
+
+        Assert.Equal(english.About.Count, dutch.About.Count);
+        Assert.Equal(english.Now.Count, dutch.Now.Count);
+        Assert.Equal(english.Efficiency.Count, dutch.Efficiency.Count);
+        Assert.Equal(english.Timelines.Select(timeline => timeline.Entries.Count), dutch.Timelines.Select(timeline => timeline.Entries.Count));
+
+        foreach (var (en, nl) in english.Timelines.SelectMany(timeline => timeline.Entries).Zip(dutch.Timelines.SelectMany(timeline => timeline.Entries)))
+        {
+            Assert.Equal(en.Parts.Count, nl.Parts.Count);
+            Assert.Equal(
+                en.Photos.Select(photo => (photo.File, photo.Width, photo.Height)),
+                nl.Photos.Select(photo => (photo.File, photo.Width, photo.Height)));
         }
     }
 

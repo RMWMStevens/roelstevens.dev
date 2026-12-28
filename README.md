@@ -2,14 +2,15 @@
 
 The source code for https://roelstevens.dev/: my small portfolio site, which also hosts the APIs of my side projects, each at `https://roelstevens.dev/{project}/api`. I built it so my work and my projects sit in one place, on a server of my own.
 
-- **.NET 10 / C#**, Blazor static server-side rendering: plain HTML, one style sheet, scripts of its own only: `menu.js` on every page (closes the lists of the bar), the nerd version on the home page (behind a hint you may never notice) and the picture popups on the app pages (arrow keys, a swipe and two buttons), no inline JavaScript.
+- **.NET 10 / C#**, Blazor static server-side rendering: plain HTML, one style sheet, scripts of its own only: `menu.js` on every page (closes the list of the bar), the nerd version on the home page (behind a hint you may never notice) and the picture popups on the app pages and the hardware page (arrow keys, a swipe and two buttons), no inline JavaScript.
 - Every project is its own class library in `src/Projects/`, registered with one line in `Program.cs`.
 - Project APIs need an API key unless an endpoint is public on purpose, because open access is hard to take back once others use it.
 - Each project has a page at `/{project}` and an OpenAPI document at `/openapi/{project}.json`.
 - Each of my own apps, except RSipe (rsipe.com), has a page at `/{app}` with screenshots and how it works. Its text is in `src/RoelStevens.Web/Content/AppPages.cs`, its pictures in `wwwroot/pictures/{app}/`.
-- `/ai` says how I build with AI and `/principles` what you'll never find in my apps. Their text is in `src/RoelStevens.Web/Content/HowIWork.cs`.
-- `/hardware/history` and `/hardware/efficiency` are about my hardware. Their texts come later.
-- The site speaks English and Dutch: `/` is English and `/nl` the same pages in Dutch (`/nl/principes` for the principles page, `/nl/hardware/geschiedenis` and `/nl/hardware/efficientie` for the hardware pages), with a button in the header to switch. Every text lives in both languages in `src/RoelStevens.Web/Content/` and `wwwroot/nerd.js`, except the API pages, which stay English.
+- `/ai` says how I build with AI and `/ethos` what you'll never find in my apps. Their text is in `src/RoelStevens.Web/Content/HowIWork.cs`.
+- `/hardware` is about my computers, old to new, with photos. Its text is in `src/RoelStevens.Web/Content/HardwareStory.cs`, its pictures in `wwwroot/pictures/hardware/`.
+- A text in `Content/` may hold `[label](address)`, which becomes a link (only `https://` or a page of this site), and `*words*`, which is emphasised.
+- The site speaks English and Dutch: `/` is English and `/nl` the same pages in Dutch, with a button in the header to switch. Every text lives in both languages in `src/RoelStevens.Web/Content/` and `wwwroot/nerd.js`, except the API pages, which stay English.
 
 ## Run it locally
 

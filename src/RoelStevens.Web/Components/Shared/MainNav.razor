@@ -1,44 +1,42 @@
 @inject NavigationManager Navigation
 
-@* The bar of every page: the lists of the apps and of the hardware pages, and the pages about how
-   I work. The browser opens and closes a list itself (a popover); menu.js closes it when a link is
+@* The bar of every page: the list of the apps, the hardware page and the pages about how I work.
+   The browser opens and closes the list itself (a popover); menu.js closes it when a link is
    followed or the page is left, where the browser would leave it open. *@
 <nav class="nav" aria-label="@Text.Main">
     <ul>
-        @foreach (var list in Lists)
-        {
-            <li>
-                <button type="button" class="opener" popovertarget="@list.Id" aria-current="@(list.Items.Any(item => IsHere(Href(item.Url))) ? "true" : null)">@list.Label<Icon Name="IconName.Down" Size="18" Class="down" /></button>
-                <div class="menu" id="@list.Id" popover>
-                    <ul>
-                        @foreach (var item in list.Items)
-                        {
-                            var away = !item.Url.StartsWith('/');
-                            var href = Href(item.Url);
-                            <li>
-                                <a href="@href" target="@(away ? "_blank" : null)" rel="@(away ? "noopener noreferrer" : null)" aria-describedby="@(away ? "new-tab" : null)" aria-current="@Current(href)">
-                                    @if (item.Logo is not null)
-                                    {
-                                        <img class="logo" src="/@Assets["logos/" + item.Logo]" alt="" width="40" height="40" loading="lazy" />
-                                    }
-                                    else if (item.Icon is { } icon)
-                                    {
-                                        <span class="glyph"><Icon Name="icon" /></span>
-                                    }
-                                    <span><strong>@item.Name</strong><span class="what">@item.Line</span></span>
-                                    @if (away)
-                                    {
-                                        <Icon Name="IconName.Arrow" Size="20" Class="out" />
-                                    }
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                </div>
-            </li>
-        }
+        <li>
+            <button type="button" class="opener" popovertarget="apps-menu" aria-current="@(Apps.Any(app => IsHere(Href(app.Url))) ? "true" : null)">@Text.Apps<Icon Name="IconName.Down" Size="18" Class="down" /></button>
+            <div class="menu" id="apps-menu" popover>
+                <ul>
+                    @foreach (var item in Apps)
+                    {
+                        var away = !item.Url.StartsWith('/');
+                        var href = Href(item.Url);
+                        <li>
+                            <a href="@href" target="@(away ? "_blank" : null)" rel="@(away ? "noopener noreferrer" : null)" aria-describedby="@(away ? "new-tab" : null)" aria-current="@Current(href)">
+                                @if (item.Logo is not null)
+                                {
+                                    <img class="logo" src="/@Assets["logos/" + item.Logo]" alt="" width="40" height="40" loading="lazy" />
+                                }
+                                else if (item.Icon is { } icon)
+                                {
+                                    <span class="glyph"><Icon Name="icon" /></span>
+                                }
+                                <span><strong>@item.Name</strong><span class="what">@item.Line</span></span>
+                                @if (away)
+                                {
+                                    <Icon Name="IconName.Arrow" Size="20" Class="out" />
+                                }
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </li>
+        <li><a href="@_hardwarePath" aria-current="@Current(_hardwarePath)">@Text.Hardware</a></li>
         <li><a href="@_aiPath" aria-current="@Current(_aiPath)">@Text.Ai</a></li>
-        <li><a href="@_principlesPath" aria-current="@Current(_principlesPath)">@Text.Principles</a></li>
+        <li><a href="@_ethosPath" aria-current="@Current(_ethosPath)">@Text.Ethos</a></li>
     </ul>
 </nav>
 
@@ -51,35 +49,28 @@
 
     private Texts Text => Texts.For(Language);
 
-    // A list of the bar, and one link in it.
-    private sealed record NavList(string Id, string Label, IReadOnlyList<NavItem> Items);
-
+    // One link in the list of the apps.
     private sealed record NavItem(string Name, string Line, string Url, string? Logo, IconName? Icon);
 
-    private IReadOnlyList<NavList> Lists =>
+    // The apps of the home page, in its order: my apps and tools, then the previous work.
+    private IReadOnlyList<NavItem> Apps =>
     [
-        // The apps of the home page, in its order: my apps and tools, then the previous work.
-        new("apps-menu", Text.Apps,
-        [
-            .. Profile.For(Language).Apps.Select(app => new NavItem(app.Name, app.Line, app.Url, app.Logo, null)),
-            .. Profile.For(Language).SelectedWork.Select(work => new NavItem(work.Name, work.Line, work.Url, work.Logo, work.Icon)),
-        ]),
-        new("hardware-menu", Text.Hardware,
-        [
-            new(Text.History, Text.ComingLater, HardwarePaths.History, null, IconName.Clock),
-            new(Text.Efficiency, Text.ComingLater, HardwarePaths.Efficiency, null, IconName.Bolt),
-        ]),
+        .. Profile.For(Language).Apps.Select(app => new NavItem(app.Name, app.Line, app.Url, app.Logo, null)),
+        .. Profile.For(Language).SelectedWork.Select(work => new NavItem(work.Name, work.Line, work.Url, work.Logo, work.Icon)),
     ];
+
+    private string _hardwarePath = HardwareStory.Path;
 
     private string _aiPath = "/ai";
 
-    private string _principlesPath = "/principles";
+    private string _ethosPath = "/ethos";
 
     protected override void OnInitialized()
     {
         var howIWork = HowIWork.For(Language);
+        _hardwarePath = Languages.PathIn(Language, HardwareStory.Path);
         _aiPath = Languages.PathIn(Language, howIWork.Ai.Path);
-        _principlesPath = Languages.PathIn(Language, howIWork.Principles.Path);
+        _ethosPath = Languages.PathIn(Language, howIWork.Ethos.Path);
     }
 
     // The address of a link of this site in the language of the page; another site keeps its own.

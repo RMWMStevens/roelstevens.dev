@@ -4,11 +4,11 @@
 <div class="about">
     <section>
         <h2>@Text.WhatItIs</h2>
-        <p>@Page.What</p>
+        <p><LinkedText Text="@Page.What" /></p>
     </section>
     <section>
         <h2>@Page.WhyHeading</h2>
-        <p>@Page.Why</p>
+        <p><LinkedText Text="@Page.Why" /></p>
     </section>
 </div>
 
@@ -41,14 +41,14 @@
                 <div class="shots">
                     @foreach (var (index, picture) in feature.Pictures.Index())
                     {
-                        <button type="button" class="picture @Shape(picture)" popovertarget="@PopupId(number, index)" aria-label="@string.Format(CultureInfo.InvariantCulture, Text.ShowLarger, picture.Alt)">
+                        <button type="button" class="picture @picture.Shape" popovertarget="@PopupId(number, index)" aria-label="@string.Format(CultureInfo.InvariantCulture, Text.ShowLarger, picture.Alt)">
                             <img src="@Address(picture)" alt="" width="@picture.Width" height="@picture.Height" loading="lazy" />
                         </button>
                     }
                 </div>
                 <div class="text">
                     <h3>@feature.Title</h3>
-                    <p>@feature.Text</p>
+                    <p><LinkedText Text="@feature.Text" /></p>
                 </div>
             </li>
         }
@@ -70,7 +70,7 @@
         {
             <li>
                 <h3>@item.Title</h3>
-                <p>@item.Text</p>
+                <p><LinkedText Text="@item.Text" /></p>
             </li>
         }
     </ul>
@@ -87,27 +87,10 @@
         // A block with more than one picture is a row of its own. The row's key goes into
         // data-row, where the script reads it.
         var ownRow = feature.Pictures.Count > 1;
-        var row = ownRow ? $"{number}" : "singles";
-        var position = ownRow ? index + 1 : singles.IndexOf(feature) + 1;
-        var size = ownRow ? feature.Pictures.Count : singles.Count;
-        <div id="@PopupId(number, index)" class="whole" popover role="dialog" aria-label="@feature.Title: @picture.Alt" data-row="@row">
-            <div class="frame">
-                <div class="whole-bar">
-                    @feature.Title
-                    @if (size > 1)
-                    {
-                        <span class="count">@string.Format(CultureInfo.InvariantCulture, Text.OfTotal, position, size)</span>
-                    }
-                    <button type="button" popovertarget="@PopupId(number, index)" popovertargetaction="hide" aria-label="@Text.Close" autofocus><Icon Name="IconName.Close" /></button>
-                </div>
-                <img class="@Shape(picture)" src="@Address(picture)" alt="@picture.Alt" width="@picture.Width" height="@picture.Height" loading="lazy" />
-            </div>
-            @if (size > 1)
-            {
-                <button type="button" class="step previous" aria-label="@Text.PreviousPicture" hidden><Icon Name="IconName.Back" /></button>
-                <button type="button" class="step next" aria-label="@Text.NextPicture" hidden><Icon Name="IconName.Forward" /></button>
-            }
-        </div>
+        <PicturePopup Id="@PopupId(number, index)" Title="@feature.Title" Picture="picture" Source="@Address(picture)"
+                      Row="@(ownRow ? $"{number}" : "singles")"
+                      Position="ownRow ? index + 1 : singles.IndexOf(feature) + 1"
+                      Size="ownRow ? feature.Pictures.Count : singles.Count" />
     }
 }
 
@@ -122,8 +105,6 @@
 
     [Parameter, EditorRequired]
     public AppPage Page { get; set; } = null!;
-
-    private static string Shape(AppPicture picture) => picture.Height > picture.Width ? "tall" : "wide";
 
     private string PopupId(int feature, int picture) => $"{Page.Slug}-{feature}-{picture}";
 

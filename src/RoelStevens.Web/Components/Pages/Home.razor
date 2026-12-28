@@ -7,12 +7,13 @@
     <div class="intro">
         @foreach (var paragraph in _profile.Introduction)
         {
-            <p>@paragraph</p>
+            <p><LinkedText Text="@paragraph" /></p>
         }
     </div>
 
     <section>
         <h2>@_texts.AppsAndTools</h2>
+        <p class="lead"><LinkedText Text="@_texts.AppsAndToolsNote" /></p>
         <ul class="apps">
             @foreach (var app in _profile.Apps)
             {
@@ -20,7 +21,7 @@
                     <CardLink Class="app" Url="@app.Url">
                         <img class="logo" src="@LogoUrl(app.Logo)" alt="" width="48" height="48" />
                         <h3><BrokenName Name="@app.Name" /></h3>
-                        <p>@app.Description</p>
+                        <p><LinkedText Text="@app.Description" Links="false" /></p>
                     </CardLink>
                     <GitHubLink Name="@app.Name" Url="@app.GitHub" />
                 </li>
@@ -38,7 +39,7 @@
                         <span class="glyph"><Icon Name="story.Icon" /></span>
                         <span class="body">
                             <strong>@story.Title</strong>
-                            <span>@story.Description</span>
+                            <span><LinkedText Text="@story.Description" Links="false" /></span>
                         </span>
                     </CardLink>
                 </li>
@@ -73,7 +74,7 @@
                         }
                         <span class="body">
                             <strong><BrokenName Name="@work.Name" /></strong>
-                            <span>@work.Description</span>
+                            <span><LinkedText Text="@work.Description" Links="false" /></span>
                             <span class="foot">
                                 @foreach (var technology in work.Technologies)
                                 {

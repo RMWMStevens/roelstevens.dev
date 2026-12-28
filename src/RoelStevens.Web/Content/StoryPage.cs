@@ -15,5 +15,5 @@ public sealed record StoryPage(
     IReadOnlyList<TitledText> About,
     IReadOnlyList<TextGroup> Groups)
 {
-    public string Summary => FirstSentence.Of(About[0].Text);
+    public string Summary => FirstSentence.Of(TextMarkup.Plain(About[0].Text));
 }

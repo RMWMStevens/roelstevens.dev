@@ -11,7 +11,7 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     public static TheoryData<string> OtherPaths => new(
         AppPages.All.Select(app => app.Path).Concat(HowIWork.All.Select(page => page.Path))
-            .Concat(["/hardware/history", "/hardware/efficiency", "/hello", "/not-found", "/a/b/c", "/Error"]));
+            .Concat([HardwareStory.Path, "/hello", "/not-found", "/a/b/c", "/Error"]));
 
     public static TheoryData<string> Paths => new(new[] { "/" }.Concat(OtherPaths.Select(path => path.Data)));
 
@@ -24,16 +24,14 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     [Theory]
     [MemberData(nameof(Paths))]
-    public async Task Page_HasOneBarWithTheListsAiAndPrinciples(string path)
+    public async Task Page_HasOneBarWithTheAppsHardwareAiAndEthos(string path)
     {
         var header = await GetHeaderAsync(path);
 
         var bar = Assert.Single(Regex.Matches(header, "<nav class=\"nav\" aria-label=\"Main\">.*?</nav>", RegexOptions.Singleline)).Value;
-        Assert.Equal([("apps-menu", "Apps"), ("hardware-menu", "Hardware")], Openers(bar));
+        Assert.Equal([("apps-menu", "Apps")], Openers(bar));
         Assert.Matches("<div class=\"menu\" id=\"apps-menu\" popover(=\"\")?>", bar);
-        Assert.Matches("<div class=\"menu\" id=\"hardware-menu\" popover(=\"\")?>", bar);
-        Assert.Matches("<a href=\"/ai\"[^>]*>AI</a>", bar);
-        Assert.Matches("<a href=\"/principles\"[^>]*>Principles</a>", bar);
+        Assert.Matches(new Regex("</div>\\s*</li>\\s*<li><a href=\"/hardware\"[^>]*>Hardware</a></li>\\s*<li><a href=\"/ai\"[^>]*>AI</a></li>\\s*<li><a href=\"/ethos\"[^>]*>Ethos</a></li>"), bar);
         Assert.DoesNotContain(">Home<", header, StringComparison.Ordinal);
     }
 
@@ -77,8 +75,10 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [Theory]
     [InlineData("/ai", "/ai")]
     [InlineData("/AI/", "/ai")]
-    [InlineData("/principles", "/principles")]
-    public async Task Bar_OnAStoryPage_MarksItsLink(string path, string marked)
+    [InlineData("/ethos", "/ethos")]
+    [InlineData("/hardware", "/hardware")]
+    [InlineData("/Hardware/", "/hardware")]
+    public async Task Bar_OnAStoryOrTheHardwarePage_MarksItsLink(string path, string marked)
     {
         var header = await GetHeaderAsync(path);
 
@@ -101,46 +101,6 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Contains("popovertarget=\"apps-menu\" aria-current=\"true\"", current[0], StringComparison.Ordinal);
         Assert.Contains($"href=\"{marked}\"", current[1], StringComparison.Ordinal);
         Assert.Contains("aria-current=\"page\"", current[1], StringComparison.Ordinal);
-    }
-
-    [Theory]
-    [InlineData("/", "History", "/hardware/history", "Efficiency", "/hardware/efficiency", "Coming later")]
-    [InlineData("/nl", "Geschiedenis", "/nl/hardware/geschiedenis", "Efficiëntie", "/nl/hardware/efficientie", "Komt later")]
-    public async Task HardwareList_HoldsBothPagesWithAnIconNameAndLine(
-        string path, string history, string historyPath, string efficiency, string efficiencyPath, string line)
-    {
-        var header = await GetHeaderAsync(path);
-
-        var list = Regex.Match(header, "<div class=\"menu\" id=\"hardware-menu\"[^>]*>(?<list>.*?)</div>", RegexOptions.Singleline).Groups["list"].Value;
-        var items = Regex.Matches(list, "<a [^>]*>.*?</a>", RegexOptions.Singleline).Select(match => WebUtility.HtmlDecode(match.Value)).ToList();
-        Assert.Equal(2, items.Count);
-        foreach (var (item, (name, href, drawing)) in items.Zip(new[]
-        {
-            (history, historyPath, "M12 7v5l3.5 2"),
-            (efficiency, efficiencyPath, "M13 3 5 13.5h6L10 21l8-10.5h-6z"),
-        }))
-        {
-            Assert.Contains($"href=\"{href}\"", item, StringComparison.Ordinal);
-            Assert.Contains($"<strong>{name}</strong><span class=\"what\">{line}</span>", item, StringComparison.Ordinal);
-            Assert.Contains("class=\"glyph\"", item, StringComparison.Ordinal);
-            Assert.Contains(drawing, item, StringComparison.Ordinal);
-            Assert.DoesNotContain("target=", item, StringComparison.Ordinal);
-        }
-    }
-
-    [Theory]
-    [InlineData("/hardware/history", "/hardware/history")]
-    [InlineData("/Hardware/Efficiency/", "/hardware/efficiency")]
-    [InlineData("/nl/hardware/geschiedenis", "/nl/hardware/geschiedenis")]
-    [InlineData("/nl/hardware/efficientie", "/nl/hardware/efficientie")]
-    public async Task Bar_OnAHardwarePage_MarksTheHardwareListAndThePage(string path, string marked)
-    {
-        var header = await GetHeaderAsync(path);
-
-        var current = Regex.Matches(header, "<[^>]*aria-current=[^>]*>").Select(match => match.Value).ToList();
-        Assert.Equal(2, current.Count);
-        Assert.Contains("popovertarget=\"hardware-menu\" aria-current=\"true\"", current[0], StringComparison.Ordinal);
-        Assert.Contains($"href=\"{marked}\" aria-current=\"page\"", current[1], StringComparison.Ordinal);
     }
 
     [Theory]
@@ -175,7 +135,8 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // The language button comes after the bar, so it stands at the right of it.
     [Theory]
     [InlineData("/ai")]
-    [InlineData("/principles")]
+    [InlineData("/ethos")]
+    [InlineData("/hardware")]
     [InlineData("/rsvp")]
     [InlineData("/nl/ai")]
     [InlineData("/nl/gone")]
@@ -231,22 +192,23 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [Theory]
     [InlineData("/nl")]
     [InlineData("/nl/ai")]
-    [InlineData("/nl/principes")]
+    [InlineData("/nl/ethos")]
     [InlineData("/nl/rsvp")]
     [InlineData("/nl/gone")]
-    public async Task DutchPage_HasOneBarWithTheDutchListsAiAndPrincipes(string path)
+    public async Task DutchPage_HasOneBarWithTheDutchAddresses(string path)
     {
         var header = await GetHeaderAsync(path);
 
         var bar = Assert.Single(Regex.Matches(header, "<nav class=\"nav\" aria-label=\"Hoofdmenu\">.*?</nav>", RegexOptions.Singleline)).Value;
-        Assert.Equal([("apps-menu", "Apps"), ("hardware-menu", "Hardware")], Openers(bar));
+        Assert.Equal([("apps-menu", "Apps")], Openers(bar));
+        Assert.Matches("<a href=\"/nl/hardware\"[^>]*>Hardware</a>", bar);
         Assert.Matches("<a href=\"/nl/ai\"[^>]*>AI</a>", bar);
-        Assert.Matches("<a href=\"/nl/principes\"[^>]*>Principes</a>", bar);
+        Assert.Matches("<a href=\"/nl/ethos\"[^>]*>Ethos</a>", bar);
     }
 
     [Theory]
     [InlineData("/nl/ai")]
-    [InlineData("/nl/principes")]
+    [InlineData("/nl/ethos")]
     [InlineData("/nl/rsvp")]
     [InlineData("/nl/gone")]
     public async Task DutchPage_OtherThanHome_LinksItsLogoAndNameHome(string path)
@@ -274,8 +236,9 @@ public sealed class NavTests(SiteFactory factory) : IClassFixture<SiteFactory>
 
     [Theory]
     [InlineData("/nl/ai", "/nl/ai")]
-    [InlineData("/nl/principes", "/nl/principes")]
-    public async Task Bar_OnADutchStoryPage_MarksItsLink(string path, string marked)
+    [InlineData("/nl/ethos", "/nl/ethos")]
+    [InlineData("/nl/hardware", "/nl/hardware")]
+    public async Task Bar_OnADutchStoryOrTheHardwarePage_MarksItsLink(string path, string marked)
     {
         var header = await GetHeaderAsync(path);
 

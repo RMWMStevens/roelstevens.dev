@@ -18,11 +18,11 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
     }
 
     [Fact]
-    public async Task PrinciplesPage_ShowsEveryTextInOrder()
+    public async Task EthosPage_ShowsEveryTextInOrder()
     {
         await AssertInOrderAsync(
-            HowIWork.Principles,
-            HowIWork.Principles.Path,
+            HowIWork.Ethos,
+            HowIWork.Ethos.Path,
             [HowIWork.NeverHeading, .. HowIWork.Never.SelectMany(never => new[] { never.Title, never.Text }), HowIWork.NeverNote]);
     }
 
@@ -37,20 +37,20 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
     }
 
     [Fact]
-    public async Task DutchPrinciplesPage_ShowsEveryTextInOrder()
+    public async Task DutchEthosPage_ShowsEveryTextInOrder()
     {
         var dutch = HowIWork.For(Language.Dutch);
         await AssertInOrderAsync(
-            dutch.Principles,
-            Languages.PathIn(Language.Dutch, dutch.Principles.Path),
+            dutch.Ethos,
+            Languages.PathIn(Language.Dutch, dutch.Ethos.Path),
             [dutch.NeverHeading, .. dutch.Never.SelectMany(never => new[] { never.Title, never.Text }), dutch.NeverNote]);
     }
 
     [Theory]
-    [InlineData("/ai", "How I build with AI", "RSipe, RSVP, NetWorth and this site are built with two AI coding tools: Claude Code from Anthropic and Vibe from Mistral.")]
-    [InlineData("/principles", "No ads, no catch", "I hate ads.")]
-    [InlineData("/nl/ai", "Hoe ik bouw met AI", "RSipe, RSVP, NetWorth en deze site zijn gebouwd met twee AI-tools: Claude Code van Anthropic en Vibe van Mistral.")]
-    [InlineData("/nl/principes", "Geen reclame, geen kleine lettertjes", "Ik haat reclame.")]
+    [InlineData("/ai", "How I build with (RS.)AI", "RSipe, RSVP, NetWorth and this site are built with two AI coding tools: Claude Code from Anthropic and Vibe from Mistral.")]
+    [InlineData("/ethos", "Ethos: No ads, no catch", "I hate ads.")]
+    [InlineData("/nl/ai", "Hoe ik bouw met (RS.)AI", "RSipe, RSVP, NetWorth en deze site zijn gebouwd met twee AI-tools: Claude Code van Anthropic en Vibe van Mistral.")]
+    [InlineData("/nl/ethos", "Ethos: Geen reclame, geen kleine lettertjes", "Ik haat reclame.")]
     public async Task Page_HasItsOwnTitleAndDescription(string path, string title, string description)
     {
         var html = await GetHtmlAsync(path);
@@ -106,7 +106,7 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
             Assert.Contains($"<a class=\"row\" href=\"{Languages.PathIn(language, page.Path)}\">", row, StringComparison.Ordinal);
             Assert.Contains("<span class=\"glyph\">", row, StringComparison.Ordinal);
             Assert.Contains($"<strong>{page.Title}</strong>", row, StringComparison.Ordinal);
-            Assert.Contains($"<span>{page.Description}</span>", row, StringComparison.Ordinal);
+            Assert.Contains($"<span>{TextMarkup.Plain(page.Description)}</span>", PageText.Unmarked(row), StringComparison.Ordinal);
             Assert.Contains("M4 12h16M13 5l7 7-7 7", row, StringComparison.Ordinal);
             Assert.DoesNotContain("class=\"repo\"", row, StringComparison.Ordinal);
             Assert.DoesNotContain(" target=", row, StringComparison.Ordinal);
@@ -118,7 +118,7 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
     // The title, the two blocks at the top, the page's own middle part and then the lists.
     private async Task AssertInOrderAsync(StoryPage page, string path, string[] middle)
     {
-        var html = await GetHtmlAsync(path);
+        var html = PageText.Unmarked(await GetHtmlAsync(path));
         string[] texts =
         [
             page.Title,
@@ -129,7 +129,7 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
 
         var from = html.IndexOf("<h1>", StringComparison.Ordinal);
         Assert.True(from >= 0, "The page has no title.");
-        foreach (var text in texts)
+        foreach (var text in texts.Select(TextMarkup.Plain))
         {
             // Each text is the whole content of its element.
             var at = html.IndexOf($">{text}<", from, StringComparison.Ordinal);

@@ -47,6 +47,8 @@ Source: the feature "AI page and principles on the site"; only Roel's decisions 
 
 **Why:** Roel gave no reason. **Undo:** hard once links are shared.
 
+**Replaced by** [record 13](#13-which-addresses-do-the-renamed-pages-get) (2026-12-28): `/ethos`, and `/principles` redirects.
+
 ## 5. What does the site say about why he uses Vibe next to Claude Code?
 
 **Decision:** four reasons: Claude Code thinks, Vibe builds at a fraction of the cost, one can go on when the other is at its limit, and Mistral is European (chosen by Roel, 2026-12-25).
@@ -127,3 +129,26 @@ No other options were weighed: Roel's wish.
 - Short text "What is locked opens by playing, never by paying.": drops the second sentence, only fits games.
 
 **Why:** "Open all songs should be earned with progress in-app, not payments. That's what the text on the site should say/mean." **Undo:** easy to edit, but a public promise is hard to take back.
+
+## 12. What is the page about how his apps behave called?
+
+**Decision:** "Ethos", also in Dutch, instead of "Principles" (Roel, 2026-12-28).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** Roel gave no reason. **Undo:** easy.
+
+**Adds to** [record 3](#3-what-is-the-title-of-the-principles-page): "No ads, no catch" stays behind the name.
+
+## 13. Which addresses do the renamed pages get?
+
+**Decision:** `/ethos` and `/hardware`, and the old addresses redirect to them (chosen by Roel, 2026-12-28; also the advice).
+
+**Alternatives**
+- **New with a redirect (chosen, the advice):** no shared link breaks.
+- New without a redirect: old links show "not found".
+- Keep the old addresses: they no longer match the names.
+
+**Why:** no shared link breaks. **Undo:** hard once links are shared.
+
+**Replaces** [record 4](#4-which-addresses-do-the-pages-get), for `/principles`.

@@ -5,8 +5,8 @@
             <span class="period">@entry.Period</span>
             <div>
                 <h3>@entry.Title</h3>
-                <p class="at">@entry.Organisation</p>
-                <p>@entry.Description</p>
+                <p class="at"><LinkedText Text="@entry.Organisation" /></p>
+                <p><LinkedText Text="@entry.Description" /></p>
                 @if (entry.Skills.Count > 0)
                 {
                     <ul class="skills">

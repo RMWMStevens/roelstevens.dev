@@ -13,11 +13,11 @@ public static class HowIWork
         Ai: new(
             Path: "/ai",
             Icon: IconName.Chip,
-            Title: "How I build with AI",
-            Description: "Claude Code and Vibe write most of the code, in a pipeline that I designed and steer. This is who does what, and what I don't hand over.",
+            Title: "How I build with (RS.)AI",
+            Description: "I set up an Autopilot as orchestration: I describe, design, decide, and then it automates. Claude Code and Vibe write most of the code, do the first rounds of testing, and check if the build matches the designs. There's built-in self-improvement, automatic maintenance, and security patching.",
             About:
             [
-                new("What it is", "RSipe, RSVP, NetWorth and this site are built with two AI coding tools: Claude Code from Anthropic and Vibe from Mistral. They write most of the code. I designed a pipeline around them that takes an idea all the way to a working app, and most of its steps run without me sitting next to them."),
+                new("What it is", "RSipe, RSVP, NetWorth and this site are built with two AI coding tools: [Claude Code](https://claude.com/product/claude-code) from Anthropic and [Vibe](https://mistral.ai/products/vibe/) from Mistral. They write most of the code. I designed a pipeline around them that takes an idea all the way to a working app, and most of its steps run without me sitting next to them."),
                 new("What I do", "I decide what gets built and what doesn't. I also pick the designs, answer the questions, set the rules for speed, security and privacy, and run the server it ends up on. The AI types a lot faster than I do, but I still decide what's good enough."),
             ],
             Groups:
@@ -46,11 +46,11 @@ public static class HowIWork
                     new("Secure", "The same checks look for passwords, keys and personal data where they don't belong. And a question about money, privacy, deleting data or the live server always waits for me, however sure the AI is of itself."),
                 ]),
             ]),
-        Principles: new(
-            Path: "/principles",
+        Ethos: new(
+            Path: "/ethos",
             Icon: IconName.Blocked,
-            Title: "No ads, no catch",
-            Description: "What you'll never find in my apps, why everything has to be fast, and where it all runs.",
+            Title: "Ethos: No ads, no catch",
+            Description: "What my apps are all about, what will *never* bother you about them, why everything has to be fast, and where it all runs.",
             About:
             [
                 new("Why", "I hate ads. Not \"I find them a bit annoying\": hate. The banner that loads before the page does, the video nobody asked for, the shop that follows you around for a week because you looked at one pair of shoes. I don't want any of it on my own screen, so I'm not going to put it on yours."),
@@ -91,11 +91,11 @@ public static class HowIWork
         Ai: new(
             Path: "/ai",
             Icon: IconName.Chip,
-            Title: "Hoe ik bouw met AI",
-            Description: "Claude Code en Vibe schrijven de meeste code, in een pipeline die ik zelf heb ontworpen en aanstuur. Hier lees je wie wat doet, en wat ik niet uit handen geef.",
+            Title: "Hoe ik bouw met (RS.)AI",
+            Description: "Ik heb een Autopilot opgezet die alles aanstuurt: ik beschrijf, ontwerp en beslis, en daarna gaat het automatisch. Claude Code en Vibe schrijven de meeste code, doen de eerste testrondes en controleren of het resultaat klopt met de ontwerpen. Zelfverbetering, automatisch onderhoud en beveiligingsupdates zitten er ook in.",
             About:
             [
-                new("Wat het is", "RSipe, RSVP, NetWorth en deze site zijn gebouwd met twee AI-tools: Claude Code van Anthropic en Vibe van Mistral. Die schrijven de meeste code. Daaromheen heb ik een pipeline ontworpen die een idee helemaal tot een werkende app brengt, en bij de meeste stappen hoef ik er niet naast te zitten."),
+                new("Wat het is", "RSipe, RSVP, NetWorth en deze site zijn gebouwd met twee AI-tools: [Claude Code](https://claude.com/product/claude-code) van Anthropic en [Vibe](https://mistral.ai/products/vibe/) van Mistral. Die schrijven de meeste code. Daaromheen heb ik een pipeline ontworpen die een idee helemaal tot een werkende app brengt, en bij de meeste stappen hoef ik er niet naast te zitten."),
                 new("Wat ik doe", "Ik beslis wat er gebouwd wordt en wat niet. Ook kies ik de ontwerpen, beantwoord ik de vragen, stel ik de regels op voor snelheid, beveiliging en privacy, en beheer ik de server waar het op komt te staan. AI typt een stuk sneller dan ik, maar of iets goed genoeg is, bepaal ik nog steeds zelf."),
             ],
             Groups:
@@ -124,11 +124,11 @@ public static class HowIWork
                     new("Beveiligd", "Dezelfde controles letten op wachtwoorden, sleutels en persoonsgegevens op plekken waar die niet horen. En een vraag over geld, privacy, data verwijderen of de live server wacht altijd op mij, hoe zeker de AI ook van zichzelf is."),
                 ]),
             ]),
-        Principles: new(
-            Path: "/principles",
+        Ethos: new(
+            Path: "/ethos",
             Icon: IconName.Blocked,
-            Title: "Geen reclame, geen kleine lettertjes",
-            Description: "Wat je nooit in mijn apps tegenkomt, waarom alles snel moet zijn en waar het allemaal draait.",
+            Title: "Ethos: Geen reclame, geen kleine lettertjes",
+            Description: "Waar het bij mijn apps om draait, waar ze je *nooit* mee lastigvallen, waarom alles snel moet zijn, en waar het allemaal op draait.",
             About:
             [
                 new("Waarom", "Ik haat reclame. Niet \"een beetje irritant\", maar haat. De banner die er eerder is dan de pagina, de video waar niemand om vroeg, de winkel die een week achter je aan loopt omdat je naar één paar schoenen hebt gekeken. Ik wil het niet op mijn eigen scherm, dus ik ga het ook niet op dat van jou zetten."),
@@ -171,7 +171,7 @@ public static class HowIWork
     // The English texts, for the tests.
     public static StoryPage Ai => English.Ai;
 
-    public static StoryPage Principles => English.Principles;
+    public static StoryPage Ethos => English.Ethos;
 
     public static string AiStepsHeading => English.AiStepsHeading;
 

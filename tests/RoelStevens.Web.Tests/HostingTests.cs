@@ -24,6 +24,8 @@ public sealed class HostingTests
     [InlineData("ai")]
     [InlineData("api")]
     [InlineData("error")]
+    [InlineData("ethos")]
+    [InlineData("hardware")]
     [InlineData("health")]
     [InlineData("nl")]
     [InlineData("not-found")]
