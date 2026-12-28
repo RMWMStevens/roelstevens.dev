@@ -59,7 +59,7 @@ How the host treats each project:
 - **No secrets in the repo, and never read secret files.** Production secrets live only in `/etc/roelstevens-dev/app.env` on the VPS and in the GitHub `production` environment.
 - **Never weaken a security control to make something work.**
 - **Ask before adding a NuGet package, a GitHub Action or any further JavaScript** (every page has `menu.js`, the home page also `nerd.js`, the app pages and the hardware page also `pictures.js`), and before any change to `.github/workflows/`.
-- **Never put personal data on the site** beyond Roel's name, photo, work history, education, hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn and info@roelstevens.dev. Never a street address, phone number, date of birth, another e-mail address or references.
+- **Never put personal data on the site** beyond Roel's name, photo, work history, education, hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn, info@roelstevens.dev, Roel's age in a story, family and a partner without names, and Roel's computers and home servers (never how much the home servers store or how many drives they have). Never a street address, phone number, date of birth, another e-mail address or references.
 - For a change to endpoints, auth, `deploy/`, `.github/` or `.claude/`, a fresh subagent also does a security pass on it. Do not run the built-in `/security-review`.
 
 Code, comments, commits, PRs and docs are English. The site text is English and Dutch: a changed text changes in both languages, in `Content/Texts.cs`, in the content records and in `wwwroot/nerd.js`.

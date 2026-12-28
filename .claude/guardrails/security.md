@@ -39,5 +39,5 @@ This site is public and runs on a server Roel owns. When security and convenienc
 ## Privacy
 
 21. The site sets no cookies and has no tracking or analytics. Adding one, or any third-party script, needs Roel's OK and a way to ask consent.
-22. Personal data on the site is only Roel's name, photo, work history, education, hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn and info@roelstevens.dev. Never a street address, phone number, date of birth, another e-mail address or references.
+22. Personal data on the site is only Roel's name, photo, work history, education, hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn, info@roelstevens.dev, Roel's age in a story, family and a partner without names, and Roel's computers and home servers (never how much the home servers store or how many drives they have). Never a street address, phone number, date of birth, another e-mail address or references.
 23. Data a project stores about people has a set retention time and a cleanup job.
