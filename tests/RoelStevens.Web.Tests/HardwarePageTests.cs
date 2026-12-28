@@ -74,7 +74,7 @@ public sealed class HardwarePageTests(SiteFactory factory) : IClassFixture<SiteF
     {
         var html = await GetHtmlAsync(path);
 
-        Assert.All(["KVM", "UPS"], term => Assert.Matches($"<button type=\"button\" aria-describedby=\"term-{term}\">{term}</button><span role=\"tooltip\" id=\"term-{term}\">[^<]+</span>", html));
+        Assert.All(["KVM", "UPS"], term => Assert.Matches($"<span role=\"button\" tabindex=\"0\" aria-describedby=\"term-{term}\">{term}</span><span role=\"tooltip\" id=\"term-{term}\">[^<]+</span>", html));
     }
 
     // How much the home servers can hold is nobody's business: it would make them a target.

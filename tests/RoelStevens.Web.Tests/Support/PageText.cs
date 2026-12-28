@@ -10,6 +10,6 @@ public static partial class PageText
 {
     public static string Unmarked(string html) => Marks().Replace(html, "${words}");
 
-    [GeneratedRegex("<a class=\"credit\"[^>]*>(?<words>[^<]*)</a>|<em>(?<words>[^<]*)</em>|<span class=\"term\"><button[^>]*>(?<words>[^<]*)</button><span[^>]*>[^<]*</span></span>")]
+    [GeneratedRegex("<a class=\"credit\"[^>]*>(?<words>[^<]*)</a>|<em>(?<words>[^<]*)</em>|<span class=\"term\"><span role=\"button\"[^>]*>(?<words>[^<]*)</span><span[^>]*>[^<]*</span></span>")]
     private static partial Regex Marks();
 }

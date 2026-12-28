@@ -51,25 +51,27 @@ public sealed class LinkedText : ComponentBase
             }
             else if (part.Meaning is { } meaning && Links)
             {
-                // A button takes the focus by keyboard and by tap, so the style sheet alone shows the explanation.
+                // It takes the focus by keyboard and by tap, so the style sheet alone shows the explanation.
+                // Not a <button>: that is one box, and the full stop after it could start the next line alone.
                 var id = "term-" + string.Concat(part.Text.Where(char.IsAsciiLetterOrDigit));
                 builder.OpenElement(10, "span");
                 builder.AddAttribute(11, "class", "term");
-                builder.OpenElement(12, "button");
-                builder.AddAttribute(13, "type", "button");
-                builder.AddAttribute(14, "aria-describedby", id);
-                builder.AddContent(15, part.Text);
+                builder.OpenElement(12, "span");
+                builder.AddAttribute(13, "role", "button");
+                builder.AddAttribute(14, "tabindex", "0");
+                builder.AddAttribute(15, "aria-describedby", id);
+                builder.AddContent(16, part.Text);
                 builder.CloseElement();
-                builder.OpenElement(16, "span");
-                builder.AddAttribute(17, "role", "tooltip");
-                builder.AddAttribute(18, "id", id);
-                builder.AddContent(19, meaning);
+                builder.OpenElement(17, "span");
+                builder.AddAttribute(18, "role", "tooltip");
+                builder.AddAttribute(19, "id", id);
+                builder.AddContent(20, meaning);
                 builder.CloseElement();
                 builder.CloseElement();
             }
             else
             {
-                builder.AddContent(20, part.Text);
+                builder.AddContent(21, part.Text);
             }
         }
     }

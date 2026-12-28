@@ -25,7 +25,7 @@ public static class HardwareStory
         [
             new("My desktop", "Ryzen 7 7800X3D and Radeon RX 6800 XT, both [undervolted]{Set to use less power, which keeps a chip cooler and quieter.}"),
             new("My laptop", "Microsoft Surface Laptop 7"),
-            new("My home server", "[Intel NUC]{A small computer you can hold in one hand.} 13 Pro, with an SSD-only [NAS]{A box of drives that shares files over the home network.}"),
+            new("My home server", "[Intel NUC]{A computer you can hold in one hand.} 13 Pro, with an [SSD]{Fast storage without moving parts.}-only [NAS]{The storage box for my files.}"),
         ],
         PartsHeading: "The parts",
         Timelines:
@@ -42,7 +42,7 @@ public static class HardwareStory
                         new("Windows", "7, 32-bit, later 7 Home Premium, 64-bit"),
                     ]),
                 new("2013 – 2019", "Building my first PC from parts", "Core i5-3570K and Radeon HD 7970",
-                    "In April 2013 I asked my parents if I could use some of my own money, earned by delivering papers every week, to build a computer. Surprisingly, they said \"Yes\", and I spent about €1200 on it: a lot of money for a 13-year-old! Soon after, it got an [SSD]{Fast storage without moving parts.} and another 8 GB of [RAM]{The computer's working memory, for what is open right now.}. I had AMD's fastest card at the time, which was just the coolest thing in the world for me. And it 'only' cost €366! Sadly, those days are now long past. In September 2016 I replaced the 7970 with an MSI GeForce GTX 1070 Armor 8 GB.",
+                    "In April 2013 I asked my parents if I could use some of my own money, earned by delivering papers every week, to build a computer. Surprisingly, they said \"Yes\", and I spent about €1200 on it: a lot of money for a 13-year-old! Soon after, it got an SSD and another 8 GB of [RAM]{The computer's working memory, for what is open right now.}. I had AMD's fastest card at the time, which was just the coolest thing in the world for me. And it 'only' cost €366! Sadly, those days are now long past. In September 2016 I replaced the 7970 with an MSI GeForce GTX 1070 Armor 8 GB.",
                     [new("desk-2014.webp", "Two monitors, a keyboard and a headset on a white desk, with a dragon poster behind them", 1280, 775)],
                     [
                         new("Processor", "Intel Core i5-3570K"),
@@ -56,7 +56,7 @@ public static class HardwareStory
                         new("Drive", "LG GH24NS95, a DVD writer"),
                         new("Speakers", "Logitech Z320"),
                     ]),
-                new("2019 – 2023", "My second PC, and a new setup!","Ryzen 7 3700X and Radeon RX 6800 XT",
+                new("2019 – 2023", "My second PC, and a new setup!", "Ryzen 7 3700X and Radeon RX 6800 XT",
                     "I used that PC for years, until in 2019 I built a replacement, together with an entirely new setup. This time I had three screens instead of two, and they were (eventually) mounted on a big arm. This was amazing for multi-tasking, and allowed me to have multiple Visual Studio (Code) windows open at once. The middle one was an ASUS ROG Swift PG278Q with a fast 144 Hz panel, so I could experience smoothness like I never had before! I later replaced it with an ASUS MG278Q, because that one supports [FreeSync]{AMD's way to keep screen and graphics card in step, so the picture doesn't tear.}, which works better with an AMD card. The GTX 1070 was carried over from the first PC at first, with plans to buy a new card when the 6000 series came out from AMD. That took much longer, as [crypto mining]{Using graphics cards to earn digital money, which made them scarce and pricey.} came back, so I only got my Radeon RX 6800 XT Nitro+ Special Edition in July 2022.",
                     [
                         new("desk-2019.webp", "Three screens on their own feet on a wooden desk, in 2019", 1280, 677),
@@ -74,7 +74,7 @@ public static class HardwareStory
                         new("Screens", "ASUS PG278Q, later MG278Q, between two ASUS PB278Q"),
                         new("Keyboard and mouse", "Corsair K95 RGB Platinum and Logitech G502"),
                     ]),
-                new("2023 – now", "My third PC: Smaller, faster, and now with OLED!","Ryzen 7 7800X3D and Radeon RX 6800 XT",
+                new("2023 – now", "My third PC: Smaller, faster, and now with OLED!", "Ryzen 7 7800X3D and Radeon RX 6800 XT",
                     "Then I found the perfect setup for me: a small, power-efficient desktop and a big [OLED]{A screen where every pixel makes its own light, so black is truly black.} monitor, with a [KVM]{A switch that lets two computers share one screen, keyboard and mouse.} to go between my own desktop and my work laptop effortlessly. My search ended on an undervolted processor and graphics card, in a [Fractal Design Terra](https://www.fractal-design.com/products/cases/terra-series/terra/terra-graphite/) case of only 10.4 litres. The monitor blew me away with its deep blacks and even higher motion smoothness. The website you're looking at right now, and all of my recent projects, came from this actual setup!",
                     [
                         new("desk-2023.webp", "A small black case with a wooden edge next to a 42-inch OLED monitor", 1280, 1003),
@@ -190,7 +190,7 @@ public static class HardwareStory
         [
             new("Mijn desktop", "Ryzen 7 7800X3D en Radeon RX 6800 XT, allebei [undervolted]{Zo ingesteld dat een chip minder stroom gebruikt en koeler en stiller blijft.}"),
             new("Mijn laptop", "Microsoft Surface Laptop 7"),
-            new("Mijn thuisserver", "[Intel NUC]{Een kleine computer die je in één hand houdt.} 13 Pro, met een [NAS]{Een kastje met schijven dat bestanden deelt over het thuisnetwerk.} met alleen ssd's"),
+            new("Mijn thuisserver", "[Intel NUC]{Een computer die je in één hand houdt.} 13 Pro, met een [NAS]{Het kastje waar mijn bestanden op staan.} met alleen [ssd's]{Snelle opslag zonder bewegende delen.}"),
         ],
         PartsHeading: "De onderdelen",
         Timelines:
@@ -207,7 +207,7 @@ public static class HardwareStory
                         new("Windows", "7, 32-bits, later 7 Home Premium, 64-bits"),
                     ]),
                 new("2013 – 2019", "Mijn eerste pc bouwen uit losse onderdelen", "Core i5-3570K en Radeon HD 7970",
-                    "In april 2013 vroeg ik mijn ouders of ik wat van mijn eigen geld, dat ik elke week met kranten bezorgen verdiende, mocht gebruiken om een computer te bouwen. Tot mijn verbazing zeiden ze \"Ja\", en ik gaf er zo'n €1200 aan uit: een hoop geld als je 13 bent! Kort daarna kwamen er een [ssd]{Snelle opslag zonder bewegende delen.} en nog eens 8 GB [RAM]{Het werkgeheugen van de computer, voor wat er nu openstaat.} bij. Ik had de snelste videokaart van AMD van dat moment, en dat vond ik het gaafste wat er was. En hij kostte 'maar' €366! Helaas zijn die tijden allang voorbij. In september 2016 heb ik de 7970 vervangen door een MSI GeForce GTX 1070 Armor 8 GB.",
+                    "In april 2013 vroeg ik mijn ouders of ik wat van mijn eigen geld, dat ik elke week met kranten bezorgen verdiende, mocht gebruiken om een computer te bouwen. Tot mijn verbazing zeiden ze \"Ja\", en ik gaf er zo'n €1200 aan uit: een hoop geld als je 13 bent! Kort daarna kwamen er een ssd en nog eens 8 GB [RAM]{Het werkgeheugen van de computer, voor wat er nu openstaat.} bij. Ik had de snelste videokaart van AMD van dat moment, en dat vond ik het gaafste wat er was. En hij kostte 'maar' €366! Helaas zijn die tijden allang voorbij. In september 2016 heb ik de 7970 vervangen door een MSI GeForce GTX 1070 Armor 8 GB.",
                     [new("desk-2014.webp", "Twee monitoren, een toetsenbord en een headset op een wit bureau, met een poster van een draak erachter", 1280, 775)],
                     [
                         new("Processor", "Intel Core i5-3570K"),
@@ -221,7 +221,7 @@ public static class HardwareStory
                         new("Speler", "LG GH24NS95, een dvd-brander"),
                         new("Speakers", "Logitech Z320"),
                     ]),
-                new("2019 – 2023", "Mijn tweede pc, en een nieuwe setup!","Ryzen 7 3700X en Radeon RX 6800 XT",
+                new("2019 – 2023", "Mijn tweede pc, en een nieuwe setup!", "Ryzen 7 3700X en Radeon RX 6800 XT",
                     "Die pc heb ik jaren gebruikt, tot ik in 2019 een opvolger bouwde, met meteen een helemaal nieuwe setup. Deze keer had ik drie schermen in plaats van twee, en die hingen (uiteindelijk) aan een grote arm. Dat was geweldig voor multitasken, want ik kon meerdere vensters van Visual Studio (Code) tegelijk open hebben. De middelste was een ASUS ROG Swift PG278Q met een snel paneel van 144 Hz, zo soepel had ik het nog nooit gezien! Later heb ik hem vervangen door een ASUS MG278Q, omdat die [FreeSync]{Techniek van AMD die scherm en videokaart gelijk laat lopen, zodat het beeld niet scheurt.} ondersteunt, en dat werkt beter met een videokaart van AMD. De GTX 1070 ging in het begin mee uit de eerste pc, met het plan om een nieuwe videokaart te kopen zodra de 6000-serie van AMD uitkwam. Dat duurde veel langer, want toen kwam het [cryptominen]{Digitaal geld verdienen met videokaarten, waardoor die schaars en duur werden.} terug, en zo kreeg ik mijn Radeon RX 6800 XT Nitro+ Special Edition pas in juli 2022.",
                     [
                         new("desk-2019.webp", "Drie schermen op hun eigen voet op een houten bureau, in 2019", 1280, 677),
@@ -239,7 +239,7 @@ public static class HardwareStory
                         new("Schermen", "ASUS PG278Q, later MG278Q, tussen twee ASUS PB278Q"),
                         new("Toetsenbord en muis", "Corsair K95 RGB Platinum en Logitech G502"),
                     ]),
-                new("2023 – nu", "Mijn derde pc: kleiner, sneller en nu met OLED!","Ryzen 7 7800X3D en Radeon RX 6800 XT",
+                new("2023 – nu", "Mijn derde pc: kleiner, sneller en nu met OLED!", "Ryzen 7 7800X3D en Radeon RX 6800 XT",
                     "Toen vond ik de setup die perfect bij me past: een kleine, zuinige desktop en een grote [OLED]{Een scherm waarin elke pixel zelf licht geeft, dus zwart is echt zwart.}-monitor, met een [KVM]{Een schakelaar waarmee twee computers één scherm, toetsenbord en muis delen.} om moeiteloos te wisselen tussen mijn eigen desktop en de laptop van mijn werk. Ik kwam uit op een undervolted processor en videokaart, in een [Fractal Design Terra](https://www.fractal-design.com/products/cases/terra-series/terra/terra-graphite/), een behuizing van maar 10,4 liter. De monitor blies me omver, zo diep is het zwart en zo soepel beweegt alles. De website waar je nu naar kijkt en al mijn recente projecten komen van precies deze setup!",
                     [
                         new("desk-2023.webp", "Een kleine zwarte behuizing met een houten rand naast een OLED-monitor van 42 inch", 1280, 1003),
@@ -309,7 +309,7 @@ public static class HardwareStory
                         new("Processor", "Intel Core i5-8400"),
                         new("Geheugen", "Corsair Vengeance DDR4-2666, 32 GB"),
                     ]),
-                new("2021 – 2024", "RSERVER","Ryzen 7 5700G, met 128 GB geheugen",
+                new("2021 – 2024", "RSERVER", "Ryzen 7 5700G, met 128 GB geheugen",
                     "Deze had plek voor interne schijven en meer ssd's, genoeg geheugen voor alles wat ik erop losliet (dat was toen nog goedkoop...), en koeling waardoor hij muisstil was. Toen ging er iets mis waardoor de processor, het moederbord en het geheugen kapotgingen. Hoe dat kon weet ik nog steeds niet, maar het was voordat alles achter een [UPS]{Een accu die stroomproblemen opvangt.} hing.",
                     [new("server-rserver.webp", "De binnenkant van RSERVER: een moederbord met een hoge koeler in een zwarte kast", 950, 1042)],
                     [

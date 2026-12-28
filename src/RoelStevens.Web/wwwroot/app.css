@@ -119,13 +119,8 @@ dd:has(> .term) {
     overflow: visible;
 }
 
-.term button {
-    padding: 0;
-    border: 0;
+.term [role="button"] {
     border-bottom: 2px dotted var(--accent);
-    background: none;
-    color: inherit;
-    font: inherit;
     cursor: help;
 }
 

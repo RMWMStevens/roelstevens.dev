@@ -132,7 +132,7 @@ public static class AppPages
                     [new("questions.webp", "The questions of the script, with their answers", 1500, 1089)]),
                 new(
                     "Try it without changing anything",
-                    "A dry run says what would change and changes nothing. A real run makes a [restore point]{A saved state of Windows you can go back to.} first, and the script can also put its settings back.",
+                    "A real run makes a [restore point]{A saved state of Windows you can go back to.} first, and the script can also put its settings back.",
                     [new("dry-run.webp", "A dry run that lists what the script would change", 1500, 1119)]),
             ],
             Example: new(
@@ -187,7 +187,7 @@ public static class AppPages
             Logo: "screendimmer.svg",
             GitHub: "https://github.com/RMWMStevens/ScreenDimmer",
             What: "A small [tray app]{An app that sits as a small icon next to the clock.} for people with more than one monitor on Windows. Double-click it and every screen but the main one goes black, double-click again and they're back. The screens stay on, so your windows stay where they are. Perfect for during a film or a game in dark rooms.",
-            Why: "For years I used [DisplayFusion](https://www.displayfusion.com/) for only this purpose. It can do much more than what I needed it for, so every new install I turned all of that off, yet it still used hundreds of megabytes of [RAM]{The computer's working memory, shared by all open programs.}. In the end I wrote an app that does the one thing I actually wanted, while using very little memory.",
+            Why: "For years I used [DisplayFusion](https://www.displayfusion.com/) for only this purpose. It can do much more than what I needed it for, so every new install I turned all of that off, yet it still used hundreds of megabytes of [RAM]{The computer's working memory, for what is open right now.}. In the end I wrote an app that does the one thing I actually wanted, while using very little memory.",
             WhyHeading: "Why I made it",
             Facts:
             [
@@ -253,7 +253,7 @@ public static class AppPages
             Logo: "undimoled.svg",
             GitHub: "https://github.com/RMWMStevens/UndimOLED",
             Release: "https://github.com/RMWMStevens/UndimOLED/releases/latest",
-            What: "A small Windows [tray app]{An app that sits as a small icon next to the clock.} for [OLED]{A screen where every pixel makes its own light.} monitors that dim themselves while you work. When the screen goes dim, you press a hotkey, and each press tries a stronger step, from a small grey block to a white flash. Once the brightness is back you say so, and it repeats that step every 2 minutes.",
+            What: "A small Windows [tray app]{An app that sits as a small icon next to the clock.} for [OLED]{A screen where every pixel makes its own light, so black is truly black.} monitors that dim themselves while you work. When the screen goes dim, you press a hotkey, and each press tries a stronger step, from a small grey block to a white flash. Once the brightness is back you say so, and it repeats that step every 2 minutes.",
             Why: "My personal OLED monitor, a Philips Evnia 42M2N8900, gets darker by itself when I work in small windows for a while, without any [OSD]{The monitor's own settings menu, opened with its buttons.} setting to stop that. Opening a bright website brought the brightness back, so I made something that does that for me, only much less visible. I made it for my own monitor, so on yours another step may be needed, or none may work at all.",
             WhyHeading: "Why I made it",
             Facts:
@@ -399,7 +399,7 @@ public static class AppPages
                     [new("questions.webp", "De vragen van het script, met de antwoorden", 1500, 1089)]),
                 new(
                     "Proberen zonder iets te veranderen",
-                    "Een dry run vertelt wat er zou veranderen en verandert niks. Een echte run maakt eerst een [herstelpunt]{Een bewaarde toestand van Windows waar je naar terug kunt.}, en het script kan zijn instellingen ook weer terugzetten.",
+                    "Een echte run maakt eerst een [herstelpunt]{Een bewaarde toestand van Windows waar je naar terug kunt.}, en het script kan zijn instellingen ook weer terugzetten.",
                     [new("dry-run.webp", "Een dry run die opsomt wat het script zou veranderen", 1500, 1119)]),
             ],
             Example: new(
@@ -454,7 +454,7 @@ public static class AppPages
             Logo: "screendimmer.svg",
             GitHub: "https://github.com/RMWMStevens/ScreenDimmer",
             What: "Een kleine [tray-app]{Een app die als klein icoontje naast de klok staat.} voor mensen met meer dan één monitor op Windows. Dubbelklik erop en elk scherm behalve het hoofdscherm wordt zwart, dubbelklik nog een keer en ze zijn er weer. De schermen blijven aan, dus je vensters blijven staan waar ze stonden. Perfect voor tijdens een film of een game in het donker.",
-            Why: "Jarenlang gebruikte ik [DisplayFusion](https://www.displayfusion.com/) alleen hiervoor. Dat kan veel meer dan ik nodig had, dus bij elke nieuwe installatie zette ik dat allemaal uit, en toch gebruikte het nog honderden megabytes aan [RAM]{Het werkgeheugen, dat alle open programma's samen delen.}. Uiteindelijk heb ik een app gemaakt die precies dat ene doet wat ik wilde, en bijna geen geheugen gebruikt.",
+            Why: "Jarenlang gebruikte ik [DisplayFusion](https://www.displayfusion.com/) alleen hiervoor. Dat kan veel meer dan ik nodig had, dus bij elke nieuwe installatie zette ik dat allemaal uit, en toch gebruikte het nog honderden megabytes aan [RAM]{Het werkgeheugen van de computer, voor wat er nu openstaat.}. Uiteindelijk heb ik een app gemaakt die precies dat ene doet wat ik wilde, en bijna geen geheugen gebruikt.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:
             [
@@ -520,7 +520,7 @@ public static class AppPages
             Logo: "undimoled.svg",
             GitHub: "https://github.com/RMWMStevens/UndimOLED",
             Release: "https://github.com/RMWMStevens/UndimOLED/releases/latest",
-            What: "Een kleine [tray-app]{Een app die als klein icoontje naast de klok staat.} voor Windows, voor [OLED]{Een scherm waarin elke pixel zelf licht geeft.}-monitoren die zichzelf dimmen terwijl je werkt. Wordt het scherm donker, dan druk je op een sneltoets, en elke druk probeert een sterkere stap, van een klein grijs blokje tot een witte flits. Is de helderheid terug, dan geef je dat aan, en herhaalt hij die stap elke 2 minuten.",
+            What: "Een kleine [tray-app]{Een app die als klein icoontje naast de klok staat.} voor Windows, voor [OLED]{Een scherm waarin elke pixel zelf licht geeft, dus zwart is echt zwart.}-monitoren die zichzelf dimmen terwijl je werkt. Wordt het scherm donker, dan druk je op een sneltoets, en elke druk probeert een sterkere stap, van een klein grijs blokje tot een witte flits. Is de helderheid terug, dan geef je dat aan, en herhaalt hij die stap elke 2 minuten.",
             Why: "Mijn eigen OLED-monitor, een Philips Evnia 42M2N8900, wordt vanzelf donkerder als ik een tijdje in kleine vensters werk, en geen instelling in het [OSD]{Het eigen instellingenmenu van de monitor, via de knoppen.} houdt dat tegen. Een felle website openen bracht de helderheid terug, dus heb ik iets gemaakt dat dat voor me doet, maar dan veel minder zichtbaar. Ik heb het voor mijn eigen monitor gemaakt, dus op de jouwe is misschien een andere stap nodig, of werkt er geen enkele.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:

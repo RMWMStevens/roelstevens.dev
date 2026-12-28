@@ -98,7 +98,7 @@ public sealed class TextMarkupTests
         var html = await RenderAsync("[KVM]{<b>One</b> switch.}");
 
         Assert.Equal(
-            "<span class=\"term\"><button type=\"button\" aria-describedby=\"term-KVM\">KVM</button><span role=\"tooltip\" id=\"term-KVM\">&lt;b&gt;One&lt;/b&gt; switch.</span></span>",
+            "<span class=\"term\"><span role=\"button\" tabindex=\"0\" aria-describedby=\"term-KVM\">KVM</span><span role=\"tooltip\" id=\"term-KVM\">&lt;b&gt;One&lt;/b&gt; switch.</span></span>",
             html);
     }
 
