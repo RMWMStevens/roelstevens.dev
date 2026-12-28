@@ -43,3 +43,4 @@ When a later record replaces one, the old record gets a line `**Replaced by** {l
 | [20261226-dutch-version.md](20261226-dutch-version.md) | The Dutch version of the site: its texts, the button, the addresses |
 | [20261226-musikeys-page.md](20261226-musikeys-page.md) | The MusiKeys page: its card, links, pictures and what it never mentions |
 | [20261227-hardware-pages.md](20261227-hardware-pages.md) | The "Hardware" list in the bar and its pages |
+| [20261227-undimoled-page.md](20261227-undimoled-page.md) | The UndimOLED page |

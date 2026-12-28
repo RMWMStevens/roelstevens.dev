@@ -67,6 +67,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/musikeys", HttpStatusCode.OK)]
     [InlineData("/MUSIKEYS", HttpStatusCode.OK)]
     [InlineData("/musikeys/", HttpStatusCode.OK)]
+    [InlineData("/undimoled", HttpStatusCode.OK)]
+    [InlineData("/nl/undimoled", HttpStatusCode.OK)]
     [InlineData("/ai", HttpStatusCode.OK)]
     [InlineData("/principles", HttpStatusCode.OK)]
     [InlineData("/nl", HttpStatusCode.OK)]
@@ -266,7 +268,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [Theory]
     [InlineData("/", Language.English)]
     [InlineData("/nl", Language.Dutch)]
-    public async Task Home_HasFiveCardsAndTwoRowsOfPreviousWork(string path, Language language)
+    public async Task Home_HasSixCardsAndTwoRowsOfPreviousWork(string path, Language language)
     {
         var html = WebUtility.HtmlDecode(await GetHtmlAsync(path));
 
@@ -278,7 +280,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         var rows = Regex.Matches(previous, "<strong>(?<name>.*?)</strong>")
             .Select(row => Regex.Replace(row.Groups["name"].Value, "<wbr ?/?>", string.Empty));
 
-        Assert.Equal(["RSipe", "RSVP", "NetWorth", "MusiKeys", "WindowsInstallAutomation"], cards);
+        Assert.Equal(["RSipe", "RSVP", "NetWorth", "MusiKeys", "WindowsInstallAutomation", "UndimOLED"], cards);
         Assert.Equal(["TN.HealthPortal", "ScreenDimmer"], rows);
     }
 
@@ -455,6 +457,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/screendimmer", false)]
     [InlineData("/musikeys", false)]
     [InlineData("/nl/musikeys", false)]
+    [InlineData("/undimoled", false)]
     [InlineData("/ai", false)]
     [InlineData("/principles", false)]
     [InlineData("/nl/principes", false)]
@@ -486,6 +489,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl/networth", "/networth", "en", "EN, English")]
     [InlineData("/musikeys", "/nl/musikeys", "nl", "NL, Nederlands")]
     [InlineData("/nl/musikeys", "/musikeys", "en", "EN, English")]
+    [InlineData("/undimoled", "/nl/undimoled", "nl", "NL, Nederlands")]
+    [InlineData("/nl/undimoled", "/undimoled", "en", "EN, English")]
     [InlineData("/hardware/history", "/nl/hardware/geschiedenis", "nl", "NL, Nederlands")]
     [InlineData("/hardware/efficiency", "/nl/hardware/efficientie", "nl", "NL, Nederlands")]
     [InlineData("/nl/hardware/geschiedenis", "/hardware/history", "en", "EN, English")]
@@ -740,28 +745,30 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     // the language button and the links within the site do not. A link of another kind fails here
     // until it has a choice.
     [Theory]
-    [InlineData("/", 23)]
-    [InlineData("/ai", 13)]
-    [InlineData("/principles", 13)]
-    [InlineData("/hardware/history", 13)]
-    [InlineData("/hardware/efficiency", 13)]
-    [InlineData("/hello", 13)]
-    [InlineData("/not-found", 13)]
-    [InlineData("/rsvp", 13)]
-    [InlineData("/networth", 13)]
-    [InlineData("/windowsinstallautomation", 13)]
-    [InlineData("/tnhealthportal", 13)]
-    [InlineData("/screendimmer", 13)]
-    [InlineData("/musikeys", 13)]
-    [InlineData("/nl", 23)]
-    [InlineData("/nl/ai", 13)]
-    [InlineData("/nl/principes", 13)]
-    [InlineData("/nl/hardware/geschiedenis", 13)]
-    [InlineData("/nl/hardware/efficientie", 13)]
-    [InlineData("/nl/rsvp", 13)]
-    [InlineData("/nl/networth", 13)]
-    [InlineData("/nl/musikeys", 13)]
-    [InlineData("/nl/gone", 13)]
+    [InlineData("/", 25)]
+    [InlineData("/ai", 14)]
+    [InlineData("/principles", 14)]
+    [InlineData("/hardware/history", 14)]
+    [InlineData("/hardware/efficiency", 14)]
+    [InlineData("/hello", 14)]
+    [InlineData("/not-found", 14)]
+    [InlineData("/rsvp", 14)]
+    [InlineData("/networth", 14)]
+    [InlineData("/windowsinstallautomation", 14)]
+    [InlineData("/tnhealthportal", 14)]
+    [InlineData("/screendimmer", 14)]
+    [InlineData("/musikeys", 14)]
+    [InlineData("/undimoled", 14)]
+    [InlineData("/nl", 25)]
+    [InlineData("/nl/ai", 14)]
+    [InlineData("/nl/principes", 14)]
+    [InlineData("/nl/hardware/geschiedenis", 14)]
+    [InlineData("/nl/hardware/efficientie", 14)]
+    [InlineData("/nl/rsvp", 14)]
+    [InlineData("/nl/networth", 14)]
+    [InlineData("/nl/musikeys", 14)]
+    [InlineData("/nl/undimoled", 14)]
+    [InlineData("/nl/gone", 14)]
     public async Task Links_ToOtherSites_OpenInANewTab(string path, int sameTab)
     {
         // Every page has the profile links in its footer, and RSipe in the list of the apps. The home
@@ -864,6 +871,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/screendimmer", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/musikeys", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
     [InlineData("/nl/musikeys", new[] { "image/svg+xml", "image/webp", "text/css", "text/javascript" })]
+    [InlineData("/undimoled", new[] { "image/svg+xml", "text/css", "text/javascript" })]
+    [InlineData("/nl/undimoled", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/ai", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/principles", new[] { "image/svg+xml", "text/css", "text/javascript" })]
     [InlineData("/nl/principes", new[] { "image/svg+xml", "text/css", "text/javascript" })]
@@ -985,6 +994,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/principles", "en")]
     [InlineData("/rsvp", "en")]
     [InlineData("/musikeys", "en")]
+    [InlineData("/undimoled", "en")]
+    [InlineData("/nl/undimoled", "nl")]
     [InlineData("/hello", "en")]
     [InlineData("/nl", "nl")]
     [InlineData("/nl/ai", "nl")]
@@ -1018,6 +1029,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl/rsvp", "https://roelstevens.dev/rsvp", "https://roelstevens.dev/nl/rsvp")]
     [InlineData("/musikeys", "https://roelstevens.dev/musikeys", "https://roelstevens.dev/nl/musikeys")]
     [InlineData("/nl/musikeys", "https://roelstevens.dev/musikeys", "https://roelstevens.dev/nl/musikeys")]
+    [InlineData("/undimoled", "https://roelstevens.dev/undimoled", "https://roelstevens.dev/nl/undimoled")]
+    [InlineData("/nl/undimoled", "https://roelstevens.dev/undimoled", "https://roelstevens.dev/nl/undimoled")]
     [InlineData("/hardware/history", "https://roelstevens.dev/hardware/history", "https://roelstevens.dev/nl/hardware/geschiedenis")]
     [InlineData("/nl/hardware/geschiedenis", "https://roelstevens.dev/hardware/history", "https://roelstevens.dev/nl/hardware/geschiedenis")]
     [InlineData("/hardware/efficiency", "https://roelstevens.dev/hardware/efficiency", "https://roelstevens.dev/nl/hardware/efficientie")]
@@ -1054,6 +1067,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl/tnhealthportal")]
     [InlineData("/nl/screendimmer")]
     [InlineData("/nl/musikeys")]
+    [InlineData("/nl/undimoled")]
     [InlineData("/nl/gone")]
     [InlineData("/nl/hardware/geschiedenis")]
     [InlineData("/nl/hardware/efficientie")]
@@ -1078,6 +1092,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     [InlineData("/nl/tnhealthportal", "Waarom we het gemaakt hebben")]
     [InlineData("/nl/screendimmer", "Uitpakken en starten")]
     [InlineData("/nl/musikeys", "Het app-bestand (APK) op GitHub")]
+    [InlineData("/nl/undimoled", "Eén exe op GitHub, zonder installatie")]
     [InlineData("/nl/gone", "Deze pagina bestaat niet.")]
     public async Task DutchPages_ShowTheirOwnTexts(string path, string text)
     {

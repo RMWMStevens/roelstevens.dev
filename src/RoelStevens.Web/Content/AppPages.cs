@@ -246,6 +246,37 @@ public static class AppPages
                 new("Your best results stay with you", "The app keeps your best result of each song, and a new phone set up from the old one takes your results and opened songs along."),
             ],
             PictureNote: null,
+            Example: null),
+        UndimOled: new(
+            Slug: "undimoled",
+            Name: "UndimOLED",
+            Logo: "undimoled.svg",
+            GitHub: "https://github.com/RMWMStevens/UndimOLED",
+            Release: "https://github.com/RMWMStevens/UndimOLED/releases/latest",
+            What: "A small Windows tray app for OLED monitors that dim themselves while you work. When the screen goes dim, you press a hotkey, and each press tries a stronger step, from a small grey block to a white flash. Once the brightness is back you say so, and it repeats that step every 3 minutes.",
+            Why: "My OLED monitor, a Philips Evnia 42M2N8900, gets darker by itself when I work in small windows for a while, and no setting in its menu stops that. Opening a bright website brought the brightness back, so I made something that does that for me, only much less visible. I made it for my own monitor, so on yours another step may be needed, or none may work.",
+            WhyHeading: "Why I made it",
+            Facts:
+            [
+                new("Runs on", "Windows"),
+                new("Get it", "One exe on GitHub, no installer"),
+                new("Internet access", "None"),
+            ],
+            Features:
+            [
+                new(
+                    "Find the step that works",
+                    "Press Ctrl + Alt + F9 while the screen is dim: each press tries the next of 8 steps, the last one a fully white screen of 2 seconds. When the brightness is back, Ctrl + Alt + F10 saves that step. Both are in the menu of the tray icon too. Steps 7 and 8 are a sudden, fully white screen, so stop before those if you're sensitive to flashes.",
+                    [new("dim-and-bright.svg", "Drawing: a screen that has dimmed, and the same screen at full brightness again", 960, 360)]),
+            ],
+            How:
+            [
+                new("It leaves games and films alone", "It doesn't repeat the step while a game, a video or another app is full screen, with the desktop in front, on a locked PC, or after 5 minutes without mouse or keyboard. A game in a normal window looks like any other program, so there it does flash. It only uses the main screen."),
+                new("A fade without jumps", "A repeated white flash fades in and out. Faint white only has a few brightness levels, so every pixel gets a slightly different opacity. At 3% on my screen, that turned 14 large steps into 103 small ones."),
+                new("No tricks", "It asks Windows which window is in front and when you last used the mouse or keyboard: no driver, no faked input, and it doesn't open other programs. It's C#, compiled to one exe of about 1.2 MB."),
+                new("Burn-in is your own risk", "Your monitor dims to protect itself against burn-in. This app works against that while you use the PC, so that risk is yours."),
+            ],
+            PictureNote: null,
             Example: null));
 
     private static readonly AppPagesTexts Dutch = new(
@@ -482,6 +513,37 @@ public static class AppPages
                 new("Je beste resultaten blijven bewaard", "De app bewaart je beste resultaat van elk liedje, en een nieuwe telefoon die je vanuit de oude instelt, neemt je resultaten en geopende liedjes mee."),
             ],
             PictureNote: null,
+            Example: null),
+        UndimOled: new(
+            Slug: "undimoled",
+            Name: "UndimOLED",
+            Logo: "undimoled.svg",
+            GitHub: "https://github.com/RMWMStevens/UndimOLED",
+            Release: "https://github.com/RMWMStevens/UndimOLED/releases/latest",
+            What: "Een kleine tray-app voor Windows, voor OLED-monitoren die zichzelf dimmen terwijl je werkt. Wordt het scherm donker, dan druk je op een sneltoets, en elke druk probeert een sterkere stap, van een klein grijs blokje tot een witte flits. Is de helderheid terug, dan geef je dat aan, en herhaalt hij die stap elke 3 minuten.",
+            Why: "Mijn OLED-monitor, een Philips Evnia 42M2N8900, wordt vanzelf donkerder als ik een tijdje in kleine vensters werk, en geen instelling in zijn menu houdt dat tegen. Een felle website openen bracht de helderheid terug, dus heb ik iets gemaakt dat dat voor me doet, maar dan veel minder zichtbaar. Ik heb het voor mijn eigen monitor gemaakt, dus op de jouwe is misschien een andere stap nodig, of werkt er geen een.",
+            WhyHeading: "Waarom ik het gemaakt heb",
+            Facts:
+            [
+                new("Draait op", "Windows"),
+                new("Aan de slag", "Eén exe op GitHub, zonder installatie"),
+                new("Internettoegang", "Geen"),
+            ],
+            Features:
+            [
+                new(
+                    "Zoek de stap die werkt",
+                    "Druk op Ctrl + Alt + F9 als het scherm gedimd is: elke druk probeert de volgende van 8 stappen, met als laatste 2 seconden een helemaal wit scherm. Is de helderheid terug, dan bewaar je die stap met Ctrl + Alt + F10. Allebei staan ze ook in het menu van het icoon in de tray. Stap 7 en 8 zijn een plotseling, helemaal wit scherm, dus stop daarvoor als je gevoelig bent voor flitsen.",
+                    [new("dim-and-bright.svg", "Tekening: een scherm dat gedimd is, en hetzelfde scherm weer op volle helderheid", 960, 360)]),
+            ],
+            How:
+            [
+                new("Games en films laat hij met rust", "Hij herhaalt de stap niet als een game, een video of een andere app het hele scherm vult, als het bureaublad voorop staat, op een vergrendelde pc, of na 5 minuten zonder muis of toetsenbord. Een game in een gewoon venster ziet eruit als elk ander programma, dus daar flitst hij wel. Hij gebruikt alleen het hoofdscherm."),
+                new("Een fade zonder sprongen", "Een herhaalde witte flits fadet in en uit. Vaag wit heeft maar een paar helderheidsniveaus, dus elke pixel krijgt een net iets andere dekking. Bij 3% werden het op mijn scherm 103 kleine stappen in plaats van 14 grote."),
+                new("Geen trucjes", "Hij vraagt Windows welk venster voorop staat en wanneer je voor het laatst de muis of het toetsenbord gebruikte: geen driver, geen nagebootste invoer, en hij opent geen andere programma's. Het is C#, gecompileerd tot één exe van zo'n 1,2 MB."),
+                new("Inbranden is je eigen risico", "Je monitor dimt om zichzelf tegen inbranden te beschermen. Deze app werkt dat tegen zolang je de pc gebruikt, dus dat risico is voor jou."),
+            ],
+            PictureNote: null,
             Example: null));
 
     /// <summary>The app pages in the language of the page.</summary>
@@ -499,6 +561,8 @@ public static class AppPages
     public static AppPage ScreenDimmer => English.ScreenDimmer;
 
     public static AppPage MusiKeys => English.MusiKeys;
+
+    public static AppPage UndimOled => English.UndimOled;
 
     public static IReadOnlyList<AppPage> All => English.All;
 }

@@ -62,6 +62,13 @@ public static class Profile
             Logo: AppPages.WindowsInstallAutomation.Logo!,
             Url: AppPages.WindowsInstallAutomation.Path,
             GitHub: AppPages.WindowsInstallAutomation.GitHub),
+        App6: new(
+            Name: AppPages.UndimOled.Name,
+            Line: "For an OLED screen that dims itself",
+            Description: "A tray app for an OLED monitor that dims itself while you work: a flash over the screen brings the brightness back. I made it for my own monitor.",
+            Logo: AppPages.UndimOled.Logo!,
+            Url: AppPages.UndimOled.Path,
+            GitHub: AppPages.UndimOled.GitHub),
         Job1: new(
             Period: "2021 – now",
             Title: "Software Engineer",
@@ -158,6 +165,13 @@ public static class Profile
             Logo: AppPages.For(Language.Dutch).WindowsInstallAutomation.Logo!,
             Url: AppPages.For(Language.Dutch).WindowsInstallAutomation.Path,
             GitHub: AppPages.For(Language.Dutch).WindowsInstallAutomation.GitHub),
+        App6: new(
+            Name: AppPages.For(Language.Dutch).UndimOled.Name,
+            Line: "Voor een OLED-scherm dat zelf dimt",
+            Description: "Een tray-app voor een OLED-monitor die zichzelf dimt terwijl je werkt: een flits over het scherm brengt de helderheid terug. Ik heb hem voor mijn eigen monitor gemaakt.",
+            Logo: AppPages.For(Language.Dutch).UndimOled.Logo!,
+            Url: AppPages.For(Language.Dutch).UndimOled.Path,
+            GitHub: AppPages.For(Language.Dutch).UndimOled.GitHub),
         Job1: new(
             Period: "2021 – nu",
             Title: "Software Engineer",
