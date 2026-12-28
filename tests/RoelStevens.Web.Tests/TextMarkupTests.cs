@@ -7,7 +7,7 @@ using RoelStevens.Web.Content;
 
 namespace RoelStevens.Web.Tests;
 
-// The links and the emphasis in the texts of the site, and how a page shows them.
+// The links, terms and emphasis in the texts of the site, and how a page shows them.
 public sealed class TextMarkupTests
 {
     [Fact]
@@ -79,6 +79,33 @@ public sealed class TextMarkupTests
         Assert.DoesNotContain("<script>", html, StringComparison.Ordinal);
         Assert.DoesNotContain("<b>", html, StringComparison.Ordinal);
         Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Parse_Term_KeepsItsWordAndMeaning()
+    {
+        var text = "With a [KVM]{One switch for two computers.} in between.";
+
+        Assert.Equal(
+            [new TextPart("With a "), new TextPart("KVM", Meaning: "One switch for two computers."), new TextPart(" in between.")],
+            TextMarkup.Parse(text));
+        Assert.Equal("With a KVM in between.", TextMarkup.Plain(text));
+    }
+
+    [Fact]
+    public async Task LinkedText_Term_IsAButtonDescribedByItsMeaning()
+    {
+        var html = await RenderAsync("[KVM]{<b>One</b> switch.}");
+
+        Assert.Equal(
+            "<span class=\"term\"><button type=\"button\" aria-describedby=\"term-KVM\">KVM</button><span role=\"tooltip\" id=\"term-KVM\">&lt;b&gt;One&lt;/b&gt; switch.</span></span>",
+            html);
+    }
+
+    [Fact]
+    public async Task LinkedText_TermWithoutLinks_ShowsTheWord()
+    {
+        Assert.Equal("A KVM.", await RenderAsync("A [KVM]{One switch.}.", links: false));
     }
 
     // A card or row is one link itself, so a link in its text shows as its words.

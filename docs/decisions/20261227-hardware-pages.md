@@ -88,3 +88,35 @@ Source: the "Hardware" list in the bar and its two pages (2026-12-27); only Roel
 **Alternatives:** not recorded, to fill in with Roel.
 
 **Why:** Roel gave no reason. **Undo:** hard once public.
+
+## 9. What does the page call the graphics card of 2013?
+
+**Decision:** "AMD's fastest card" at the time (chosen by Roel, 2026-12-28).
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** Nvidia's GTX Titan, on sale since February 2013, was faster, so it was not the fastest card for consumers. **Undo:** easy.
+
+## 10. How does the page explain short words like KVM and UPS?
+
+**Decision:** a dotted line under the word, with a short explanation in a popup, not written out in the text (Roel, 2026-12-28).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** Roel gave no reason. **Undo:** easy.
+
+## 11. What are the home servers called?
+
+**Decision:** MSERVER, RSERVER and, now, LSERVER with its storage LSTORAGE; the L is for his future wife and the size of the possible storage (Roel, 2026-12-28).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** Roel gave no reason. **Undo:** hard once public.
+
+## 12. Which photos are added?
+
+**Decision:** the open Surface laptop and its skin, and the inside of RSERVER, cut down to the computer case (Roel, 2026-12-28). Adds to [record 8](#8-which-photos-does-the-page-show).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** Roel gave no reason. **Undo:** hard once public.

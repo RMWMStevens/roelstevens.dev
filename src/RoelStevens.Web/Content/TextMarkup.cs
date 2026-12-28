@@ -3,8 +3,9 @@ using System.Text.RegularExpressions;
 namespace RoelStevens.Web.Content;
 
 /// <summary>
-/// The two marks a text of the site may hold: <c>[label](address)</c> for a link and
-/// <c>*words*</c> for emphasis. One mark cannot hold another.
+/// The three marks a text of the site may hold: <c>[label](address)</c> for a link,
+/// <c>[term]{meaning}</c> for a term with a short explanation and <c>*words*</c> for emphasis.
+/// One mark cannot hold another.
 /// </summary>
 public static partial class TextMarkup
 {
@@ -21,9 +22,19 @@ public static partial class TextMarkup
                 parts.Add(new(text[end..mark.Index]));
             }
 
-            parts.Add(mark.Groups["emphasis"].Success
-                ? new(mark.Groups["emphasis"].Value, Emphasis: true)
-                : new(mark.Groups["label"].Value, Checked(mark.Groups["address"].Value)));
+            if (mark.Groups["emphasis"].Success)
+            {
+                parts.Add(new(mark.Groups["emphasis"].Value, Emphasis: true));
+            }
+            else if (mark.Groups["meaning"].Success)
+            {
+                parts.Add(new(mark.Groups["term"].Value, Meaning: mark.Groups["meaning"].Value));
+            }
+            else
+            {
+                parts.Add(new(mark.Groups["label"].Value, Checked(mark.Groups["address"].Value)));
+            }
+
             end = mark.Index + mark.Length;
         }
 
@@ -45,6 +56,6 @@ public static partial class TextMarkup
             ? address
             : throw new InvalidOperationException($"A link in a text goes to https:// or to a page of this site, not to '{address}'.");
 
-    [GeneratedRegex(@"\[(?<label>[^\]]+)\]\((?<address>[^)\s]+)\)|\*(?<emphasis>[^*]+)\*", RegexOptions.ExplicitCapture)]
+    [GeneratedRegex(@"\[(?<label>[^\]]+)\]\((?<address>[^)\s]+)\)|\[(?<term>[^\]]+)\]\{(?<meaning>[^}]+)\}|\*(?<emphasis>[^*]+)\*", RegexOptions.ExplicitCapture)]
     private static partial Regex Marks();
 }

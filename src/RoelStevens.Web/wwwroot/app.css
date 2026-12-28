@@ -103,6 +103,42 @@ a {
     text-decoration-thickness: 3px;
 }
 
+/* A term with a dotted line below it; a mouseover, the focus or a tap shows what it means.
+   The explanation takes the width of its paragraph, so it never sticks out of a narrow screen. */
+p:has(> .term) {
+    position: relative;
+}
+
+.term button {
+    padding: 0;
+    border: 0;
+    border-bottom: 2px dotted var(--accent);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: help;
+}
+
+/* No top: it stays on the line below the term. It overlaps that line a little, so the pointer can move onto it. */
+.term [role="tooltip"] {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    left: 0;
+    margin-top: -0.25rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--tile);
+    color: var(--text);
+}
+
+.term:hover [role="tooltip"],
+.term:focus-within [role="tooltip"] {
+    display: block;
+}
+
 /* The line below the heading of the apps. */
 .lead {
     margin-bottom: 1rem;

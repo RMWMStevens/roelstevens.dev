@@ -244,7 +244,7 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
                 .Select(photo => (File: $"hardware/{photo.File}", photo.Width, photo.Height)))
             .Distinct()
             .ToList();
-        Assert.Equal(10, pictures.Count(picture => picture.File.StartsWith("hardware/", StringComparison.Ordinal)));
+        Assert.Equal(13, pictures.Count(picture => picture.File.StartsWith("hardware/", StringComparison.Ordinal)));
 
         foreach (var (file, width, height) in pictures)
         {
