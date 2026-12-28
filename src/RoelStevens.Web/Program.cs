@@ -45,6 +45,7 @@ app.UseForwardedHeaders();
 // AllowedHosts gets no security headers; that page is static.
 app.UseSecurityHeaders();
 app.UseSiteErrorHandling();
+app.UseMiddleware<MovedPagesMiddleware>();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

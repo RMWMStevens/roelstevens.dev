@@ -1,0 +1,113 @@
+@page "/hardware"
+@page "/nl/hardware"
+
+<PageTitle>@Story.Title · @Profile.Name</PageTitle>
+
+<PageFrame Title="@Story.Title" Description="@Story.Description" EnglishPath="@HardwareStory.Path">
+    <div class="about">
+        @foreach (var block in Story.About)
+        {
+            <section>
+                <h2>@block.Title</h2>
+                <p><LinkedText Text="@block.Text" /></p>
+            </section>
+        }
+    </div>
+
+    <section>
+        <h2>@Story.NowHeading</h2>
+        <dl class="panel facts three">
+            @foreach (var fact in Story.Now)
+            {
+                <div>
+                    <dt>@fact.Title</dt>
+                    <dd>@fact.Text</dd>
+                </div>
+            }
+        </dl>
+    </section>
+
+    @foreach (var timeline in Story.Timelines)
+    {
+        <section>
+            <h2>@timeline.Heading</h2>
+            <ol class="panel timeline with-photos">
+                @foreach (var entry in timeline.Entries)
+                {
+                    <li>
+                        <span class="period">@entry.Period</span>
+                        <div>
+                            <h3>@entry.Title</h3>
+                            <p class="at">@entry.At</p>
+                            <p><LinkedText Text="@entry.Text" /></p>
+                        </div>
+                        @if (entry.Photos.Count > 0)
+                        {
+                            <div class="photos">
+                                @foreach (var photo in entry.Photos)
+                                {
+                                    <button type="button" class="picture" popovertarget="@PopupId(photo)" aria-label="@string.Format(CultureInfo.InvariantCulture, Text.ShowLarger, photo.Alt)">
+                                        <img src="@Address(photo)" alt="" width="@photo.Width" height="@photo.Height" loading="lazy" />
+                                    </button>
+                                }
+                            </div>
+                        }
+                        <div class="parts">
+                            <h4>@Story.PartsHeading</h4>
+                            <dl>
+                                @foreach (var part in entry.Parts)
+                                {
+                                    <div>
+                                        <dt>@part.Title</dt>
+                                        <dd>@part.Text</dd>
+                                    </div>
+                                }
+                            </dl>
+                        </div>
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+
+    <section>
+        <h2>@Story.EfficiencyHeading</h2>
+        <ul class="panel how">
+            @foreach (var item in Story.Efficiency)
+            {
+                <li>
+                    <h3>@item.Title</h3>
+                    <p><LinkedText Text="@item.Text" /></p>
+                </li>
+            }
+        </ul>
+    </section>
+
+    @* All photos of the page form one row, so the arrow keys go through them in page order. *@
+    @{
+        var photos = Story.Timelines.SelectMany(timeline => timeline.Entries)
+            .SelectMany(entry => entry.Photos.Select(photo => (entry.Title, Photo: photo)))
+            .ToList();
+    }
+    @foreach (var (index, (title, photo)) in photos.Index())
+    {
+        <PicturePopup Id="@PopupId(photo)" Title="@title" Picture="photo" Source="@Address(photo)"
+                      Row="hardware" Position="index + 1" Size="photos.Count" />
+    }
+
+    <script type="module" src="/@Assets["pictures.js"]"></script>
+</PageFrame>
+
+@code {
+    [CascadingParameter]
+    private Language Language { get; set; }
+
+    private Texts Text => Texts.For(Language);
+
+    private HardwareTexts Story => HardwareStory.For(Language);
+
+    private static string PopupId(AppPicture photo) => "hardware-" + Path.GetFileNameWithoutExtension(photo.File);
+
+    // The fingerprinted address of a photo in wwwroot/pictures/hardware.
+    private string Address(AppPicture photo) => "/" + Assets["pictures/hardware/" + photo.File];
+}

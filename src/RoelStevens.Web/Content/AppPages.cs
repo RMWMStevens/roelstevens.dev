@@ -19,8 +19,8 @@ public static class AppPages
             Logo: "rsvp.svg",
             GitHub: "https://github.com/RMWMStevens/RSVP",
             Release: "https://github.com/RMWMStevens/RSVP/releases/latest",
-            What: "An Android widget that puts your calendar on the home screen: today, the days after it, and how much time is left of what's on now. You choose which calendars it shows, how many days, and how it looks. Tap an event and it opens in your calendar app.",
-            Why: "I want to see my own appointments at a glance, and not every calendar I can open. For years I used another widget for that, which gave me the idea for this one. I wrote it from scratch, so I can keep it working and make it look the way I like.",
+            What: "An Android widget that puts your calendar on the home screen: today, the days after it, and how much time is left of what's on now. You choose which calendars it shows, for how many upcoming days, and how it looks. Tap an event and it opens in your calendar app.",
+            Why: "I want to see my own appointments at a glance, and not every calendar under all of my accounts. For years I used another widget for that, which worked great but isn't working well anymore. RSVP was written from scratch, so I can keep it working and make it look the way I like.",
             WhyHeading: "Why I made it",
             Facts:
             [
@@ -31,13 +31,13 @@ public static class AppPages
             Features:
             [
                 new(
-                    "Today and the days after it",
+                    "Today, tomorrow, and so on",
                     "The widget lists today and the next two weeks, but you can make that fewer days, or more. Tap an event to open it.",
-                    [new("events-synth.webp", "The widget in the Synth look: a list of events for today and tomorrow, one of them with 1h15m left", 720, 1060)]),
+                    [new("events.webp", "The widget in the RSVP look: a list of events for today, tomorrow and the days after, one of them with 1h15m left", 720, 1504)]),
                 new(
                     "Settings on top of the widget",
-                    "Each widget has its own settings, and you see a change at once. Labels such as \"me\" and \"work\" filter the list with one tap.",
-                    [new("edit-look.webp", "The settings panel below the widget, with the eight looks and the background slider", 720, 1531)]),
+                    "Each widget has its own settings, and you see a change at once. Cycle through labeled filters such as \"Me\" and \"Work\" with one tap.",
+                    [new("edit-look.webp", "The settings panel below the widget, with the eight looks", 720, 1531)]),
                 new(
                     "From one row to the whole screen",
                     "The list fits itself to the size you give it. If you only care about today, a second widget shows just that, one line per event.",
@@ -45,8 +45,9 @@ public static class AppPages
                 // The pictures are in the order of the names in the text.
                 new(
                     "Eight looks",
-                    "Synth, Classic, Sunset, Ticket, Board, Material, Metro and RSVP, because picking one was too hard. The background goes from solid to see-through.",
+                    "RSVP, Synth, Classic, Sunset, Ticket, Board, Material, and Metro. The widget's background can go from fully see-through to almost solid with a slider.",
                     [
+                        new("events-rsvp.webp", "The RSVP look: Synth in the colours of the logo", 720, 1060),
                         new("events-synth.webp", "The Synth look: cards with a glowing border", 720, 1060),
                         new("events-classic.webp", "The Classic look: plain grey cards without a border", 720, 1060),
                         new("events-sunset.webp", "The Sunset look: plum cards with an orange to pink edge", 720, 1060),
@@ -54,14 +55,13 @@ public static class AppPages
                         new("events-board.webp", "The Board look: a departures board with yellow times", 720, 1060),
                         new("events-material.webp", "The Material look: rounded cards in the colours of the wallpaper", 720, 1060),
                         new("events-metro.webp", "The Metro look: flat square tiles, blue for today", 720, 1060),
-                        new("events-rsvp.webp", "The RSVP look: Synth in the colours of the logo", 720, 1060),
                     ]),
             ],
             How:
             [
-                new("No internet access", "RSVP may read your calendars and set exact alarms, and nothing else, so it can't send anything from your phone."),
-                new("It draws only when something changes", "That is when an event starts or ends, at midnight, and when your calendar changes. Only while an event shows its time left, it draws every minute."),
-                new("Kotlin, without extra libraries", "It uses the widget system that's part of Android, so the whole app is only about 0.3 MB."),
+                new("No internet access", "RSVP may read your calendars and set exact alarms, and nothing else, so it can't send anything from your phone or modify your calendar events."),
+                new("It draws only when something changes", "Only when an event starts or ends, at midnight, when your calendar changes, and when an event is currently active, where it optionally shows the time remaining in minutes."),
+                new("Kotlin, without extra libraries", "It uses the widget system that's part of Android, so the whole app is only about 0.4 MB."),
             ],
             PictureNote: null,
             Example: null),
@@ -70,8 +70,8 @@ public static class AppPages
             Name: "NetWorth",
             Logo: "networth.svg",
             GitHub: "https://github.com/RMWMStevens/NetWorth",
-            What: "A desktop app that shows the money of a household in one place: what there is, what comes in, where it goes and what changes. It reads the files you download from your bank, sorts the payments into categories, and shows the result in charts and tables, for one person or for everyone together.",
-            Why: "My money is in several bank and investment accounts, and none of them shows the whole picture. I also don't want to hand that picture to one more company, so NetWorth never goes online and everything stays on my own PC.",
+            What: "A desktop app that shows the financial situation of a household in one place: what there is, what comes in, where it goes and what changes. It reads the files you download from your bank, sorts the payments into categories, and shows the result in charts and tables, for one person or for the whole household.",
+            Why: "My money is in several bank and investment accounts, and none of them shows the whole picture. I'd prefer to do this kind of analysis myself, without risking anyone running off with my sensitive data, so NetWorth never goes online and everything in it stays encrypted on my own PC.",
             WhyHeading: "Why I made it",
             Facts:
             [
@@ -88,22 +88,22 @@ public static class AppPages
                     [new("overview.webp", "The Overview screen, with the net worth per month in a chart", 3360, 2020)]),
                 new(
                     "Where the money goes",
-                    "Spending per category, next to the 12 months before. The payments behind each number are there too, so \"where did it all go\" has an answer.",
+                    "Spending per category, next to the 12 months before. The payments behind each number are there too, so \"where did it all go\" is then finally answered!",
                     [new("spending.webp", "The Spending screen, with an amount per category", 3360, 2356)]),
                 new(
                     "Fixed costs, found by the app",
-                    "It finds the payments that come back, adds them up per month and per year, and points out when a price went up. Companies tend to be a bit quiet about that last part.",
+                    "It finds the payments that come back, adds them up per month and per year, and points out when a price went up. That way, you actually see the differences, instead of it just being a nagging suspicion.",
                     [new("fixed-costs.webp", "The Fixed costs screen, with the cost per month and per year", 3360, 2020)]),
                 new(
                     "Rules sort the payments",
-                    "Each payment says why it's in its category. If that's wrong you correct it, for one payment or for everything from that shop.",
+                    "Each payment says why it's in its category. If that's wrong, you can correct it, for one payment or for everything from that shop.",
                     [new("transactions.webp", "The Transactions screen, with a category for each payment", 3360, 2020)]),
             ],
             How:
             [
                 new("It never goes online", "The app opens no network connection, and a test fails as soon as its code uses a part of .NET that could."),
                 new("Encrypted on disk", "All data is in one encrypted database. Windows unlocks it when I sign in, and when Windows can't, a recovery key on paper opens it."),
-                new("C#, .NET and Avalonia", "It's compiled ahead of time to machine code, so it starts fast. The screens are made with Avalonia, a toolkit for desktop apps."),
+                new("C#, .NET and Avalonia", "It's compiled ahead of time to machine code, so it starts fast. The screens are made with [Avalonia](https://avaloniaui.net/), a toolkit for desktop apps."),
             ],
             Example: null),
         WindowsInstallAutomation: new(
@@ -111,8 +111,8 @@ public static class AppPages
             Name: "WindowsInstallAutomation",
             Logo: "windows-install-automation.svg",
             GitHub: "https://github.com/RMWMStevens/WindowsInstallAutomation",
-            What: "A script that sets up a fresh Windows PC. It installs the apps you pick, removes the ones you never asked for, and applies settings. It asks its questions first and then runs by itself, so you can go and get a coffee.",
-            Why: "Setting up a PC by hand is a lot of clicking, and a Windows update will happily bring back what you just removed. With this script it goes the same way every time, and I run it again when something has come back. Others can use it too: the defaults are safe, general settings, and my personal ones are opt-in.",
+            What: "A script that sets up a fresh Windows PC. It installs the apps you pick, removes the ones you never asked for, and applies more optimal settings. It asks its questions first and then runs by itself, so you can go and get a coffee.",
+            Why: "Setting up a PC by hand is a lot of clicking, and a Windows update will happily bring back what you just removed. With this script it goes the same way every time, and I run it again when something has come back. It's not just for me: the defaults are safe, general settings, and my personal ones are opt-in, and in a dry run you can try it without making any changes just yet.",
             WhyHeading: "Why I made it",
             Facts:
             [
@@ -124,11 +124,11 @@ public static class AppPages
             [
                 new(
                     "Pick your apps",
-                    "The apps are in a menu, in groups. Pick them by number, by range or a whole group at once, and the script installs them.",
+                    "The apps are in a menu, in groups, mainly based on what my friends or I would personally want. Pick them by number, by range or a whole group at once, and the script installs them for you.",
                     [new("app-menu.webp", "The app menu in PowerShell, with numbered apps in groups", 1500, 1269)]),
                 new(
                     "You decide what changes",
-                    "Apps to remove, general settings, privacy, and my own taste: each is a question. The general ones default to yes and my taste defaults to no, which is probably for the best.",
+                    "What apps to remove, general settings to change, privacy to reclaim, and applying my own taste: each is a question. The general ones default to yes and the less safe or desirable ones default to no, so it's difficult to mess anything up.",
                     [new("questions.webp", "The questions of the script, with their answers", 1500, 1089)]),
                 new(
                     "Try it without changing anything",
@@ -140,8 +140,8 @@ public static class AppPages
                 "& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -WhatIf"),
             How:
             [
-                new("Only what is in Windows", "It runs in Windows PowerShell 5.1, which is part of Windows, and gets the apps from winget, the package manager of Windows."),
-                new("You can run it again", "It compares first and only changes what's different, and it remembers your answers from last time."),
+                new("On Windows, with Windows", "It runs in Windows PowerShell 5.1, which is a built-in part of Windows, and gets the apps from [winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/), its default package manager."),
+                new("You can run it again", "It remembers your answers from last time, runs a compare, and only changes what's different this time."),
                 new("The choices are data", "Apps and settings are in lists, apart from the code, so it's easy to make them your own."),
             ],
             PictureNote: null),
@@ -150,9 +150,9 @@ public static class AppPages
             Name: "TN.HealthPortal",
             Icon: IconName.Clipboard,
             GitHub: "https://github.com/RMWMStevens/TN.HealthPortal",
-            What: "A web portal for Topigs Norsvin, a pig breeding company. It keeps the health information of farms in one place: disease status, and the protocols for vaccination and deworming. Vets look up farms and add to protocols.",
+            What: "A web portal for [Topigs Norsvin](https://topigsnorsvin.com/), a pig breeding company. It keeps the health information of farms in one place: disease status, and the protocols for vaccination and deworming. Vets look up farms and add to protocols.",
             WhyHeading: "Why we made it",
-            Why: "Health information is only useful when everyone writes it down the same way, and that rarely happens by itself. The portal puts it in one standard form, so a vet and an analyst read the same thing in it. Two of us built it as a school project at HAN.",
+            Why: "Health information is only useful when everyone writes it down the same way, and that rarely happens by itself. The portal puts it in one standard form, so a vet and an analyst read the same thing in it. Two of us built it as a school project at [HAN](https://www.han.nl/).",
             Facts:
             [
                 new("Runs in", "The browser"),
@@ -186,8 +186,8 @@ public static class AppPages
             Name: "ScreenDimmer",
             Logo: "screendimmer.svg",
             GitHub: "https://github.com/RMWMStevens/ScreenDimmer",
-            What: "A small tray app for people with more than one screen. Double-click it and every screen but the main one goes black, double-click again and they're back. The screens stay on, so your windows stay where they are. Good for a film or a game in the dark.",
-            Why: "For years I used DisplayFusion for only this. It can do much more, so I had to switch all of that off, on every PC and for every Windows user. In the end I wrote an app that does this one thing, and uses very little memory.",
+            What: "A small tray app for people with more than one monitor on Windows. Double-click it and every screen but the main one goes black, double-click again and they're back. The screens stay on, so your windows stay where they are. Perfect for during a film or a game in dark rooms.",
+            Why: "For years I used [DisplayFusion](https://www.displayfusion.com/) for only this purpose. It can do much more than what I needed it for, so every new install I turned all of that off, yet it still used hundreds of megabytes of RAM. In the end I wrote an app that does the one thing I actually wanted, while using very little memory.",
             WhyHeading: "Why I made it",
             Facts:
             [
@@ -204,8 +204,8 @@ public static class AppPages
             ],
             How:
             [
-                new("A black window per screen", "It covers each of the other screens with a black window that stays on top, and that you don't see in the taskbar or in Alt+Tab."),
-                new("No main window", "The app is an icon in the tray and four small classes in C#, without packages from others."),
+                new("A black window per screen", "It covers each of the other screens with a black window that stays on top, while staying out of your taskbar and your Alt+Tab."),
+                new("No main window", "The app is an icon in the tray and a few small classes in C#, without any dependencies on other people's packages."),
             ],
             PictureNote: null,
             Example: null),
@@ -215,8 +215,8 @@ public static class AppPages
             Logo: "musikeys.svg",
             GitHub: "https://github.com/RMWMStevens/MusiKeys",
             Release: "https://github.com/RMWMStevens/MusiKeys/releases/latest",
-            What: "A piano tiles game for Android with well-known piano music: tap the falling tiles in four columns, in time with the song. You play the melody, the rest plays by itself. Nine songs are open from the start, and you earn the rest by playing.",
-            Why: "I made it for myself and my friends. It's an original game: the look, the note patterns and the way songs open are all its own, so nothing in it comes from another game.",
+            What: "A piano game for Android: tap the falling tiles in time with well-known piano music. Nothing new here; it's the same idea as other apps you've seen, but this time without all the stuff you never asked for. Nine songs are open from the start, and you earn the rest exclusively by playing.",
+            Why: "I made it for my partner initially, who was fed up with not being able to play this game without constant interruptions or annoyances. MusiKeys is an original game: the look, the note patterns and the way songs open are all its own, so nothing in it comes from another game.",
             WhyHeading: "Why I made it",
             Facts:
             [
@@ -241,9 +241,9 @@ public static class AppPages
             ],
             How:
             [
-                new("No permissions at all", "The app asks for nothing on your phone, and its build fails as soon as any permission appears, also one that a library adds."),
-                new("Kotlin and C++", "The menus are Kotlin. The sound and the falling tiles are C++: Oboe for the sound and OpenGL ES for the drawing, so a tap sounds with as little delay as possible."),
-                new("Your best results stay with you", "The app keeps your best result of each song, and a new phone set up from the old one takes your results and opened songs along."),
+                new("No permissions at all", "The app asks for nothing on your phone, and its build fails as soon as any permission appears (also transitive ones from libraries)."),
+                new("Kotlin and C++", "The menus are Kotlin, and the sound and the falling tiles are C++: [Oboe](https://github.com/google/oboe) for the sound and OpenGL ES for the drawing. This way a tap sounds with as little delay as possible."),
+                new("Your best results stay with you", "The app keeps your best result of each song, and a new phone set up from the old one takes your results and unlocked songs along."),
             ],
             PictureNote: null,
             Example: null),
@@ -254,12 +254,12 @@ public static class AppPages
             GitHub: "https://github.com/RMWMStevens/UndimOLED",
             Release: "https://github.com/RMWMStevens/UndimOLED/releases/latest",
             What: "A small Windows tray app for OLED monitors that dim themselves while you work. When the screen goes dim, you press a hotkey, and each press tries a stronger step, from a small grey block to a white flash. Once the brightness is back you say so, and it repeats that step every 2 minutes.",
-            Why: "My OLED monitor, a Philips Evnia 42M2N8900, gets darker by itself when I work in small windows for a while, and no setting in its menu stops that. Opening a bright website brought the brightness back, so I made something that does that for me, only much less visible. I made it for my own monitor, so on yours another step may be needed, or none may work.",
+            Why: "My personal OLED monitor, a Philips Evnia 42M2N8900, gets darker by itself when I work in small windows for a while, without any OSD setting to stop that. Opening a bright website brought the brightness back, so I made something that does that for me, only much less visible. I made it for my own monitor, so on yours another step may be needed, or none may work at all.",
             WhyHeading: "Why I made it",
             Facts:
             [
                 new("Runs on", "Windows"),
-                new("Get it", "One exe on GitHub, no installer"),
+                new("Get it", "One .exe on GitHub, no installer"),
                 new("Internet access", "None"),
             ],
             Features:
@@ -271,10 +271,10 @@ public static class AppPages
             ],
             How:
             [
-                new("It leaves games and films alone", "It doesn't repeat the step while a game, a video or another app is full screen, with the desktop in front, on a locked PC, or after 5 minutes without mouse or keyboard. A game in a normal window looks like any other program, so there it does flash. It only uses the main screen."),
+                new("It leaves games and films alone", "It doesn't repeat the step while a game, a video or another app is full screen, on a locked PC, or after 5 minutes without mouse or keyboard. A game in a normal window looks like any other program, so there it does flash. It only uses the main screen."),
                 new("A fade without jumps", "Every white flash fades in and out. Faint white only has a few brightness levels, so every pixel gets a slightly different opacity. At 3% on my screen, that turned 14 large steps into 103 small ones."),
-                new("No tricks", "It asks Windows which window is in front and when you last used the mouse or keyboard: no driver, no faked input, and it doesn't open other programs. It's C#, compiled to one exe of about 1.2 MB."),
-                new("Burn-in is your own risk", "Your monitor dims to protect itself against burn-in. This app works against that while you use the PC, so that risk is yours."),
+                new("No tricks", "It asks Windows which window is in front and when you last used the mouse or keyboard: no driver, no faked input, and it doesn't open other programs. It's C#, compiled to one .exe of about 1.2 MB."),
+                new("Burn-in is your own risk", "Your monitor dims to protect itself against burn-in. This app works against that while you use the PC, so that risk is yours. *Use this only if you're managing your brightness levels and static content well!*"),
             ],
             PictureNote: null,
             Example: null));
@@ -286,8 +286,8 @@ public static class AppPages
             Logo: "rsvp.svg",
             GitHub: "https://github.com/RMWMStevens/RSVP",
             Release: "https://github.com/RMWMStevens/RSVP/releases/latest",
-            What: "Een Android-widget die je agenda op je beginscherm zet: vandaag, de dagen erna, en hoelang je huidige afspraak nog duurt. Je kiest zelf welke agenda's je ziet, hoeveel dagen, en hoe het eruitziet. Tik op een afspraak en hij opent in je agenda-app.",
-            Why: "Ik wil in één oogopslag mijn eigen afspraken zien, en niet elke agenda waar ik bij kan. Jarenlang gebruikte ik daar een andere widget voor, en die bracht me op het idee voor deze. Ik heb hem vanaf nul geschreven, dus ik kan hem werkend houden en hij ziet eruit zoals ik dat wil.",
+            What: "Een Android-widget die je agenda op je beginscherm zet: vandaag, de dagen erna, en hoelang je huidige afspraak nog duurt. Je kiest zelf welke agenda's je ziet, voor hoeveel dagen vooruit, en hoe het eruitziet. Tik op een afspraak en hij opent in je agenda-app.",
+            Why: "Ik wil in één oogopslag mijn eigen afspraken zien, en niet elke agenda van al mijn accounts. Jarenlang gebruikte ik daar een andere widget voor, die prima werkte maar het inmiddels niet meer zo goed doet. RSVP is vanaf nul geschreven, dus ik kan hem werkend houden en hij ziet eruit zoals ik dat wil.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:
             [
@@ -298,13 +298,13 @@ public static class AppPages
             Features:
             [
                 new(
-                    "Vandaag en de dagen erna",
+                    "Vandaag, morgen, enzovoort",
                     "De widget toont vandaag en de komende twee weken, maar minder dagen kan ook, of juist meer. Tik op een afspraak om hem te openen.",
-                    [new("events-synth.webp", "De widget in de Synth-look: een lijst met afspraken voor vandaag en morgen, waarvan er één nog 1 uur en 15 minuten duurt", 720, 1060)]),
+                    [new("events.webp", "De widget in de RSVP-look: een lijst met afspraken voor vandaag, morgen en de dagen erna, waarvan er één nog 1 uur en 15 minuten duurt", 720, 1504)]),
                 new(
                     "Instellingen op de widget zelf",
-                    "Elke widget heeft zijn eigen instellingen, en een wijziging zie je meteen. Met labels zoals \"me\" en \"work\" filter je de lijst met één tik.",
-                    [new("edit-look.webp", "Het instellingenpaneel onder de widget, met de acht looks en de schuifregelaar voor de achtergrond", 720, 1531)]),
+                    "Elke widget heeft zijn eigen instellingen, en een wijziging zie je meteen. Met één tik ga je langs filters met een label, zoals \"Me\" en \"Work\".",
+                    [new("edit-look.webp", "Het instellingenpaneel onder de widget, met de acht looks", 720, 1531)]),
                 new(
                     "Van één rij tot het hele scherm",
                     "De lijst past zich aan de ruimte aan die je hem geeft. Gaat het je alleen om vandaag, dan is er een tweede widget die precies dat laat zien, met één regel per afspraak.",
@@ -312,8 +312,9 @@ public static class AppPages
                 // The pictures are in the order of the names in the text.
                 new(
                     "Acht looks",
-                    "Synth, Classic, Sunset, Ticket, Board, Material, Metro en RSVP, want er eentje kiezen was te moeilijk. De achtergrond gaat van dicht tot doorzichtig.",
+                    "RSVP, Synth, Classic, Sunset, Ticket, Board, Material en Metro. Met een schuifregelaar gaat de achtergrond van de widget van helemaal doorzichtig tot bijna dicht.",
                     [
+                        new("events-rsvp.webp", "De RSVP-look: Synth in de kleuren van het logo", 720, 1060),
                         new("events-synth.webp", "De Synth-look: kaarten met een gloeiende rand", 720, 1060),
                         new("events-classic.webp", "De Classic-look: gewone grijze kaarten zonder rand", 720, 1060),
                         new("events-sunset.webp", "De Sunset-look: pruimkleurige kaarten met een rand van oranje naar roze", 720, 1060),
@@ -321,14 +322,13 @@ public static class AppPages
                         new("events-board.webp", "De Board-look: een vertrekbord met gele tijden", 720, 1060),
                         new("events-material.webp", "De Material-look: afgeronde kaarten in de kleuren van je achtergrond", 720, 1060),
                         new("events-metro.webp", "De Metro-look: platte, vierkante tegels, blauw voor vandaag", 720, 1060),
-                        new("events-rsvp.webp", "De RSVP-look: Synth in de kleuren van het logo", 720, 1060),
                     ]),
             ],
             How:
             [
-                new("Geen internettoegang", "RSVP mag je agenda's lezen en exacte alarmen zetten, en verder niks, dus hij kan ook niks vanaf je telefoon versturen."),
-                new("Hij tekent alleen als er iets verandert", "Dus als een afspraak begint of eindigt, om middernacht, en als er iets in je agenda verandert. Alleen zolang er een resterende tijd in beeld staat, tekent hij elke minuut."),
-                new("Kotlin, zonder extra libraries", "Hij gebruikt het widgetsysteem dat al in Android zit, dus de hele app is maar zo'n 0,3 MB."),
+                new("Geen internettoegang", "RSVP mag je agenda's lezen en exacte alarmen zetten, en verder niks, dus hij kan ook niks vanaf je telefoon versturen of je afspraken aanpassen."),
+                new("Hij tekent alleen als er iets verandert", "Alleen als een afspraak begint of eindigt, om middernacht, als er iets in je agenda verandert, en zolang er een afspraak bezig is, waarbij hij als je wilt de resterende tijd in minuten toont."),
+                new("Kotlin, zonder extra libraries", "Hij gebruikt het widgetsysteem dat al in Android zit, dus de hele app is maar zo'n 0,4 MB."),
             ],
             PictureNote: null,
             Example: null),
@@ -337,8 +337,8 @@ public static class AppPages
             Name: "NetWorth",
             Logo: "networth.svg",
             GitHub: "https://github.com/RMWMStevens/NetWorth",
-            What: "Een desktopapp die het geld van een huishouden op één plek laat zien: wat er is, wat er binnenkomt, waar het heen gaat en wat er verandert. Hij leest de bestanden die je bij je bank downloadt, verdeelt de betalingen over categorieën en zet het resultaat in grafieken en tabellen, voor één persoon of voor iedereen samen.",
-            Why: "Mijn geld staat op meerdere bank- en beleggingsrekeningen, en geen daarvan laat het hele plaatje zien. Dat plaatje wil ik ook niet aan nog een bedrijf geven, dus NetWorth gaat nooit online en alles blijft op mijn eigen pc.",
+            What: "Een desktopapp die de financiële situatie van een huishouden op één plek laat zien: wat er is, wat er binnenkomt, waar het heen gaat en wat er verandert. Hij leest de bestanden die je bij je bank downloadt, verdeelt de betalingen over categorieën en zet het resultaat in grafieken en tabellen, voor één persoon of voor het hele huishouden.",
+            Why: "Mijn geld staat op meerdere bank- en beleggingsrekeningen, en geen daarvan laat het hele plaatje zien. Dit soort analyses doe ik liever zelf, zonder het risico dat iemand er met mijn gevoelige gegevens vandoor gaat, dus NetWorth gaat nooit online en alles wat erin staat blijft versleuteld op mijn eigen pc.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:
             [
@@ -355,22 +355,22 @@ public static class AppPages
                     [new("nl/overview.webp", "Het overzichtsscherm, met het vermogen per maand in een grafiek", 3360, 2020)]),
                 new(
                     "Waar het geld blijft",
-                    "Uitgaven per categorie, naast de 12 maanden ervoor. De betalingen achter elk bedrag staan er ook bij, dus op \"waar is het allemaal gebleven\" heb je nu een antwoord.",
+                    "Uitgaven per categorie, naast de 12 maanden ervoor. De betalingen achter elk bedrag staan er ook bij, dus \"waar is het allemaal gebleven\" is dan eindelijk beantwoord!",
                     [new("nl/spending.webp", "Het scherm met uitgaven, met een bedrag per categorie", 3360, 2356)]),
                 new(
                     "Vaste lasten, door de app gevonden",
-                    "Hij vindt de betalingen die steeds terugkomen, telt ze op per maand en per jaar, en laat het zien als er iets duurder is geworden. Over dat laatste zijn bedrijven zelf meestal wat stil.",
+                    "Hij vindt de betalingen die steeds terugkomen, telt ze op per maand en per jaar, en laat het zien als er iets duurder is geworden. Zo zie je de verschillen echt, in plaats van dat het bij een knagend vermoeden blijft.",
                     [new("nl/fixed-costs.webp", "Het scherm met vaste lasten, met de kosten per maand en per jaar", 3360, 2020)]),
                 new(
                     "Regels sorteren de betalingen",
-                    "Bij elke betaling staat waarom die in zijn categorie zit. Klopt dat niet, dan verbeter je het, voor één betaling of voor alles van die winkel.",
+                    "Bij elke betaling staat waarom die in zijn categorie zit. Klopt dat niet, dan kun je het verbeteren, voor één betaling of voor alles van die winkel.",
                     [new("nl/transactions.webp", "Het scherm met transacties, met een categorie bij elke betaling", 3360, 2020)]),
             ],
             How:
             [
                 new("Hij gaat nooit online", "De app maakt geen netwerkverbinding, en er is een test die faalt zodra de code een onderdeel van .NET gebruikt dat dat wel zou kunnen."),
                 new("Versleuteld op schijf", "Alle gegevens staan in één versleutelde database. Windows opent hem als ik inlog, en lukt dat een keer niet, dan heb ik nog een herstelsleutel op papier."),
-                new("C#, .NET en Avalonia", "Hij is vooraf gecompileerd naar machinecode, dus hij start snel. De schermen zijn gemaakt met Avalonia, een toolkit voor desktopapps."),
+                new("C#, .NET en Avalonia", "Hij is vooraf gecompileerd naar machinecode, dus hij start snel. De schermen zijn gemaakt met [Avalonia](https://avaloniaui.net/), een toolkit voor desktopapps."),
             ],
             Example: null),
         WindowsInstallAutomation: new(
@@ -378,8 +378,8 @@ public static class AppPages
             Name: "WindowsInstallAutomation",
             Logo: "windows-install-automation.svg",
             GitHub: "https://github.com/RMWMStevens/WindowsInstallAutomation",
-            What: "Een script dat een verse Windows-pc inricht. Het installeert de apps die jij kiest, verwijdert de apps waar je nooit om hebt gevraagd, en past instellingen aan. Het stelt eerst al zijn vragen en doet de rest daarna vanzelf, dus jij kunt koffie gaan halen.",
-            Why: "Een pc met de hand inrichten is een hoop geklik, en een Windows-update zet daarna vrolijk terug wat je net had verwijderd. Met dit script gaat het elke keer hetzelfde, en is er weer iets teruggekomen, dan draai ik het gewoon nog een keer. Anderen kunnen het ook gebruiken: standaard krijg je veilige, algemene instellingen, en mijn persoonlijke voorkeuren zet je er zelf bij aan.",
+            What: "Een script dat een verse Windows-pc inricht. Het installeert de apps die jij kiest, verwijdert de apps waar je nooit om hebt gevraagd, en zet betere instellingen neer. Het stelt eerst al zijn vragen en doet de rest daarna vanzelf, dus jij kunt koffie gaan halen.",
+            Why: "Een pc met de hand inrichten is een hoop geklik, en een Windows-update zet daarna vrolijk terug wat je net had verwijderd. Met dit script gaat het elke keer hetzelfde, en is er weer iets teruggekomen, dan draai ik het gewoon nog een keer. Het is er niet alleen voor mij: standaard krijg je veilige, algemene instellingen, mijn eigen voorkeuren zet je er zelf bij aan, en met een dry run probeer je het zonder dat er al iets verandert.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:
             [
@@ -391,11 +391,11 @@ public static class AppPages
             [
                 new(
                     "Kies je apps",
-                    "De apps staan in een menu, in groepen. Je kiest ze per nummer, per reeks of een hele groep in één keer, en het script installeert ze.",
+                    "De apps staan in een menu, in groepen, vooral op basis van wat mijn vrienden of ik zelf zouden willen. Je kiest ze per nummer, per reeks of een hele groep in één keer, en het script installeert ze voor je.",
                     [new("app-menu.webp", "Het appmenu in PowerShell, met genummerde apps in groepen", 1500, 1269)]),
                 new(
                     "Jij bepaalt wat er verandert",
-                    "Apps die weg mogen, algemene instellingen, privacy en mijn eigen smaak: voor alles krijg je een vraag. De algemene staan standaard op ja en mijn smaak op nee, en dat is waarschijnlijk maar beter ook.",
+                    "Welke apps weg mogen, welke algemene instellingen anders moeten, welke privacy je terugpakt en of je mijn smaak overneemt: voor alles krijg je een vraag. De algemene staan standaard op ja en wat minder veilig of gewenst is op nee, dus je maakt niet snel iets stuk.",
                     [new("questions.webp", "De vragen van het script, met de antwoorden", 1500, 1089)]),
                 new(
                     "Proberen zonder iets te veranderen",
@@ -407,8 +407,8 @@ public static class AppPages
                 "& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -WhatIf"),
             How:
             [
-                new("Alleen wat al in Windows zit", "Het draait in Windows PowerShell 5.1, dat bij Windows hoort, en haalt de apps bij winget, de package manager van Windows."),
-                new("Je kunt het nog een keer draaien", "Het vergelijkt eerst en verandert alleen wat anders is, en het onthoudt je antwoorden van de vorige keer."),
+                new("Op Windows, met Windows", "Het draait in Windows PowerShell 5.1, dat standaard in Windows zit, en haalt de apps bij [winget](https://learn.microsoft.com/nl-nl/windows/package-manager/winget/), de standaard package manager van Windows."),
+                new("Je kunt het nog een keer draaien", "Het onthoudt je antwoorden van de vorige keer, vergelijkt, en verandert alleen wat er deze keer anders is."),
                 new("De keuzes zijn data", "Apps en instellingen staan in lijsten, los van de code, dus je past ze makkelijk aan je eigen smaak aan."),
             ],
             PictureNote: null),
@@ -417,9 +417,9 @@ public static class AppPages
             Name: "TN.HealthPortal",
             Icon: IconName.Clipboard,
             GitHub: "https://github.com/RMWMStevens/TN.HealthPortal",
-            What: "Een webportaal voor Topigs Norsvin, een varkensfokkerijbedrijf. De gezondheidsgegevens van boerderijen staan er op één plek: de ziektestatus, en de protocollen voor vaccineren en ontwormen. Dierenartsen zoeken er boerderijen op en vullen protocollen aan.",
+            What: "Een webportaal voor [Topigs Norsvin](https://topigsnorsvin.com/nl), een varkensfokkerijbedrijf. De gezondheidsgegevens van boerderijen staan er op één plek: de ziektestatus, en de protocollen voor vaccineren en ontwormen. Dierenartsen zoeken er boerderijen op en vullen protocollen aan.",
             WhyHeading: "Waarom we het gemaakt hebben",
-            Why: "Aan gezondheidsgegevens heb je pas iets als iedereen ze op dezelfde manier opschrijft, en dat gaat zelden vanzelf. Het portaal zet ze in één vaste vorm, zodat een dierenarts en een analist er hetzelfde in lezen. We hebben het met z'n tweeën gebouwd, als schoolproject aan de HAN.",
+            Why: "Aan gezondheidsgegevens heb je pas iets als iedereen ze op dezelfde manier opschrijft, en dat gaat zelden vanzelf. Het portaal zet ze in één vaste vorm, zodat een dierenarts en een analist er hetzelfde in lezen. We hebben het met z'n tweeën gebouwd, als schoolproject aan de [HAN](https://www.han.nl/).",
             Facts:
             [
                 new("Draait in", "De browser"),
@@ -453,8 +453,8 @@ public static class AppPages
             Name: "ScreenDimmer",
             Logo: "screendimmer.svg",
             GitHub: "https://github.com/RMWMStevens/ScreenDimmer",
-            What: "Een kleine tray-app voor mensen met meer dan één scherm. Dubbelklik erop en elk scherm behalve het hoofdscherm wordt zwart, dubbelklik nog een keer en ze zijn er weer. De schermen blijven aan, dus je vensters blijven staan waar ze stonden. Handig voor een film of een game in het donker.",
-            Why: "Jarenlang gebruikte ik DisplayFusion alleen hiervoor. Dat kan veel meer, dus dat moest ik allemaal uitzetten, op elke pc en voor elke Windows-gebruiker. Uiteindelijk heb ik een app gemaakt die alleen dit doet en bijna geen geheugen gebruikt.",
+            What: "Een kleine tray-app voor mensen met meer dan één monitor op Windows. Dubbelklik erop en elk scherm behalve het hoofdscherm wordt zwart, dubbelklik nog een keer en ze zijn er weer. De schermen blijven aan, dus je vensters blijven staan waar ze stonden. Perfect voor tijdens een film of een game in het donker.",
+            Why: "Jarenlang gebruikte ik [DisplayFusion](https://www.displayfusion.com/) alleen hiervoor. Dat kan veel meer dan ik nodig had, dus bij elke nieuwe installatie zette ik dat allemaal uit, en toch gebruikte het nog honderden megabytes aan RAM. Uiteindelijk heb ik een app gemaakt die precies dat ene doet wat ik wilde, en bijna geen geheugen gebruikt.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:
             [
@@ -471,8 +471,8 @@ public static class AppPages
             ],
             How:
             [
-                new("Eén zwart venster per scherm", "Hij legt over elk van de andere schermen een zwart venster dat bovenop blijft, en dat je niet in de taakbalk of in Alt+Tab ziet."),
-                new("Geen hoofdvenster", "De app is een icoon in de tray en vier kleine classes in C#, zonder packages van anderen."),
+                new("Eén zwart venster per scherm", "Hij legt over elk van de andere schermen een zwart venster dat bovenop blijft, en dat uit je taakbalk en je Alt+Tab wegblijft."),
+                new("Geen hoofdvenster", "De app is een icoon in de tray en een paar kleine classes in C#, zonder afhankelijk te zijn van packages van anderen."),
             ],
             PictureNote: null,
             Example: null),
@@ -482,8 +482,8 @@ public static class AppPages
             Logo: "musikeys.svg",
             GitHub: "https://github.com/RMWMStevens/MusiKeys",
             Release: "https://github.com/RMWMStevens/MusiKeys/releases/latest",
-            What: "Een pianotegelspel voor Android met bekende pianomuziek: tik op de vallende tegels in vier kolommen, op het ritme van het liedje. Jij speelt de melodie, de rest speelt vanzelf. Negen liedjes staan vanaf het begin open, en de rest verdien je door te spelen.",
-            Why: "Ik heb het voor mezelf en mijn vrienden gemaakt. Het is een eigen spel: de look, de nootpatronen en de manier waarop liedjes opengaan zijn zelf bedacht, dus er is niets overgenomen van een ander spel.",
+            What: "Een pianospel voor Android: tik op de vallende tegels op het ritme van bekende pianomuziek. Niks nieuws; het is hetzelfde idee als andere apps die je al kent, maar deze keer zonder alles waar je nooit om hebt gevraagd. Negen liedjes staan vanaf het begin open, en de rest verdien je alleen door te spelen.",
+            Why: "Ik heb het in eerste instantie voor mijn partner gemaakt, die er klaar mee was dat dit spel niet te spelen viel zonder steeds onderbroken of geërgerd te worden. MusiKeys is een eigen spel: de look, de nootpatronen en de manier waarop liedjes opengaan zijn zelf bedacht, dus er is niets overgenomen van een ander spel.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:
             [
@@ -508,9 +508,9 @@ public static class AppPages
             ],
             How:
             [
-                new("Helemaal geen permissies", "De app vraagt niks op je telefoon, en zijn build faalt zodra er een permissie bij komt, ook een die een library toevoegt."),
-                new("Kotlin en C++", "De menu's zijn Kotlin. Het geluid en de vallende tegels zijn C++: Oboe voor het geluid en OpenGL ES voor het tekenen, zodat een tik met zo min mogelijk vertraging klinkt."),
-                new("Je beste resultaten blijven bewaard", "De app bewaart je beste resultaat van elk liedje, en een nieuwe telefoon die je vanuit de oude instelt, neemt je resultaten en geopende liedjes mee."),
+                new("Helemaal geen permissies", "De app vraagt niks op je telefoon, en zijn build faalt zodra er een permissie bij komt (ook als die via een library meekomt)."),
+                new("Kotlin en C++", "De menu's zijn Kotlin, en het geluid en de vallende tegels zijn C++: [Oboe](https://github.com/google/oboe) voor het geluid en OpenGL ES voor het tekenen. Zo klinkt een tik met zo min mogelijk vertraging."),
+                new("Je beste resultaten blijven bewaard", "De app bewaart je beste resultaat van elk liedje, en een nieuwe telefoon die je vanuit de oude instelt, neemt je resultaten en vrijgespeelde liedjes mee."),
             ],
             PictureNote: null,
             Example: null),
@@ -521,12 +521,12 @@ public static class AppPages
             GitHub: "https://github.com/RMWMStevens/UndimOLED",
             Release: "https://github.com/RMWMStevens/UndimOLED/releases/latest",
             What: "Een kleine tray-app voor Windows, voor OLED-monitoren die zichzelf dimmen terwijl je werkt. Wordt het scherm donker, dan druk je op een sneltoets, en elke druk probeert een sterkere stap, van een klein grijs blokje tot een witte flits. Is de helderheid terug, dan geef je dat aan, en herhaalt hij die stap elke 2 minuten.",
-            Why: "Mijn OLED-monitor, een Philips Evnia 42M2N8900, wordt vanzelf donkerder als ik een tijdje in kleine vensters werk, en geen instelling in zijn menu houdt dat tegen. Een felle website openen bracht de helderheid terug, dus heb ik iets gemaakt dat dat voor me doet, maar dan veel minder zichtbaar. Ik heb het voor mijn eigen monitor gemaakt, dus op de jouwe is misschien een andere stap nodig, of werkt er geen een.",
+            Why: "Mijn eigen OLED-monitor, een Philips Evnia 42M2N8900, wordt vanzelf donkerder als ik een tijdje in kleine vensters werk, en geen instelling in het OSD houdt dat tegen. Een felle website openen bracht de helderheid terug, dus heb ik iets gemaakt dat dat voor me doet, maar dan veel minder zichtbaar. Ik heb het voor mijn eigen monitor gemaakt, dus op de jouwe is misschien een andere stap nodig, of werkt er geen enkele.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:
             [
                 new("Draait op", "Windows"),
-                new("Aan de slag", "Eén exe op GitHub, zonder installatie"),
+                new("Aan de slag", "Eén .exe op GitHub, zonder installatie"),
                 new("Internettoegang", "Geen"),
             ],
             Features:
@@ -538,10 +538,10 @@ public static class AppPages
             ],
             How:
             [
-                new("Games en films laat hij met rust", "Hij herhaalt de stap niet als een game, een video of een andere app het hele scherm vult, als het bureaublad voorop staat, op een vergrendelde pc, of na 5 minuten zonder muis of toetsenbord. Een game in een gewoon venster ziet eruit als elk ander programma, dus daar flitst hij wel. Hij gebruikt alleen het hoofdscherm."),
+                new("Games en films laat hij met rust", "Hij herhaalt de stap niet als een game, een video of een andere app het hele scherm vult, op een vergrendelde pc, of na 5 minuten zonder muis of toetsenbord. Een game in een gewoon venster ziet eruit als elk ander programma, dus daar flitst hij wel. Hij gebruikt alleen het hoofdscherm."),
                 new("Een fade zonder sprongen", "Elke witte flits fadet in en uit. Vaag wit heeft maar een paar helderheidsniveaus, dus elke pixel krijgt een net iets andere dekking. Bij 3% werden het op mijn scherm 103 kleine stappen in plaats van 14 grote."),
-                new("Geen trucjes", "Hij vraagt Windows welk venster voorop staat en wanneer je voor het laatst de muis of het toetsenbord gebruikte: geen driver, geen nagebootste invoer, en hij opent geen andere programma's. Het is C#, gecompileerd tot één exe van zo'n 1,2 MB."),
-                new("Inbranden is je eigen risico", "Je monitor dimt om zichzelf tegen inbranden te beschermen. Deze app werkt dat tegen zolang je de pc gebruikt, dus dat risico is voor jou."),
+                new("Geen trucjes", "Hij vraagt Windows welk venster voorop staat en wanneer je voor het laatst de muis of het toetsenbord gebruikte: geen driver, geen nagebootste invoer, en hij opent geen andere programma's. Het is C#, gecompileerd tot één .exe van zo'n 1,2 MB."),
+                new("Inbranden is je eigen risico", "Je monitor dimt om zichzelf tegen inbranden te beschermen. Deze app werkt dat tegen zolang je de pc gebruikt, dus dat risico is voor jou. *Gebruik dit alleen als je goed op je helderheid en stilstaande beelden let!*"),
             ],
             PictureNote: null,
             Example: null));

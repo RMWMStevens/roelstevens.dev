@@ -17,17 +17,17 @@
 }
 
 :root {
-    --bg: #10264f;
-    --panel: #1a3668;
-    --line: #35558f;
-    --text: #edf3fc;
-    --muted: #b0c0db;
-    --soft: #25457e;
-    --soft-hover: #2e5190;
-    --tile: #0f2348;
-    --console: #0b1a38;
-    --sky: linear-gradient(180deg, #10264f, #1c4080);
-    --water: #183a72;
+    --bg: #00103d;
+    --panel: #032259;
+    --line: #305cac;
+    --text: #f9ffff;
+    --muted: #caebff;
+    --soft: #103272;
+    --soft-hover: #1b4590;
+    --tile: #000d37;
+    --console: #000a2b;
+    --sky: linear-gradient(180deg, #00103d, #052d73);
+    --water: #012664;
     --accent: #ff7a59;
     --ripple: #ff5a40;
     --sunset-colours: #ffa24a, #ff7040 50%, #ff4d42;
@@ -88,6 +88,25 @@ p {
 
 a {
     color: var(--accent);
+}
+
+/* A link in a text keeps the colour of the text around it, with a thin orange line below it. */
+.credit {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+}
+
+.credit:hover {
+    text-decoration-thickness: 3px;
+}
+
+/* The line below the heading of the apps. */
+.lead {
+    margin-bottom: 1rem;
+    color: var(--muted);
 }
 
 :focus-visible {
@@ -374,37 +393,13 @@ dl {
         anchor-name: --apps;
     }
 
-    [popovertarget="hardware-menu"] {
-        anchor-name: --hardware;
-    }
-
     #apps-menu {
         position-anchor: --apps;
-    }
-
-    #hardware-menu {
-        position-anchor: --hardware;
     }
 
     .nav .menu {
         top: calc(anchor(bottom) + 0.5rem);
     }
-
-    /* The narrow list starts at its button: at the right edge it would not reach a button that
-       stands at the left. */
-    #hardware-menu {
-        right: auto;
-        left: clamp(var(--side), anchor(left), 100% - var(--side) - 22rem);
-    }
-}
-
-/* The hardware list has two items: narrower, and one below the other. */
-#hardware-menu {
-    width: min(22rem, 100% - 2 * var(--side));
-}
-
-#hardware-menu ul {
-    grid-template-columns: minmax(0, 1fr);
 }
 
 /* The nerd version draws copies of the header: a list must not open at one of their buttons. */
@@ -485,8 +480,7 @@ dl {
     color: var(--accent);
 }
 
-/* A browser without popovers cannot open the lists. The apps are on the home page too; the
-   hardware pages are then only at their own address. */
+/* A browser without popovers cannot open the list of the apps; the apps are on the home page too. */
 @supports not selector(:popover-open) {
     .nav .menu,
     .nav .opener {
@@ -494,20 +488,19 @@ dl {
     }
 }
 
-/* The water below the sky: four lines, with more space between them towards the bottom. */
+/* The water below the sky: three lines, with more space between them towards the bottom. */
 .water {
     display: block;
     position: relative;
-    height: 2.75rem;
+    height: 1.75rem;
     background:
         linear-gradient(var(--ripple), var(--ripple)) 0 0 / 100% 2px no-repeat,
         linear-gradient(var(--ripple), var(--ripple)) 0 8px / 100% 1px no-repeat,
         linear-gradient(var(--ripple), var(--ripple)) 0 19px / 100% 1px no-repeat,
-        linear-gradient(var(--ripple), var(--ripple)) 0 34px / 100% 1px no-repeat,
         var(--water);
 }
 
-/* The water closes the page too, with two red lines in place of the header's four. */
+/* The water closes the page too, with two red lines in place of the header's three. */
 .end {
     background:
         linear-gradient(var(--ripple), var(--ripple)) 0 0 / 100% 2px no-repeat,
@@ -788,8 +781,9 @@ a.app:focus-visible,
     color: var(--muted);
 }
 
-/* The first period of every list has the accent. */
-.timeline > li:first-child .period {
+/* The newest period has the accent: the first one, or the last on the hardware page, which runs from old to new. */
+.timeline:not(.with-photos) > li:first-child .period,
+.timeline.with-photos > li:last-child .period {
     color: var(--accent);
     font-weight: 600;
 }
@@ -1771,6 +1765,96 @@ main {
     }
 }
 
+/* The hardware page: a timeline with a photo beside the text, and the parts below both. */
+.with-photos > li {
+    grid-template-columns: 6.5rem minmax(0, 1fr) 17rem;
+    column-gap: 1.25rem;
+}
+
+.with-photos > li:not(:has(.photos)) > div {
+    grid-column: 2 / -1;
+}
+
+.photos {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+}
+
+.photos .picture img {
+    aspect-ratio: 3 / 2;
+    object-position: center;
+}
+
+/* Two photos stand next to each other below the text, so no empty space is left beside it. */
+@media (min-width: 40.01rem) {
+    .with-photos > li:has(.picture + .picture) > :is(div, .photos) {
+        grid-column: 2 / -1;
+    }
+
+    .photos:has(.picture + .picture) {
+        grid-template-columns: 1fr 1fr;
+        margin-top: 0.75rem;
+    }
+}
+
+/* The parts of a computer, in two columns. */
+.with-photos > li > .parts {
+    grid-column: 2 / -1;
+    margin-top: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-radius: 10px;
+    background: var(--tile);
+}
+
+.parts h4 {
+    margin: 0;
+    font: 600 1rem/1.4 var(--title-font);
+}
+
+.parts dl {
+    columns: 2;
+    column-gap: 2rem;
+    margin: 0.375rem 0 0;
+    font-size: 0.9375rem;
+}
+
+.parts dl div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.75rem;
+    padding-block: 0.1875rem;
+    break-inside: avoid;
+}
+
+.parts dt {
+    font-size: inherit;
+}
+
+.parts dd {
+    font-weight: 400;
+}
+
+@media (max-width: 40rem) {
+    .with-photos > li {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .with-photos > li > *,
+    .with-photos > li > .parts,
+    .with-photos > li:not(:has(.photos)) > div {
+        grid-column: 1;
+    }
+
+    .photos {
+        margin-top: 0.75rem;
+    }
+
+    .parts dl {
+        columns: 1;
+    }
+}
+
 /* The nerd version: the home page drawn in ASCII, behind three taps on the top bar. */
 
 /* What the first two taps break on the normal page: words in the nerd mono font (the script
@@ -1883,7 +1967,7 @@ main {
     overflow: hidden;
     background: var(--water);
     color: var(--ripple);
-    font: 400 0.75rem/2.75rem var(--mono);
+    font: 400 0.75rem/1.75rem var(--mono);
     text-align: center;
 }
 

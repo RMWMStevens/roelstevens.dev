@@ -39,6 +39,8 @@ Source: the design of the Dutch version, with Roel's answers. Date: 2026-12-26. 
 
 The hardware pages also have Dutch words, `/nl/hardware/geschiedenis` and `/nl/hardware/efficientie`: the autopilot's choice (2026-12-27), not a decision of Roel's.
 
+**Replaced by** [record 13 of the AI page and principles page](20261225-ai-and-principles.md#13-which-addresses-do-the-renamed-pages-get) (2026-12-28): `/nl/ethos` and `/nl/hardware`.
+
 ## 4. Which screenshots do the Dutch app pages show?
 
 **Decision:** Dutch ones for NetWorth, the only app there with Dutch screens; English ones for the rest (Roel, 2026-12-26).

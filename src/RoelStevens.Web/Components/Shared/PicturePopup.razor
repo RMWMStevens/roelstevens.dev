@@ -1,0 +1,51 @@
+@* A picture shown large, which a small picture's button opens: the browser opens and closes it, and
+   pictures.js adds the arrow keys, a swipe and the arrow buttons to go through the pictures of a row. *@
+<div id="@Id" class="whole" popover role="dialog" aria-label="@Title: @Picture.Alt" data-row="@Row">
+    <div class="frame">
+        <div class="whole-bar">
+            @Title
+            @if (Size > 1)
+            {
+                <span class="count">@string.Format(CultureInfo.InvariantCulture, Text.OfTotal, Position, Size)</span>
+            }
+            <button type="button" popovertarget="@Id" popovertargetaction="hide" aria-label="@Text.Close" autofocus><Icon Name="IconName.Close" /></button>
+        </div>
+        <img class="@Picture.Shape" src="@Source" alt="@Picture.Alt" width="@Picture.Width" height="@Picture.Height" loading="lazy" />
+    </div>
+    @if (Size > 1)
+    {
+        <button type="button" class="step previous" aria-label="@Text.PreviousPicture" hidden><Icon Name="IconName.Back" /></button>
+        <button type="button" class="step next" aria-label="@Text.NextPicture" hidden><Icon Name="IconName.Forward" /></button>
+    }
+</div>
+
+@code {
+    [CascadingParameter]
+    private Language Language { get; set; }
+
+    private Texts Text => Texts.For(Language);
+
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public AppPicture Picture { get; set; } = null!;
+
+    /// <summary>The fingerprinted address of the picture's file.</summary>
+    [Parameter, EditorRequired]
+    public string Source { get; set; } = string.Empty;
+
+    /// <summary>The pictures with the same key are gone through together.</summary>
+    [Parameter, EditorRequired]
+    public string Row { get; set; } = string.Empty;
+
+    /// <summary>The place of the picture in its row, from 1.</summary>
+    [Parameter, EditorRequired]
+    public int Position { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Size { get; set; }
+}

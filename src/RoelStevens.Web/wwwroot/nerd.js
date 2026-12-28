@@ -29,20 +29,20 @@ const noise = '#%@$&*/\\=+<>?!01';
 // that each one stands in its place. `last` is one word after `words`, in bold.
 const swapsEnglish = [
     { tap: 1, where: '.hint', real: "don't tap me", words: "don't tap me", last: 'twice' },
-    { tap: 1, where: '.intro p', real: 'opinions about laptops', words: 'opinions about you' },
+    { tap: 1, where: '.intro p', real: 'the tech guy', words: 'the patient guy' },
     { tap: 1, where: '.intro p', real: 'optimising', words: 'dismantling' },
     { tap: 2, where: '.hint', real: "don't tap me", words: "don't tap me", last: 'again', red: true },
     { tap: 2, where: '.role', real: 'Software Engineer', words: 'I Warned You', red: true },
-    { tap: 2, where: '.intro p', real: 'and I like it fast', words: 'and I am a little upset with you right now', red: true },
+    { tap: 2, where: '.intro p', real: 'in performance and efficiency', words: "in people who can't read", red: true },
     { tap: 2, where: '.intro p', real: 'Claude Code and Vibe write most of the code', words: 'Claude has stopped answering me', red: true },
 ];
 const swapsDutch = [
     { tap: 1, where: '.hint', real: 'klik niet hier!', words: 'klik niet', last: 'twee keer!' },
-    { tap: 1, where: '.intro p', real: 'een mening over laptops', words: 'een mening over jou' },
+    { tap: 1, where: '.intro p', real: 'de computerman', words: 'de geduldige man' },
     { tap: 1, where: '.intro p', real: 'optimaliseren', words: 'slopen' },
     { tap: 2, where: '.hint', real: 'klik niet hier!', words: 'klik niet', last: 'nog een keer!', red: true },
     { tap: 2, where: '.role', real: 'Software Engineer', words: 'Ik Had Je Gewaarschuwd', red: true },
-    { tap: 2, where: '.intro p', real: 'en die moeten vooral snel zijn', words: 'en ik ben nu best een beetje boos op je', red: true },
+    { tap: 2, where: '.intro p', real: 'in performance en efficiëntie', words: 'in mensen die niet kunnen lezen', red: true },
     { tap: 2, where: '.intro p', real: 'Claude Code en Vibe schrijven de meeste code', words: 'Claude geeft me geen antwoord meer', red: true },
 ];
 const swaps = dutch ? swapsDutch : swapsEnglish;
@@ -669,6 +669,9 @@ function headerLines(cols) {
 }
 
 const sectionLines = {
+    '.lead'([lead], cols) {
+        return [...paragraph(plain(lead.textContent), Math.min(cols, 80)), []];
+    },
     '.app'(apps, cols) {
         // At most three boxes next to each other, as on the page: with more, a box gets too narrow to read.
         // From 100 columns a box has the 32 characters that the longest name needs.

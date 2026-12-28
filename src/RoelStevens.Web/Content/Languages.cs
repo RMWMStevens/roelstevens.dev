@@ -23,11 +23,7 @@ public static class Languages
 
     public static Language OfPath(PathString path) => IsDutchPath(path) ? Language.Dutch : Language.English;
 
-    /// <summary>
-    /// The address of a page in a language, from its English address. The principles page and the
-    /// hardware pages read better in Dutch with their own words; the other addresses are just
-    /// <c>/nl</c> in front.
-    /// </summary>
+    /// <summary>The address of a page in a language, from its English address.</summary>
     public static string PathIn(Language language, string englishPath)
     {
         if (language == Language.English)
@@ -36,9 +32,6 @@ public static class Languages
         return englishPath switch
         {
             "/" => DutchPrefix,
-            "/principles" => DutchPrefix + "/principes",
-            HardwarePaths.History => DutchPrefix + "/hardware/geschiedenis",
-            HardwarePaths.Efficiency => DutchPrefix + "/hardware/efficientie",
             _ when englishPath.StartsWith("/#", StringComparison.Ordinal) => DutchPrefix + englishPath[1..],
             _ => DutchPrefix + englishPath,
         };

@@ -42,3 +42,14 @@ Source: the base of the site; only Roel's decisions are here, from the autopilot
 - Run the built-in once, switched on for that run only (the advice): a second check, against Roel's choice to have it off.
 
 **Why:** Roel only wants their own commands and skills run, and switched the built-in ones off on purpose. **Undo:** easy, one line in `CLAUDE.md`.
+
+## 5. The new texts tell more than the rules on personal data list. What gives way?
+
+**Decision:** the rules widen and the texts stay: Roel's age in a story, family and a partner without names, and Roel's computers and home servers, never how much the home servers store or how many drives they have (chosen by Roel, 2026-12-28; also the advice).
+
+**Alternatives**
+- **Widen the rules, keep the texts (chosen, the advice):** the rules match what the site shows.
+- Keep the texts, leave the rules: the site and the rules disagree.
+- Take those mentions out: Roel's own words change.
+
+**Why:** no reason given. **Undo:** easy for the rules; what is once public stays seen.

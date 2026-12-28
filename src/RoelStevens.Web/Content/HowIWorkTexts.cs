@@ -6,7 +6,7 @@ namespace RoelStevens.Web.Content;
 /// </summary>
 public sealed record HowIWorkTexts(
     StoryPage Ai,
-    StoryPage Principles,
+    StoryPage Ethos,
     string AiStepsHeading,
     string NeverHeading,
     string NeverNote,
@@ -31,5 +31,5 @@ public sealed record HowIWorkTexts(
     public IReadOnlyList<TitledText> Never => [Never1, Never2, Never3, Never4];
 
     /// <summary>The pages, in the order of their rows on the home page.</summary>
-    public IReadOnlyList<StoryPage> All => [Ai, Principles];
+    public IReadOnlyList<StoryPage> All => [Ai, Ethos];
 }

@@ -29,5 +29,5 @@ public sealed record AppPage(
 {
     public string Path => "/" + Slug;
 
-    public string Summary => FirstSentence.Of(What);
+    public string Summary => FirstSentence.Of(TextMarkup.Plain(What));
 }

@@ -1,6 +1,6 @@
 # roelstevens.dev
 
-Roel's portfolio site on his own VPS. Its main job is hosting the APIs of small side projects at `https://roelstevens.dev/{slug}/api`. The site itself is plain: Blazor static server-side rendering, one style sheet, and scripts of its own only: `wwwroot/menu.js` on every page (closes the list of the bar), `wwwroot/nerd.js` on the home page (the nerd version) and `wwwroot/pictures.js` on the app pages (the arrow keys through the pictures); no inline JavaScript anywhere.
+Roel's portfolio site on his own VPS. Its main job is hosting the APIs of small side projects at `https://roelstevens.dev/{slug}/api`. The site itself is plain: Blazor static server-side rendering, one style sheet, and scripts of its own only: `wwwroot/menu.js` on every page (closes the list of the bar), `wwwroot/nerd.js` on the home page (the nerd version) and `wwwroot/pictures.js` on the app pages and the hardware page (the arrow keys through the pictures); no inline JavaScript anywhere.
 
 **Security comes first.** The site is public and runs on a server Roel owns. When security and convenience conflict, security wins, and you ask Roel before you trade any of it away.
 
@@ -9,7 +9,7 @@ This file holds only what is special to this repo. The general way of working co
 ## Layout
 
 ```
-src/RoelStevens.Web/                    host: pages (Components/), API hosting (Hosting/), auth and headers (Security/), site text (Content/Texts.cs, Content/Profile.cs, Content/AppPages.cs, Content/HowIWork.cs, each in English and Dutch)
+src/RoelStevens.Web/                    host: pages (Components/), API hosting (Hosting/), auth and headers (Security/), site text (Content/Texts.cs, Content/Profile.cs, Content/AppPages.cs, Content/HowIWork.cs, Content/HardwareStory.cs, each in English and Dutch; a text may hold `[label](address)` links and `*emphasis*`)
 src/RoelStevens.Projects.Abstractions/  IProjectModule + ProjectInfo: the contract every project implements
 src/Projects/RoelStevens.Projects.*/    one class library per project; Hello is the sample
 tests/RoelStevens.Web.Tests/            xUnit v3 integration tests (WebApplicationFactory)
@@ -37,7 +37,7 @@ The SDK version is fixed in `global.json`. CI runs the tests only while the repo
 `/new-project <Name> <slug> "<description>"` does these steps:
 
 1. `dotnet new classlib -o src/Projects/RoelStevens.Projects.<Name>`, `dotnet sln RoelStevens.slnx add ...`, and a reference from `src/RoelStevens.Web`. Remove `TargetFramework`, `Nullable` and `ImplicitUsings` from the new csproj; the `Directory.Build.props` files set them and add the ASP.NET Core and Abstractions references.
-2. Implement `IProjectModule`, with Hello as the example. The slug is lowercase letters, digits and single hyphens, and not reserved (`ai`, `api`, `error`, `health`, `nl`, `not-found`, `openapi`, `principles`).
+2. Implement `IProjectModule`, with Hello as the example. The slug is lowercase letters, digits and single hyphens, and not reserved (`ai`, `api`, `error`, `ethos`, `hardware`, `health`, `nl`, `not-found`, `openapi`, `principles`).
 3. Add one line to `builder.AddProjects(...)` in `Program.cs`.
 4. Add tests in `tests/RoelStevens.Web.Tests/Projects/<Name>/`. Every public endpoint must also be added to `ApprovedPublicEndpoints` in `SecurityTests.cs`.
 
@@ -58,8 +58,8 @@ How the host treats each project:
 - **Never connect to the VPS or production.** No `ssh`, `scp`, `sftp`, `rsync` or remoting; the hook blocks them. When something must happen on the server, give Roel the exact commands and let Roel run them.
 - **No secrets in the repo, and never read secret files.** Production secrets live only in `/etc/roelstevens-dev/app.env` on the VPS and in the GitHub `production` environment.
 - **Never weaken a security control to make something work.**
-- **Ask before adding a NuGet package, a GitHub Action or any further JavaScript** (every page has `menu.js`, the home page also `nerd.js`, the app pages also `pictures.js`), and before any change to `.github/workflows/`.
-- **Never put personal data on the site** beyond Roel's name, photo, work history, education, hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn and info@roelstevens.dev. Never a street address, phone number, date of birth, another e-mail address or references.
+- **Ask before adding a NuGet package, a GitHub Action or any further JavaScript** (every page has `menu.js`, the home page also `nerd.js`, the app pages and the hardware page also `pictures.js`), and before any change to `.github/workflows/`.
+- **Never put personal data on the site** beyond Roel's name, photo, work history, education, hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn, info@roelstevens.dev, Roel's age in a story, family and a partner without names, and Roel's computers and home servers (never how much the home servers store or how many drives they have). Never a street address, phone number, date of birth, another e-mail address or references.
 - For a change to endpoints, auth, `deploy/`, `.github/` or `.claude/`, a fresh subagent also does a security pass on it. Do not run the built-in `/security-review`.
 
 Code, comments, commits, PRs and docs are English. The site text is English and Dutch: a changed text changes in both languages, in `Content/Texts.cs`, in the content records and in `wwwroot/nerd.js`.

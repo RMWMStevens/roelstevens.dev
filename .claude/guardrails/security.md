@@ -22,7 +22,7 @@ This site is public and runs on a server Roel owns. When security and convenienc
 
 ## Server and browser
 
-11. `SecurityHeadersMiddleware` sets a strict CSP, `nosniff`, `no-referrer`, frame blocking and HSTS. Every page runs a script of the site's own (`menu.js`, which closes the list of the bar), the home page also `nerd.js` (the nerd version) and the app pages also `pictures.js` (the arrow keys through the pictures), so every page's CSP allows scripts from the site itself (`script-src 'self'`). Inline scripts and scripts from elsewhere stay blocked, and no page has inline styles or scripts.
+11. `SecurityHeadersMiddleware` sets a strict CSP, `nosniff`, `no-referrer`, frame blocking and HSTS. Every page runs a script of the site's own (`menu.js`, which closes the list of the bar), the home page also `nerd.js` (the nerd version) and the app pages and the hardware page also `pictures.js` (the arrow keys through the pictures), so every page's CSP allows scripts from the site itself (`script-src 'self'`). Inline scripts and scripts from elsewhere stay blocked, and no page has inline styles or scripts.
 12. On the server Kestrel listens only on the socket `/run/roelstevens-dev/app.sock`, which only the app's user and its group (Apache) can use; never on a port, which another user on the server could take. It hides its `Server` header. A request body is at most 1 MiB unless an endpoint raises its own limit; a higher limit also needs the Apache file (`deploy/roelstevens-dev-ssl.conf`) changed and installed on the server. Apache lets only Cloudflare in.
 13. Invalid security config stops the app from starting.
 14. Every project runs in one process: no blocked threads, no unbounded memory, no background work without a limit.
@@ -39,5 +39,5 @@ This site is public and runs on a server Roel owns. When security and convenienc
 ## Privacy
 
 21. The site sets no cookies and has no tracking or analytics. Adding one, or any third-party script, needs Roel's OK and a way to ask consent.
-22. Personal data on the site is only Roel's name, photo, work history, education, hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn and info@roelstevens.dev. Never a street address, phone number, date of birth, another e-mail address or references.
+22. Personal data on the site is only Roel's name, photo, work history, education, hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn, info@roelstevens.dev, Roel's age in a story, family and a partner without names, and Roel's computers and home servers (never how much the home servers store or how many drives they have). Never a street address, phone number, date of birth, another e-mail address or references.
 23. Data a project stores about people has a set retention time and a cleanup job.

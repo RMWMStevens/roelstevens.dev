@@ -61,13 +61,13 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
     {
         var app = App(slug);
 
-        var html = WebUtility.HtmlDecode(await GetHtmlAsync(app.Path));
+        var html = PageText.Unmarked(WebUtility.HtmlDecode(await GetHtmlAsync(app.Path)));
 
         var texts = new[] { app.What, app.Why, app.PictureNote, app.Example?.Caption, app.Example?.Command }
             .Concat(app.Facts.Concat(app.How).SelectMany(item => new[] { item.Title, item.Text }))
             .Concat(app.Features.SelectMany(feature => new[] { feature.Title, feature.Text }))
             .OfType<string>();
-        Assert.All(texts, text => Assert.Contains(text, html, StringComparison.Ordinal));
+        Assert.All(texts, text => Assert.Contains(TextMarkup.Plain(text), html, StringComparison.Ordinal));
         Assert.Contains($"href=\"{app.GitHub}\" target=\"_blank\"", html, StringComparison.Ordinal);
         if (app.Release is not null)
         {
@@ -108,7 +108,7 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         Assert.Contains($"<title>{app.Name} · {Profile.Name}</title>", html, StringComparison.Ordinal);
         var description = Assert.Single(Regex.Matches(html, "<meta name=\"description\" content=\"(?<text>[^\"]*)\"")).Groups["text"].Value;
         Assert.Equal(app.Summary, description);
-        Assert.StartsWith(description, app.What, StringComparison.Ordinal);
+        Assert.StartsWith(description, TextMarkup.Plain(app.What), StringComparison.Ordinal);
         Assert.EndsWith(".", description, StringComparison.Ordinal);
         Assert.DoesNotContain(". ", description, StringComparison.Ordinal);
     }
@@ -230,7 +230,7 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
     }
 
     // Every picture of both languages, each file once: every app but NetWorth shares its
-    // pictures between the languages.
+    // pictures between the languages. The photos of the hardware page follow the same rules.
     [Fact]
     public async Task Pictures_AreSmallWithoutMetadata_AndHaveTheStatedSize()
     {
@@ -239,7 +239,12 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         var pictures = AppPages.For(Language.English).All.Concat(AppPages.For(Language.Dutch).All)
             .SelectMany(app => app.Features.SelectMany(feature => feature.Pictures)
                 .Select(picture => (File: $"{app.Slug}/{picture.File}", picture.Width, picture.Height)))
-            .Distinct();
+            .Concat(HardwareStory.For(Language.English).Timelines.SelectMany(timeline => timeline.Entries)
+                .SelectMany(entry => entry.Photos)
+                .Select(photo => (File: $"hardware/{photo.File}", photo.Width, photo.Height)))
+            .Distinct()
+            .ToList();
+        Assert.Equal(10, pictures.Count(picture => picture.File.StartsWith("hardware/", StringComparison.Ordinal)));
 
         foreach (var (file, width, height) in pictures)
         {
@@ -271,14 +276,14 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         var app = AppPages.For(Language.Dutch).All.Single(page => page.Slug == slug);
         var texts = Texts.For(Language.Dutch);
 
-        var html = WebUtility.HtmlDecode(await GetHtmlAsync(Languages.PathIn(Language.Dutch, app.Path)));
+        var html = PageText.Unmarked(WebUtility.HtmlDecode(await GetHtmlAsync(Languages.PathIn(Language.Dutch, app.Path))));
 
         var all = new[] { app.What, app.Why, app.WhyHeading, app.PictureNote, app.Example?.Caption, app.Example?.Command }
             .Concat(app.Facts.Concat(app.How).SelectMany(item => new[] { item.Title, item.Text }))
             .Concat(app.Features.SelectMany(feature => new[] { feature.Title, feature.Text }
                 .Concat(feature.Pictures.Select(picture => picture.Alt))))
             .OfType<string>();
-        Assert.All(all, text => Assert.Contains(text, html, StringComparison.Ordinal));
+        Assert.All(all, text => Assert.Contains(TextMarkup.Plain(text), html, StringComparison.Ordinal));
         Assert.Contains($"<h2>{texts.WhatItIs}</h2>", html, StringComparison.Ordinal);
         Assert.Contains($"<h2>{texts.WhatItDoes}</h2>", html, StringComparison.Ordinal);
         Assert.Contains($"<h2>{texts.HowItWorks}</h2>", html, StringComparison.Ordinal);
