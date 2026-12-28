@@ -63,12 +63,12 @@ Source: the "Hardware" list in the bar and its two pages (2026-12-27); only Roel
 
 **Replaces** [record 3](#3-what-will-the-history-page-be-about).
 
-## 6. Which year is marked in a timeline?
+## 6. Is the page with all parts right?
 
-**Decision:** the latest one is orange, also with all parts shown (Roel, 2026-12-28).
+**Decision:** yes, with the latest year in orange (Roel, 2026-12-28).
 
 **Alternatives**
-- **The latest (chosen):** the eye goes to what he uses now.
+- **All parts, the latest year marked (chosen):** the eye goes to what he uses now.
 - Fewer parts per computer: a shorter page, with fewer technical details.
 
 **Why:** "otherwise the emphasis is on the oldest date". **Undo:** easy.

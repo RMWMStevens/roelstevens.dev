@@ -5,10 +5,8 @@ namespace RoelStevens.Web.Content;
 /// a changed text changes in both languages.
 /// </summary>
 /// <remarks>
-/// Only publish what is meant to be public: Roel's name, photo, work history, education,
-/// hobbies without club or place names, home town (Drempt, Gelderland), GitHub, LinkedIn
-/// and info@roelstevens.dev. Never a street address, phone number, date of birth,
-/// another e-mail address or references.
+/// Only publish what is meant to be public: the personal data that the hard rules in
+/// <c>CLAUDE.md</c> list.
 /// </remarks>
 public static class Profile
 {
