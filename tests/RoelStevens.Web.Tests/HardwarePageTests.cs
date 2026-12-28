@@ -80,7 +80,7 @@ public sealed class HardwarePageTests(SiteFactory factory) : IClassFixture<SiteF
             .Concat(story.Now.Select(fact => fact.Text));
 
         // "4 TB", "4TB", "four drives" and "two external drives"; the memory of a computer is in GB.
-        Assert.All(said, text => Assert.DoesNotMatch("\\d\\s?TB\\b|terabyte|\\b(\\d+|two|three|four|five|six|twee|drie|vier|vijf|zes) ((external|internal|hard|externe|interne|harde) ){0,2}(drives|disks|bays|SSDs|schijven|ssd's)\\b", text));
+        Assert.All(said, text => Assert.DoesNotMatch("(?i)\\d\\s?TB\\b|terabyte|\\b(\\d+|two|three|four|five|six|twee|drie|vier|vijf|zes) ((external|internal|hard|externe|interne|harde) ){0,2}(drives|disks|bays|SSDs|schijven|ssd's)\\b", text));
     }
 
     private static List<AppPicture> Photos(Language language) =>
