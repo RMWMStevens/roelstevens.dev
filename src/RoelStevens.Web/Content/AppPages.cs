@@ -136,7 +136,7 @@ public static class AppPages
                     [new("dry-run.webp", "A dry run that lists what the script would change", 1500, 1119)]),
             ],
             Example: new(
-                "A dry run from PowerShell:",
+                "This is a dry run, from PowerShell.",
                 "& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -WhatIf"),
             How:
             [
@@ -403,7 +403,7 @@ public static class AppPages
                     [new("dry-run.webp", "Een dry run die opsomt wat het script zou veranderen", 1500, 1119)]),
             ],
             Example: new(
-                "Een dry run vanuit PowerShell:",
+                "Dit is een dry run, vanuit PowerShell.",
                 "& ([scriptblock]::Create((irm https://rapps.dev/run-wia))) -WhatIf"),
             How:
             [
