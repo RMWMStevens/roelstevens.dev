@@ -84,8 +84,11 @@
                     <li><a href="@GitHub" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" /><span class="label">@Text.GitHubLabel</span></a></li>
                     @if (App?.Release is { } release)
                     {
-                        // GitHub's own mark stands on every link to GitHub, also this one. Its words stay on
-                        // every width (no "label" class), or the two buttons would look the same on a phone.
+                        // GitHub's own mark stands on every link to GitHub, except the linked words of a
+                        // title (class "credit") and the hidden words link the nerd version reads (class
+                        // "words"): those keep the orange line of the links in the texts, and the button
+                        // next to them has the mark. This button's words stay on every width (no "label"
+                        // class), or the two buttons would look the same on a phone.
                         <li><a class="release" href="@release" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" /><span>@Text.GetTheApp</span></a></li>
                     }
                 </ul>
