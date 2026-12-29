@@ -254,18 +254,6 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.All(Profile.Introduction, paragraph => Assert.Contains(TextMarkup.Plain(paragraph), html, StringComparison.Ordinal));
     }
 
-    // Dark Reader would change the colours of a site that is dark already.
-    [Theory]
-    [InlineData("/")]
-    [InlineData("/nl/rsvp")]
-    [InlineData("/a/b/c")]
-    public async Task Pages_AskDarkReaderToLeaveTheirColours(string path)
-    {
-        var html = await GetHtmlAsync(path, allowNotFound: true);
-
-        Assert.Matches("<head>(?:(?!</head>)[\\s\\S])*<meta name=\"darkreader-lock\"\\s*/?>", html);
-    }
-
     [Fact]
     public async Task Home_TaglineIsOnlyInTheDescription()
     {

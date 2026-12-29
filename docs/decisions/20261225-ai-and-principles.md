@@ -152,3 +152,11 @@ No other options were weighed: Roel's wish.
 **Why:** no shared link breaks. **Undo:** hard once links are shared.
 
 **Replaces** [record 4](#4-which-addresses-do-the-pages-get), for `/principles`, and [record 3 of the Dutch page](20261226-dutch-version.md#3-which-addresses-do-the-dutch-pages-get), for the three Dutch addresses.
+
+## 14. What is his autopilot called on the site?
+
+**Decision:** `RS Autopilot`, in English and in Dutch (Roel, 2026-12-29).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** "If the site names his autopilot, call it RS Autopilot." **Undo:** easy, two sentences in `HowIWork.cs`.

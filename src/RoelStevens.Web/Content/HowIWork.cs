@@ -14,7 +14,7 @@ public static class HowIWork
             Path: "/ai",
             Icon: IconName.Chip,
             Title: "How I build with (RS.)AI",
-            Description: "I set up an Autopilot as orchestration: I describe, design, decide, and then it automates. Claude Code and Vibe write most of the code, do the first rounds of testing, and check if the build matches the designs. There's built-in self-improvement, automatic maintenance, and security patching.",
+            Description: "I set up RS Autopilot as orchestration: I describe, design, decide, and then it automates. Claude Code and Vibe write most of the code, do the first rounds of testing, and check if the build matches the designs. There's built-in self-improvement, automatic maintenance, and security patching.",
             About:
             [
                 new("What it is", "RSipe, RSVP, NetWorth and this site are built with two AI coding tools: [Claude Code](https://claude.com/product/claude-code) from Anthropic and [Vibe](https://mistral.ai/products/vibe/) from Mistral. They write most of the code. I designed a [pipeline]{A fixed chain of steps that runs one after the other.} around them that takes an idea all the way to a working app, and most of its steps run without me sitting next to them."),
@@ -92,7 +92,7 @@ public static class HowIWork
             Path: "/ai",
             Icon: IconName.Chip,
             Title: "Hoe ik bouw met (RS.)AI",
-            Description: "Ik heb een Autopilot opgezet die alles aanstuurt: ik beschrijf, ontwerp en beslis, en daarna gaat het automatisch. Claude Code en Vibe schrijven de meeste code, doen de eerste testrondes en controleren of het resultaat klopt met de ontwerpen. Zelfverbetering, automatisch onderhoud en beveiligingsupdates zitten er ook in.",
+            Description: "Ik heb RS Autopilot opgezet die alles aanstuurt: ik beschrijf, ontwerp en beslis, en daarna gaat het automatisch. Claude Code en Vibe schrijven de meeste code, doen de eerste testrondes en controleren of het resultaat klopt met de ontwerpen. Zelfverbetering, automatisch onderhoud en beveiligingsupdates zitten er ook in.",
             About:
             [
                 new("Wat het is", "RSipe, RSVP, NetWorth en deze site zijn gebouwd met twee AI-tools: [Claude Code](https://claude.com/product/claude-code) van Anthropic en [Vibe](https://mistral.ai/products/vibe/) van Mistral. Die schrijven de meeste code. Daaromheen heb ik een [pipeline]{Een vaste reeks stappen die na elkaar worden uitgevoerd.} ontworpen die een idee helemaal tot een werkende app brengt, en bij de meeste stappen hoef ik er niet naast te zitten."),
