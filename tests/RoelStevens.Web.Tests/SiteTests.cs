@@ -50,12 +50,13 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(terms.Distinct(), terms);
     }
 
-    // A plain "-" where a text had an en dash: no page may hold one.
+    // The site writes a plain "-", never an en dash, so the page and the nerd version show the same sign.
+    // Decoded first: Blazor sends a non-ASCII character as an entity (&#x2013;), not as the character.
     [Theory]
     [MemberData(nameof(TextPaths))]
     public async Task Page_HoldsNoEnDash(string path)
     {
-        var html = await GetHtmlAsync(path);
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(path));
 
         Assert.DoesNotContain("–", html, StringComparison.Ordinal);
     }
