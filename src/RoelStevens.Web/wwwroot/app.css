@@ -2182,7 +2182,8 @@ main {
    the screen. The negative margin takes no room, so the drawing starts at the top. */
 .nerd .close {
     position: sticky;
-    z-index: 2;
+    /* Above the popup of an open term. */
+    z-index: 3;
     top: 0.5rem;
     display: flex;
     align-items: center;
@@ -2307,6 +2308,11 @@ main {
 .nerd .term {
     position: absolute;
     z-index: 1;
+}
+
+/* The open term rises above the others, so a later term does not draw over its popup. */
+.nerd .term:is(:hover, :focus-within) {
+    z-index: 2;
 }
 
 .nerd .term [role="button"] {
