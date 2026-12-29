@@ -61,6 +61,32 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
         Assert.Equal(description, meta.Groups["text"].Value);
     }
 
+    // The title bar of the AI page: the GitHub button of an app page opens the repo, and the words
+    // (RS.)AI in the title are a link to it, with the orange line of the links in the texts. The
+    // address of the mark in the title and of the repo agree.
+    [Theory]
+    [InlineData("/ai", Language.English)]
+    [InlineData("/nl/ai", Language.Dutch)]
+    public async Task AiPage_LinksItsTitleAndButtonToTheRepo(string path, Language language)
+    {
+        var page = HowIWork.For(language).Ai;
+        var repo = page.Repo!;
+        var words = TextMarkup.Parse(page.Title).First(part => part.Link is not null);
+        Assert.Equal(repo.Url, words.Link);
+        var html = await GetHtmlAsync(path);
+
+        var title = Regex.Match(html, "<h1>(?<title>.*?)</h1>", RegexOptions.Singleline);
+        Assert.True(title.Success, "The page has a title.");
+        Assert.Contains($"<a class=\"credit\" href=\"{repo.Url}\" target=\"_blank\" rel=\"noopener noreferrer\" aria-describedby=\"new-tab\">{words.Text}</a>", title.Groups["title"].Value, StringComparison.Ordinal);
+        Assert.Contains(TextMarkup.Plain(page.Title), PageText.Unmarked(title.Value), StringComparison.Ordinal);
+
+        var buttons = Regex.Match(html, "<div class=\"title\">.*?<ul class=\"links\">(?<links>.*?)</ul>", RegexOptions.Singleline);
+        Assert.True(buttons.Success, "The title has the button list.");
+        Assert.Contains($"<a href=\"{repo.Url}\" target=\"_blank\" rel=\"noopener noreferrer\" aria-describedby=\"new-tab\">", buttons.Groups["links"].Value, StringComparison.Ordinal);
+        Assert.Contains("M10.226", buttons.Groups["links"].Value, StringComparison.Ordinal);
+        Assert.Contains($"<span class=\"label\">{Texts.For(language).GitHubLabel}</span>", buttons.Groups["links"].Value, StringComparison.Ordinal);
+    }
+
     // What the page says about merging by itself is never read without what it is like at work.
     [Fact]
     public async Task AiPage_SaysRightAfterTheStepsThatItIsOnlyForHisOwnProjects()
