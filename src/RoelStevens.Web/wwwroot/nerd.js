@@ -1063,14 +1063,14 @@ function openNerdVersion() {
         let cols = fit(), lines = pageLines(cols);
         const add = (text, className) => { const span = element('span', className, null, text); cursor.before(span); return span; };
         let row = 0, budget = 0, speed = 14, last = 0;
-        // The boxes stand next to each other in the same lines, so a link lies over its part of the drawing.
+        // The boxes stand next to each other in the same lines, so a link or term lies over its part of the drawing.
         const layer = element('div', 'links-over', dialog);
-        // One <a> per link of the page, kept across redraws, so a resize does not throw the focus away.
+        // One overlay per link or term of the page, kept across redraws, so a resize does not throw the focus away.
         const linkElements = new Map(), termElements = new Map();
         // Tab follows the order of the page: an overlay goes in before the first one whose source stands
         // after its own. No overlay moves, so the focus stays.
         const insertInPageOrder = (made, source) => layer.insertBefore(made, [...layer.children].find(other => source.compareDocumentPosition(other.source) & Node.DOCUMENT_POSITION_FOLLOWING) ?? null);
-        const placeLinks = () => {
+        const placeOverlays = () => {
             const areas = new Map(), termAreas = new Map(), letter = letterWidth(screen), style = getComputedStyle(screen), high = parseFloat(style.lineHeight);
             // Only the rows drawn so far: a link or term never lies over text that is not there yet.
             lines.slice(0, row).forEach((line, lineRow) => {
@@ -1142,7 +1142,7 @@ function openNerdVersion() {
                 popup.style.width = `${popupWidth}px`;
             }
         };
-        // A resize redraws only when the number of columns changed, and always places the links.
+        // A resize redraws only when the number of columns changed, and always places the links and terms.
         dialog.redraw = () => {
             screen.style.fontSize = '';
             const now = fit();
@@ -1161,7 +1161,7 @@ function openNerdVersion() {
                 // The whole drawing stands now, also when a resize interrupted it.
                 row = lines.length;
             }
-            placeLinks();
+            placeOverlays();
         };
         addEventListener('resize', dialog.redraw);
         // The logo and the name take about 1.6 seconds, the rest goes faster and faster.
