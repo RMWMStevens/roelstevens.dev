@@ -50,6 +50,16 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(terms.Distinct(), terms);
     }
 
+    // A plain "-" where a text had an en dash: no page may hold one.
+    [Theory]
+    [MemberData(nameof(TextPaths))]
+    public async Task Page_HoldsNoEnDash(string path)
+    {
+        var html = await GetHtmlAsync(path);
+
+        Assert.DoesNotContain("–", html, StringComparison.Ordinal);
+    }
+
     // The deploy job reads the commit from the end of this line.
     [Fact]
     public async Task Health_ReturnsHealthyWithVersionAndCommit()

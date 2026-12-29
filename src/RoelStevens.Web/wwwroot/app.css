@@ -2301,6 +2301,30 @@ main {
     border-radius: 0;
 }
 
+/* A term lies over its word in the drawing, with the same dotted line as on the page; a mouseover,
+   the focus or a tap shows what it means. The script sets the place and the width of the popup,
+   below the word and inside the drawing. */
+.nerd .term {
+    position: absolute;
+    z-index: 1;
+}
+
+.nerd .term [role="button"] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: transparent;
+}
+
+.nerd .term [role="tooltip"] {
+    top: 100%;
+    right: auto;
+    margin-top: 0.25rem;
+    border-color: var(--edge);
+    background: #000;
+    color: var(--ink);
+}
+
 .strong {
     color: var(--strong);
 }

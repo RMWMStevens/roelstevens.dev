@@ -157,7 +157,7 @@ public static class AppPages
             [
                 new("Runs in", "The browser"),
                 new("Code", "On GitHub"),
-                new("Made", "2022 – 2023, at HAN"),
+                new("Made", "2022 - 2023, at HAN"),
             ],
             PictureNote: "The farms in these pictures are made up.",
             Features:
@@ -424,7 +424,7 @@ public static class AppPages
             [
                 new("Draait in", "De browser"),
                 new("Code", "Op GitHub"),
-                new("Gemaakt", "2022 – 2023, aan de HAN"),
+                new("Gemaakt", "2022 - 2023, aan de HAN"),
             ],
             PictureNote: "De boerderijen op deze afbeeldingen zijn verzonnen.",
             Features:

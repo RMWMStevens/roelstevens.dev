@@ -47,8 +47,8 @@ const swapsDutch = [
 ];
 const swaps = dutch ? swapsDutch : swapsEnglish;
 
-// The sentences the show types, in the language of the page. They keep their accents; only the
-// drawing strips them (plain below). The first sentence types in three parts, with its pauses.
+// The sentences the show types, in the language of the page. They keep their accents, as the
+// drawing does too (plain below). The first sentence types in three parts, with its pauses.
 const sentences = dutch
     ? { first: ['Gefeliciteerd', '...', ' Je hebt het gevonden!'], second: 'Je kon het gewoon niet laten, hè?' }
     : { first: ['Congratulations', '...', ' You figured it out!'], second: "You just couldn't resist, could you?" };
@@ -554,34 +554,107 @@ async function openVoid(stage, x, pageWidth, line, skipped, speed) {
 
 /* ---------- The page in ASCII ---------- */
 
-// A line is a list of [text, class, link]. The page is a list of lines.
-// The drawing is ASCII only: the accents come off (é becomes e), the dashes and the middle dot become
-// plain characters. The typed sentences above keep their accents.
-const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().replace(/[\u2013\u2014]/g, '-').replace(/\u00b7/g, '|');
-// The words of an element as the page shows them: without the popups that explain a term.
-const words = found => [...found.querySelectorAll('[role="tooltip"]')].reduce((text, popup) => text.replace(popup.textContent, ''), found.textContent);
-const read = (parent, selector) => { const found = parent.querySelector(selector); return found ? plain(words(found)) : ''; };
-const readAll = (parent, selector) => [...parent.querySelectorAll(selector)].map(found => plain(found.textContent));
+// A line is a list of [text, class, link, term]. The page is a list of lines.
+// The dashes and the middle dot become plain characters; the accents stay, as the page writes them.
+const plain = text => text.replace(/\s+/g, ' ').trim().replace(/[\u2013\u2014]/g, '-').replace(/\u00b7/g, '|');
+
+// The words of an element as the page shows them, without the popups that explain a term, and each
+// term with the place its word stands at, what it means and the element it came from. The text is
+// normalized as `plain` does, built character by character so the places stay exact.
+function readTerms(found) {
+    let text = '', space = false, open = null;
+    const terms = [];
+    const add = data => {
+        for (const ch of data) {
+            if (/\s/.test(ch)) {
+                space = text.length > 0;
+                continue;
+            }
+            if (space) {
+                text += ' ';
+                space = false;
+            }
+            if (open && open.start === undefined) {
+                open.start = text.length;
+            }
+            text += ch === '\u2013' || ch === '\u2014' ? '-' : ch === '\u00b7' ? '|' : ch;
+        }
+    };
+    const walk = node => {
+        for (const child of node.childNodes) {
+            if (child.nodeType === Node.TEXT_NODE) {
+                add(child.data);
+            } else if (child.nodeType === Node.ELEMENT_NODE && child.getAttribute('role') !== 'tooltip') {
+                const button = child.classList.contains('term') ? child.querySelector('[role="button"]') : null;
+                if (button) {
+                    open = { meaning: plain(child.querySelector('[role="tooltip"]').textContent), source: child };
+                    walk(button);
+                    open.end = text.length;
+                    open.word = text.slice(open.start, open.end);
+                    terms.push(open);
+                    open = null;
+                } else {
+                    walk(child);
+                }
+            }
+        }
+    };
+    walk(found);
+    return { text, terms };
+}
+
+const read = (parent, selector) => { const found = parent.querySelector(selector); return found ? readTerms(found) : { text: '', terms: [] }; };
+const readAll = (parent, selector) => [...parent.querySelectorAll(selector)].map(found => readTerms(found).text);
 const lengthOf = line => line.reduce((sum, [text]) => sum + text.length, 0);
 const pad = (line, width) => [...line, [' '.repeat(Math.max(0, width - lengthOf(line))), '']];
 
+// Wraps the text into lines of at most `width` columns, each with the place it starts at, so a
+// term's word can be cut out of the line it stands in.
 function wrap(text, width) {
-    const lines = [''];
-    for (let word of text.split(' ')) {
-        if (lines.at(-1) && lines.at(-1).length + 1 + word.length > width) {
-            lines.push('');
+    const lines = [];
+    let line = '', start = 0, at = 0;
+    const flush = () => { lines.push({ start, text: line }); line = ''; };
+    for (const word of text.split(' ')) {
+        const wordAt = at;
+        at += word.length + 1;
+        if (line && line.length + 1 + word.length > width) {
+            flush();
+            start = wordAt;
         }
-        while (word.length > width) {
-            lines[lines.length - 1] = word.slice(0, width);
-            word = word.slice(width);
-            lines.push('');
+        let rest = word, restAt = wordAt;
+        while (rest.length > width) {
+            if (line) flush();
+            lines.push({ start: restAt, text: rest.slice(0, width) });
+            rest = rest.slice(width);
+            restAt += width;
         }
-        lines[lines.length - 1] += (lines.at(-1) ? ' ' : '') + word;
+        if (line) line += ' ';
+        else start = restAt;
+        line += rest;
     }
+    if (line) flush();
     return lines;
 }
 
-const paragraph = (text, width, className = '') => (text ? wrap(text, width).map(line => [[line, className]]) : []);
+// A paragraph's lines, each a list of pieces: [text, class, link, term]. A term's word is a piece
+// of its own, so the drawing can mark it and show what it means.
+const paragraph = (rich, width, className = '') => {
+    const { text, terms } = typeof rich === 'string' ? { text: rich, terms: [] } : rich;
+    if (!text) return [];
+    return wrap(text, width).map(({ start, text: line }) => {
+        const end = start + line.length, pieces = [];
+        let cursor = start;
+        for (const term of terms) {
+            if (term.end <= start || term.start >= end) continue;
+            const from = Math.max(term.start, start), to = Math.min(term.end, end);
+            if (from > cursor) pieces.push([text.slice(cursor, from), className]);
+            pieces.push([text.slice(from, to), className, undefined, term]);
+            cursor = to;
+        }
+        if (cursor < end) pieces.push([text.slice(cursor, end), className]);
+        return pieces;
+    });
+};
 
 // Labels such as [C#] next to each other. A label is never split over two lines.
 function labels(texts, width, className) {
@@ -597,7 +670,7 @@ function labels(texts, width, className) {
 
 // What is a link on the page is one here too: its texts carry the link they came from. A text that
 // has a link already, such as the GitHub button of a box, keeps it.
-const linked = (lines, source) => (source.href ? lines.map(line => line.map(([text, className, own]) => [text, className, own ?? source])) : lines);
+const linked = (lines, source) => (source.href ? lines.map(line => line.map(([text, className, own, term]) => [text, className, own ?? source, term])) : lines);
 
 // One link as a button.
 const button = (link, label = plain(link.textContent)) => linked([[['[ ', 'threat'], [label, 'strong'], [' ]', 'threat']]], link)[0];
@@ -659,7 +732,7 @@ function headerLines(cols) {
     const set = wide ? art.wide : art.narrow, logo = logoLines(set);
     const text = [
         ...set.name.split('\n').slice(1).map(line => [[line, 'strong']]),
-        [], [[read(home, '.role'), '']],
+        [], [[read(home, '.role').text, '']],
         // Without the language button: the nerd version's header shows the links to other sites.
         [], ...buttons(home.querySelectorAll('.links a:not(.language)'), 34),
     ];
@@ -672,7 +745,7 @@ function headerLines(cols) {
 
 const sectionLines = {
     '.lead'([lead], cols) {
-        return [...paragraph(plain(lead.textContent), Math.min(cols, 80)), []];
+        return [...paragraph(readTerms(lead), Math.min(cols, 80)), []];
     },
     '.app'(apps, cols) {
         // At most three boxes next to each other, as on the page: with more, a box gets too narrow to read.
@@ -681,7 +754,7 @@ const sectionLines = {
         const content = apps.map(app => paragraph(read(app, 'p'), width - 4));
         const height = side ? Math.max(...content.map(lines => lines.length)) : 0;
         const boxes = apps.map((app, i) => {
-            const drawn = box(read(app, 'h3'), app.href ? ' -> ' : '', content[i], width, height);
+            const drawn = box(read(app, 'h3').text, app.href ? ' -> ' : '', content[i], width, height);
             // The GitHub button stands in the bottom edge, at the right, as the name stands in the top edge.
             const repo = repoButton(app);
             drawn[drawn.length - 1] = [[`+${'-'.repeat(width - 3 - lengthOf(repo))}`, 'edge'], ...repo, ['-+', 'edge']];
@@ -694,7 +767,7 @@ const sectionLines = {
     },
     '.timeline > li'(entries, cols) {
         return entries.flatMap((entry, i) => {
-            const side = cols >= 70, width = side ? cols - 15 : cols, period = [read(entry, '.period'), i ? 'soft' : 'warm1'];
+            const side = cols >= 70, width = side ? cols - 15 : cols, period = [read(entry, '.period').text, i ? 'soft' : 'warm1'];
             const text = [
                 ...paragraph(read(entry, 'h3'), width, 'strong'), ...paragraph(read(entry, '.at'), width, 'soft'),
                 ...paragraph(read(entry, '.at + p'), width), ...labels(readAll(entry, '.skills li'), width, 'warm1'),
@@ -725,10 +798,10 @@ function pageLines(cols) {
     const lines = [
         ...headerLines(cols), [],
         [['='.repeat(cols), 'threat']], [['-'.repeat(cols), 'threat']], [['- '.repeat(cols / 2), 'threat']], [],
-        ...[...document.querySelectorAll('main .intro p')].flatMap(p => [...paragraph(plain(words(p)), Math.min(cols, 80)), []]),
+        ...[...document.querySelectorAll('main .intro p')].flatMap(p => [...paragraph(readTerms(p), Math.min(cols, 80)), []]),
     ];
     for (const section of document.querySelectorAll('main section')) {
-        const title = read(section, 'h2').toUpperCase();
+        const title = read(section, 'h2').text;
         lines.push([], [['==[ ', 'threat'], [title, 'strong'], [` ]${'='.repeat(cols - title.length - 6)}`, 'threat']], []);
         for (const [selector, draw] of Object.entries(sectionLines)) {
             const found = [...section.querySelectorAll(selector)];
@@ -858,7 +931,7 @@ function openNerdVersion() {
     addEventListener('blur', endHold);
     dialog.addEventListener('pointerdown', event => {
         heldClick = false;
-        if (event.button !== 0 || event.target.closest('a, .close'))
+        if (event.button !== 0 || event.target.closest('a, .close, .term'))
             return;
         beginHold();
     });
@@ -877,7 +950,7 @@ function openNerdVersion() {
             heldClick = false;
             return;
         }
-        if (!event.target.closest('a')) {
+        if (!event.target.closest('a, .term')) {
             press();
         }
     });
@@ -984,16 +1057,20 @@ function openNerdVersion() {
         // The boxes stand next to each other in the same lines, so a link lies over its part of the drawing.
         const layer = element('div', 'links-over', dialog);
         // One <a> per link of the page, kept across redraws, so a resize does not throw the focus away.
-        const linkElements = new Map();
+        const linkElements = new Map(), termElements = new Map();
         const placeLinks = () => {
-            const areas = new Map(), letter = letterWidth(screen), style = getComputedStyle(screen), high = parseFloat(style.lineHeight);
-            // Only the rows drawn so far: a link never lies over text that is not there yet.
+            const areas = new Map(), termAreas = new Map(), letter = letterWidth(screen), style = getComputedStyle(screen), high = parseFloat(style.lineHeight);
+            // Only the rows drawn so far: a link or term never lies over text that is not there yet.
             lines.slice(0, row).forEach((line, lineRow) => {
                 let col = 0;
-                for (const [text, , source] of line) {
+                for (const [text, , source, term] of line) {
                     if (source) {
                         const area = areas.get(source) ?? { left: col, right: 0, top: lineRow };
                         areas.set(source, { left: Math.min(area.left, col), right: Math.max(area.right, col + text.length), top: area.top, bottom: lineRow + 1 });
+                    }
+                    if (term) {
+                        const area = termAreas.get(term.source) ?? { left: col, right: 0, top: lineRow, word: term.word, meaning: term.meaning };
+                        termAreas.set(term.source, { left: Math.min(area.left, col), right: Math.max(area.right, col + text.length), top: area.top, bottom: lineRow + 1, word: area.word, meaning: area.meaning });
                     }
                     col += text.length;
                 }
@@ -1024,6 +1101,37 @@ function openNerdVersion() {
                     width: `${(right - left) * letter}px`,
                     height: `${height}px`,
                 });
+            }
+            // A term lies over its word, with the same dotted line as on the page; its popup stands
+            // below the word, as wide as the drawing allows and never past its edge.
+            const padLeft = parseFloat(style.paddingLeft), padRight = parseFloat(style.paddingRight);
+            const screenLeft = screen.offsetLeft + padLeft, inner = screen.clientWidth - padLeft - padRight;
+            for (const [source, { left, right, top, bottom, word, meaning }] of termAreas) {
+                let holder = termElements.get(source), popup = holder?.querySelector('[role="tooltip"]');
+                if (!holder) {
+                    holder = element('span', 'term', null);
+                    holder.source = source;
+                    const mark = element('span', '', holder, word);
+                    mark.setAttribute('role', 'button');
+                    mark.tabIndex = 0;
+                    popup = element('span', '', holder, meaning);
+                    popup.setAttribute('role', 'tooltip');
+                    popup.id = `nerd-term-${termElements.size}`;
+                    mark.setAttribute('aria-describedby', popup.id);
+                    // Tab follows the order of the page, among the links too.
+                    layer.insertBefore(holder, [...layer.children].find(other => source.compareDocumentPosition(other.source) & Node.DOCUMENT_POSITION_FOLLOWING) ?? null);
+                    termElements.set(source, holder);
+                }
+                const leftPx = screenLeft + left * letter;
+                Object.assign(holder.style, {
+                    left: `${leftPx}px`,
+                    top: `${screen.offsetTop + parseFloat(style.paddingTop) + top * high}px`,
+                    width: `${(right - left) * letter}px`,
+                    height: `${(bottom - top) * high}px`,
+                });
+                const popupWidth = Math.min(46 * letter, inner);
+                popup.style.left = `${Math.min(Math.max(leftPx, screenLeft), screenLeft + inner - popupWidth) - leftPx}px`;
+                popup.style.width = `${popupWidth}px`;
             }
         };
         // A resize redraws only when the number of columns changed, and always places the links.
