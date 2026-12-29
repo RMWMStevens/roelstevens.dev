@@ -2349,7 +2349,8 @@ main {
 /* Large text: a card, a row or a parts list that is narrow for its text size puts its text below
    the line with the icon and the arrow, and a part's value below its label. The query looks at
    the width of the card itself, not of the window, so it also works beside another column. These
-   rules stand last: they must win from the later margin and position rules of the cards and rows. */
+   rules stand last: they override the margin and position rules of the cards and rows above them,
+   which have the same specificity. */
 .apps li,
 .rows li,
 .parts {
