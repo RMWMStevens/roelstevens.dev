@@ -964,6 +964,11 @@ function openNerdVersion() {
         }
     });
     dialog.addEventListener('keydown', event => {
+        // Escape closes an open explanation first, as on the page (menu.js); a second Escape leaves.
+        if (event.key === 'Escape' && dialog.querySelector('.term:is(:hover, :focus-within):not(.closed)')) {
+            event.preventDefault();
+            return;
+        }
         // The space bar scrolls once all is drawn and no key is held; a repeat is the key held down, not a new press.
         if (event.target !== dialog || !(event.key === 'Enter' || (event.key === ' ' && (!done || keyHeld))))
             return;
