@@ -71,22 +71,25 @@
             <h1>
                 @if (App is null)
                 {
-                    @Title
+                    <LinkedText Text="@(Title!)" />
                 }
                 else
                 {
                     <BrokenName Name="@App.Name" />
                 }
             </h1>
-            @if (App is not null)
+            @if (GitHub is not null)
             {
                 <ul class="links">
-                    <li><a href="@App.GitHub" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" /><span class="label">@Text.GitHubLabel</span></a></li>
-                    @if (App.Release is not null)
+                    <li><a href="@GitHub" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" /><span class="label">@Text.GitHubLabel</span></a></li>
+                    @if (App?.Release is { } release)
                     {
-                        // GitHub's own mark stands on every link to GitHub, also this one. Its words stay on
-                        // every width (no "label" class), or the two buttons would look the same on a phone.
-                        <li><a class="release" href="@App.Release" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" /><span>@Text.GetTheApp</span></a></li>
+                        // GitHub's own mark stands on every link to GitHub, except the linked words of a
+                        // title (class "credit") and the hidden words link the nerd version reads (class
+                        // "words"): those keep the orange line of the links in the texts, and the button
+                        // next to them has the mark. This button's words stay on every width (no "label"
+                        // class), or the two buttons would look the same on a phone.
+                        <li><a class="release" href="@release" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab"><Icon Name="IconName.GitHub" Size="20" /><span>@Text.GetTheApp</span></a></li>
                     }
                 </ul>
             }
@@ -117,6 +120,13 @@
     /// <summary>The app of this page: its title shows the logo, the name, a button to GitHub and, when the app has a release, one to it.</summary>
     [Parameter]
     public AppPage? App { get; set; }
+
+    /// <summary>The public repo of a page that is not an app's: the GitHub button next to its title points to it.</summary>
+    [Parameter]
+    public ExternalLink? Repo { get; set; }
+
+    // The address of the GitHub button next to the title: the app's repo, or the repo of a page that is not an app's.
+    private string? GitHub => App?.GitHub ?? Repo?.Url;
 
     /// <summary>The meta description of a page that is not an app's page.</summary>
     [Parameter]

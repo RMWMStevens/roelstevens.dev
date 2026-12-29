@@ -231,7 +231,8 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Contains("M7 17 17 7M9 7h8v8", away, StringComparison.Ordinal);
     }
 
-    // The icon is a link of its own next to the card's link, never inside it.
+    // The icon is a link of its own next to the card's link, never inside it. The row of a page
+    // about how I work has one too, when that page has a repo.
     [Fact]
     public async Task Home_EveryAppAndWork_HasAGitHubIcon()
     {
@@ -240,6 +241,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         var icons = Regex.Matches(html, "<a class=\"repo\"[^>]*>").Select(match => match.Value).ToList();
         var expected = Profile.Apps.Select(app => (app.Name, app.GitHub))
             .Concat(Profile.SelectedWork.Select(work => (work.Name, work.GitHub)))
+            .Concat(HowIWork.All.Where(page => page.Repo is not null).Select(page => (Name: page.Repo!.Label, GitHub: page.Repo.Url)))
             .ToList();
 
         Assert.Equal(expected.Count, icons.Count);
@@ -743,7 +745,7 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         [
             "band", "home", "top", "brand", "role", "links", "water", "intro", "app", "timeline",
             "period", "at", "skills", "row", "body", "foot", "contact", "area", "panel",
-            "nav", "menu", "repo", "term",
+            "nav", "menu", "repo", "words", "term",
         ];
         Assert.All(parts, part => Assert.Matches($"class=\"[^\"]*\\b{part}\\b[^\"]*\"", html));
 
@@ -780,19 +782,22 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     public async Task Links_ToOtherSites_OpenInANewTab(string path, int credits, int sameTab)
     {
         // Every page has the profile links in its footer, and RSipe in the list of the apps. The home
-        // page has the profile links in the header and Contact too, plus RSipe's card and a GitHub
-        // icon for each app and each selected work. An app page has one GitHub button, and one more
-        // for its latest release when it has one; a project page's OpenAPI link stays in the same
-        // tab, like every link within the site. The language button stays in the same tab too. On
-        // top of those come the links to other sites in the page's texts.
+        // page has the profile links in the header and Contact too, plus RSipe's card, a GitHub icon
+        // for each app and each selected work, and for a page with a repo the icon and the hidden
+        // words link of its row. An app page has one GitHub button, and one more for its latest
+        // release when it has one; a page with a repo has the button next to its title and the link
+        // in its title. A project page's OpenAPI link stays in the same tab, like every link within
+        // the site. The language button stays in the same tab too. On top of those come the links to
+        // other sites in the page's texts.
         var language = Languages.OfPath(path);
         var appPaths = AppPages.For(language).All.Select(app => Languages.PathIn(language, app.Path)).ToList();
         var storyPaths = HowIWork.For(language).All.Select(page => Languages.PathIn(language, page.Path)).ToList();
         var hardwarePath = Languages.PathIn(language, HardwareStory.Path);
         var home = Languages.PathIn(language, "/");
         var app = AppPages.For(language).All.FirstOrDefault(page => Languages.PathIn(language, page.Path) == path);
+        var story = HowIWork.For(language).All.FirstOrDefault(page => Languages.PathIn(language, page.Path) == path);
 
-        var newTab = Profile.Links.Count + 1 + (path is "/" or "/nl" ? (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count : app is not null ? 1 + (app.Release is not null ? 1 : 0) : 0);
+        var newTab = Profile.Links.Count + 1 + (path is "/" or "/nl" ? (2 * Profile.Links.Count) + 1 + Profile.Apps.Count + Profile.SelectedWork.Count + 2 * HowIWork.For(language).All.Count(page => page.Repo is not null) : app is not null ? 1 + (app.Release is not null ? 1 : 0) : story?.Repo is not null ? 2 : 0);
 
         var html = await GetHtmlAsync(path, allowNotFound: true);
 
@@ -846,7 +851,9 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         }
     }
 
-    // GitHub's own mark stands on every link to GitHub.
+    // GitHub's own mark stands on every link to GitHub, except the words of a title that link to a
+    // repo (class "credit") and the hidden words link the nerd version reads (class "words"): those
+    // keep the orange line of the links in the texts, and the button next to them has the mark.
     [Theory]
     [InlineData("/")]
     [InlineData("/nl")]
@@ -861,7 +868,9 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     {
         var html = await GetHtmlAsync(path, allowNotFound: true);
 
-        var gitHubLinks = Regex.Matches(html, "<a [^>]*href=\"https://github\\.com/RMWMStevens[^\"]*\"[^>]*>.*?</a>", RegexOptions.Singleline);
+        var gitHubLinks = Regex.Matches(html, "<a [^>]*href=\"https://github\\.com/RMWMStevens[^\"]*\"[^>]*>.*?</a>", RegexOptions.Singleline)
+            .Where(match => !match.Value.Contains("class=\"credit\"", StringComparison.Ordinal) && !match.Value.Contains("class=\"words\"", StringComparison.Ordinal))
+            .ToList();
         Assert.NotEmpty(gitHubLinks);
         Assert.All(gitHubLinks, link => Assert.Contains("M10.226", link.Value, StringComparison.Ordinal));
     }

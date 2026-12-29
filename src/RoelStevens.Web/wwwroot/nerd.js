@@ -787,11 +787,18 @@ const sectionLines = {
     },
     '.row'(rows, cols) {
         return rows.flatMap((row, i) => {
-            // A row of How I work has no code. The button stands on a line of its own.
+            // A row with a repo gets its button on a line of its own.
             const repo = row.parentElement.querySelector('.repo') ? [[], repoButton(row)] : [];
             const body = [...paragraph(read(row, '.body > span'), cols - 2), ...labels(readAll(row, '.foot > span'), cols - 2, 'warm1'), ...repo];
+            // The words of the title that open the repo are a link of their own, over the row's link.
+            // Their source is the hidden .words link next to the row; a row without one keeps its title whole.
+            const words = row.parentElement.querySelector('.words');
+            const split = words ? line => line.flatMap(([text, ...rest]) => {
+                const at = text.indexOf(words.textContent);
+                return at < 0 ? [[text, ...rest]] : [[text.slice(0, at), ...rest], [words.textContent, 'warm1', words], [text.slice(at + words.textContent.length), ...rest]];
+            }) : line => line;
             // A long title goes on over the next line, so it stays within the columns.
-            const [title, ...more] = paragraph(read(row, 'strong'), cols - 4, 'strong');
+            const [title, ...more] = paragraph(read(row, 'strong'), cols - 4, 'strong').map(split);
             return [...(i ? [[]] : []), ...linked([
                 [...pad([['* ', 'threat'], ...title], cols - 2), [row.href ? '->' : '', 'threat']],
                 ...more.map(line => [['  ', ''], ...line]),

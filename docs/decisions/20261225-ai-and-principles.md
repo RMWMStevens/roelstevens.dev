@@ -160,3 +160,24 @@ No other options were weighed: Roel's wish.
 **Alternatives:** No other options were weighed: Roel's wish.
 
 **Why:** "If the site names his autopilot, call it RS Autopilot." **Undo:** easy, two sentences in `HowIWork.cs`.
+
+## 15. How does a visitor get from the AI page to the repo of RS.AI?
+
+**Decision:** a button in the title bar opens the public repo RS.AI-template, and the words (RS.)AI in the title do too (chosen by Roel, 2026-12-29).
+
+**Alternatives:** No other options were weighed: Roel's wish.
+
+**Why:** he pinned the repo to his GitHub profile. **Undo:** easy.
+
+**Exception to** [record 18 of the app pages](20261225-app-pages.md#18-which-icon-links-to-github) (2026-12-29): the words (RS.)AI in the title keep the orange line of the text links, without GitHub's mark.
+
+## 16. What does the AI page's row on the home page get?
+
+**Decision:** the GitHub icon, as on the app cards (chosen by Roel, 2026-12-29, on the autopilot's question; also the advice).
+
+**Alternatives**
+- **The GitHub icon, as on the app cards (chosen, the advice):** the same thing looks the same everywhere.
+- The icon and clickable words: on a phone, a tap on the title can open GitHub when the visitor wanted the page.
+- Nothing: the row stays as it is.
+
+**Why:** "I didn't mean for it to go on the homepage as well, but I think your idea/design is fine." **Undo:** easy.

@@ -1316,7 +1316,7 @@ main {
 
 /* The title of every page but home, below the header, with a line as wide as the page's content.
    An app page has the logo next to the name, the button to GitHub and, when the app has one, the
-   button to its latest release. */
+   button to its latest release. A page with a repo has the button to GitHub too. */
 .title {
     display: flex;
     flex-wrap: wrap;
