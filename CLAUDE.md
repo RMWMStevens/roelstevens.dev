@@ -1,6 +1,6 @@
 # roelstevens.dev
 
-Roel's portfolio site on his own VPS. Its main job is hosting the APIs of small side projects at `https://roelstevens.dev/{slug}/api`. The site itself is plain: Blazor static server-side rendering, one style sheet, and scripts of its own only: `wwwroot/menu.js` on every page (closes the list of the bar), `wwwroot/nerd.js` on the home page (the nerd version) and `wwwroot/pictures.js` on the app pages and the hardware page (the arrow keys through the pictures); no inline JavaScript anywhere.
+Roel's portfolio site on his own VPS. Its main job is hosting the APIs of small side projects at `https://roelstevens.dev/{slug}/api`. The site itself is plain: Blazor static server-side rendering, one style sheet, and scripts of its own only: `wwwroot/menu.js` on every page (closes the list of the bar, and with Escape the explanation of a word), `wwwroot/nerd.js` on the home page (the nerd version) and `wwwroot/pictures.js` on the app pages and the hardware page (the arrow keys, a swipe and two buttons in the picture popups); no inline JavaScript anywhere.
 
 **Security comes first.** The site is public and runs on a server Roel owns. When security and convenience conflict, security wins, and you ask Roel before you trade any of it away.
 

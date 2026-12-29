@@ -16,7 +16,7 @@ Source: the base of the site; only Roel's decisions are here. Records 1 to 3, 10
 
 **Alternatives:** not recorded, to fill in with Roel.
 
-**Why:** Roel's wish. **Undo:** one GitHub setting.
+**Why:** Roel's wish. **Undo:** one GitHub setting: a merge deploys only while the variable `DEPLOY_ENABLED` is `true`, as it is since 2026-12-23.
 
 ## 3. What if GitHub starts no jobs because of billing?
 
@@ -25,6 +25,8 @@ Source: the base of the site; only Roel's decisions are here. Records 1 to 3, 10
 **Alternatives:** not recorded, to fill in with Roel.
 
 **Why:** Roel could not fix the billing at that moment. **Undo:** easy.
+
+Since 2026-12-23 `main` requires the `build` check ([record 13](#13-does-a-pull-request-that-changes-only-docs-run-the-build-check)). A pull request whose jobs don't start can then be merged only by Roel, past that rule as the repo's admin: Claude may not.
 
 ## 4. When does the site go live for the first time?
 
@@ -103,6 +105,8 @@ Source: the base of the site; only Roel's decisions are here. Records 1 to 3, 10
 - Tests on the main branch also when private: tested before each deploy, for more minutes.
 
 **Why:** build minutes are free in a public repo. **Undo:** easy: change the workflow.
+
+A push to the main branch that changes only `docs/` or Markdown files starts no run.
 
 **Replaces** [record 5](#5-when-does-ci-run).
 

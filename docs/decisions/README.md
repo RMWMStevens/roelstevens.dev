@@ -16,7 +16,7 @@ Only Roel's decisions are recorded. "Recommendation accepted under Roel's auto m
 
 ## Pages and links
 
-Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decision. There is one file per topic: a later decision goes into the same page, with its own date. This page stays at or under 15,000 bytes.
+Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decision. There is one file per topic: a later decision goes into the same page, with its own date. A topic page stays at or under 15,000 bytes.
 
 A link to another record has its number, its page title and the anchor of its heading.
 
