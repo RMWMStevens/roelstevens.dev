@@ -556,7 +556,8 @@ async function openVoid(stage, x, pageWidth, line, skipped, speed) {
 
 // A line is a list of [text, class, link, term]. The page is a list of lines.
 // The dashes and the middle dot become plain characters; the accents stay, as the page writes them.
-const plain = text => text.replace(/\s+/g, ' ').trim().replace(/[\u2013\u2014]/g, '-').replace(/\u00b7/g, '|');
+const plainChar = ch => ch === '\u2013' || ch === '\u2014' ? '-' : ch === '\u00b7' ? '|' : ch;
+const plain = text => [...text.replace(/\s+/g, ' ').trim()].map(plainChar).join('');
 
 // The words of an element as the page shows them, without the popups that explain a term, and each
 // term with the place its word stands at, what it means and the element it came from. The text is
@@ -577,7 +578,7 @@ function readTerms(found) {
             if (open && open.start === undefined) {
                 open.start = text.length;
             }
-            text += ch === '\u2013' || ch === '\u2014' ? '-' : ch === '\u00b7' ? '|' : ch;
+            text += plainChar(ch);
         }
     };
     const walk = node => {
@@ -619,11 +620,9 @@ function wrap(text, width) {
         at += word.length + 1;
         if (line && line.length + 1 + word.length > width) {
             flush();
-            start = wordAt;
         }
         let rest = word, restAt = wordAt;
         while (rest.length > width) {
-            if (line) flush();
             lines.push({ start: restAt, text: rest.slice(0, width) });
             rest = rest.slice(width);
             restAt += width;
@@ -638,8 +637,7 @@ function wrap(text, width) {
 
 // A paragraph's lines, each a list of pieces: [text, class, link, term]. A term's word is a piece
 // of its own, so the drawing can mark it and show what it means.
-const paragraph = (rich, width, className = '') => {
-    const { text, terms } = typeof rich === 'string' ? { text: rich, terms: [] } : rich;
+const paragraph = ({ text, terms }, width, className = '') => {
     if (!text) return [];
     return wrap(text, width).map(({ start, text: line }) => {
         const end = start + line.length, pieces = [];
