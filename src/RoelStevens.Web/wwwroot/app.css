@@ -1704,6 +1704,11 @@ main {
         margin-right: 88px;
     }
 
+    /* Without the script the arrows stay hidden: the count keeps clear of the close button. */
+    .whole:has(.step[hidden]) .count {
+        margin-right: 1rem;
+    }
+
     .whole-bar button {
         align-self: flex-start;
         margin-top: 6px;
