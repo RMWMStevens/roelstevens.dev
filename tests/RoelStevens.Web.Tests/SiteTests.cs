@@ -743,9 +743,12 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         [
             "band", "home", "top", "brand", "role", "links", "water", "intro", "app", "timeline",
             "period", "at", "skills", "row", "body", "foot", "contact", "area", "panel",
-            "nav", "menu", "repo",
+            "nav", "menu", "repo", "term",
         ];
         Assert.All(parts, part => Assert.Matches($"class=\"[^\"]*\\b{part}\\b[^\"]*\"", html));
+
+        // The script clones a term's markup for its overlay, so a term holds a button and a tooltip.
+        Assert.Matches("<span class=\"term\"><span role=\"button\"[^>]*>[^<]+</span><span role=\"tooltip\"[^>]*>[^<]+</span></span>", html);
     }
 
     // Only links to other sites open a new tab and say so; the mail address, the API description,
