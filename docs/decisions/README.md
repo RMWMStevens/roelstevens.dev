@@ -44,3 +44,4 @@ When a later record replaces one, the old record gets a line `**Replaced by** {l
 | [20261226-musikeys-page.md](20261226-musikeys-page.md) | The MusiKeys page: its card, links, pictures and what it never mentions |
 | [20261227-hardware-pages.md](20261227-hardware-pages.md) | The hardware page and its place in the bar |
 | [20261227-undimoled-page.md](20261227-undimoled-page.md) | The UndimOLED page |
+| [20261229-nerd-version-texts.md](20261229-nerd-version-texts.md) | How the nerd version writes the page's texts: the popups, the accents, the dashes, the titles |

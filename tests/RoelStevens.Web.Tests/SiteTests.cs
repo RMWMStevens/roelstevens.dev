@@ -50,6 +50,17 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         Assert.Equal(terms.Distinct(), terms);
     }
 
+    // The site writes a plain "-", never an en dash, so the page and the nerd version show the same sign.
+    // Decoded first: Blazor sends a non-ASCII character as an entity (&#x2013;), not as the character.
+    [Theory]
+    [MemberData(nameof(TextPaths))]
+    public async Task Page_HoldsNoEnDash(string path)
+    {
+        var html = WebUtility.HtmlDecode(await GetHtmlAsync(path));
+
+        Assert.DoesNotContain("–", html, StringComparison.Ordinal);
+    }
+
     // The deploy job reads the commit from the end of this line.
     [Fact]
     public async Task Health_ReturnsHealthyWithVersionAndCommit()
@@ -732,9 +743,12 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
         [
             "band", "home", "top", "brand", "role", "links", "water", "intro", "app", "timeline",
             "period", "at", "skills", "row", "body", "foot", "contact", "area", "panel",
-            "nav", "menu", "repo",
+            "nav", "menu", "repo", "term",
         ];
         Assert.All(parts, part => Assert.Matches($"class=\"[^\"]*\\b{part}\\b[^\"]*\"", html));
+
+        // The script clones a term's markup for its overlay, so a term holds a button and a tooltip.
+        Assert.Matches("<span class=\"term\"><span role=\"button\"[^>]*>[^<]+</span><span role=\"tooltip\"[^>]*>[^<]+</span></span>", html);
     }
 
     // Only links to other sites open a new tab and say so; the mail address, the API description,

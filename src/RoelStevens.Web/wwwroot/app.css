@@ -2182,7 +2182,8 @@ main {
    the screen. The negative margin takes no room, so the drawing starts at the top. */
 .nerd .close {
     position: sticky;
-    z-index: 2;
+    /* Above the popup of an open term. */
+    z-index: 3;
     top: 0.5rem;
     display: flex;
     align-items: center;
@@ -2299,6 +2300,35 @@ main {
 .link:focus-visible {
     outline-offset: 0;
     border-radius: 0;
+}
+
+/* A term lies over its word in the drawing, with the same dotted line as on the page; a mouseover,
+   the focus or a tap shows what it means. The script sets the place and the width of the popup,
+   below the word and inside the drawing. */
+.nerd .term {
+    position: absolute;
+    z-index: 1;
+}
+
+/* The open term rises above the others, so a later term does not draw over its popup. */
+.nerd .term:is(:hover, :focus-within) {
+    z-index: 2;
+}
+
+.nerd .term [role="button"] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: transparent;
+}
+
+.nerd .term [role="tooltip"] {
+    top: 100%;
+    right: auto;
+    margin-top: 0.25rem;
+    border-color: var(--edge);
+    background: #000;
+    color: var(--ink);
 }
 
 .strong {
