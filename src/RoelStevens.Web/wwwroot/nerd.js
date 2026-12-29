@@ -615,11 +615,12 @@ function wrap(text, width, terms = []) {
     const lines = [];
     let line = '', start = 0;
     const flush = () => { lines.push({ start, text: line }); line = ''; };
-    // The words of the text; the words inside one term become one token, with the term's own spaces.
+    // The words of the text; the words that start inside one term become one token, with the term's
+    // own spaces and any punctuation that sticks to its last word.
     const tokens = [];
     for (const match of text.matchAll(/\S+/g)) {
         const end = match.index + match[0].length;
-        const term = terms.find(t => match.index >= t.start && end <= t.end) ?? null;
+        const term = terms.find(t => match.index >= t.start && match.index < t.end) ?? null;
         const last = tokens.at(-1);
         if (term && last?.term === term) {
             last.end = end;
