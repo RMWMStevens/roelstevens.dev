@@ -610,14 +610,26 @@ const lengthOf = line => line.reduce((sum, [text]) => sum + text.length, 0);
 const pad = (line, width) => [...line, [' '.repeat(Math.max(0, width - lengthOf(line))), '']];
 
 // Wraps the text into lines of at most `width` columns, each with the place it starts at, so a
-// term's word can be cut out of the line it stands in.
-function wrap(text, width) {
+// term's word can be cut out of the line it stands in. The words of one term stay together, so a
+// term never breaks over two lines and its overlay is one rectangle, as long as the term fits.
+function wrap(text, width, terms = []) {
     const lines = [];
-    let line = '', start = 0, at = 0;
+    let line = '', start = 0;
     const flush = () => { lines.push({ start, text: line }); line = ''; };
-    for (const word of text.split(' ')) {
-        const wordAt = at;
-        at += word.length + 1;
+    // The words of the text; the words inside one term become one token, with the term's own spaces.
+    const tokens = [];
+    for (const match of text.matchAll(/\S+/g)) {
+        const end = match.index + match[0].length;
+        const term = terms.find(t => match.index >= t.start && end <= t.end) ?? null;
+        const last = tokens.at(-1);
+        if (term && last?.term === term) {
+            last.end = end;
+        } else {
+            tokens.push({ at: match.index, end, term });
+        }
+    }
+    for (const { at: wordAt, end } of tokens) {
+        const word = text.slice(wordAt, end);
         if (line && line.length + 1 + word.length > width) {
             flush();
         }
@@ -639,7 +651,7 @@ function wrap(text, width) {
 // of its own, so the drawing can mark it and show what it means.
 const paragraph = ({ text, terms }, width, className = '') => {
     if (!text) return [];
-    return wrap(text, width).map(({ start, text: line }) => {
+    return wrap(text, width, terms).map(({ start, text: line }) => {
         const end = start + line.length, pieces = [];
         let cursor = start;
         for (const term of terms) {
