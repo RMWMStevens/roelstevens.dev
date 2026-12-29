@@ -1699,14 +1699,15 @@ main {
         right: 94px;
     }
 
+    /* The tools have no gap here, so the count keeps its own edge to the close button.
+       When the script shows the arrows, the :has() rule below wins by specificity. */
+    .whole-bar .count {
+        margin-right: 1rem;
+    }
+
     /* The count keeps clear of the two arrow buttons, which stand over the bar's right edge. */
     .whole:has(.step:not([hidden])) .count {
         margin-right: 88px;
-    }
-
-    /* Without the script the arrows stay hidden: the count keeps clear of the close button. */
-    .whole:has(.step[hidden]) .count {
-        margin-right: 1rem;
     }
 
     .whole-bar button {
