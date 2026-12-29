@@ -611,7 +611,7 @@ const pad = (line, width) => [...line, [' '.repeat(Math.max(0, width - lengthOf(
 // Wraps the text into lines of at most `width` columns, each with the place it starts at, so a
 // term's word can be cut out of the line it stands in. The words of one term stay together, so a
 // term never breaks over two lines and its overlay is one rectangle, as long as the term fits.
-function wrap(text, width, terms = []) {
+function wrap(text, width, terms) {
     const lines = [];
     let line = '', start = 0;
     const flush = () => { lines.push({ start, text: line }); line = ''; };
