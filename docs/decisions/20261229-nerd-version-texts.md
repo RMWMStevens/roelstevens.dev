@@ -17,10 +17,10 @@ Source: Roel's answer of 2026-12-29 to the comparison of the nerd version with t
 
 ## 2. Does the Dutch nerd version keep the accents?
 
-**Decision:** yes: efficiëncie, privé, financiën, één stand as the page writes them (Roel, 2026-12-29).
+**Decision:** yes: efficiëntie, privé, financiën, één stand as the page writes them (Roel, 2026-12-29).
 
 **Alternatives**
-- **Keep the accents (chosen):** his words: point 6 of the comparison.
+- **Keep the accents (chosen):** he picked point 6 of the comparison.
 - Strip them, as the first build did (a chat's choice): only plain ASCII was drawn.
 - Draw "één" as "1", as the comparison advised.
 
