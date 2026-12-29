@@ -1,8 +1,9 @@
 @* A page about how I work: its title and description, two blocks at the top, the page's own
    middle part and the lists below it. *@
-<PageTitle>@Page.Title · @Profile.Name</PageTitle>
+@* The browser tab keeps the title as plain words: TextMarkup.Plain drops the mark of a link in it. *@
+<PageTitle>@TextMarkup.Plain(Page.Title) · @Profile.Name</PageTitle>
 
-<PageFrame Title="@Page.Title" Description="@Page.Summary" EnglishPath="@Page.Path">
+<PageFrame Title="@Page.Title" Repo="@Page.Repo" Description="@Page.Summary" EnglishPath="@Page.Path">
     <div class="about">
         @foreach (var block in Page.About)
         {

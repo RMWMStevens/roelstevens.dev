@@ -38,10 +38,17 @@
                     <CardLink Class="row" Url="@story.Path">
                         <span class="glyph"><Icon Name="story.Icon" /></span>
                         <span class="body">
-                            <strong>@story.Title</strong>
+                            <strong><LinkedText Text="@story.Title" Links="false" /></strong>
                             <span><LinkedText Text="@story.Description" Links="false" /></span>
                         </span>
                     </CardLink>
+                    @if (story.Repo is { } repo)
+                    {
+                        <GitHubLink Name="@repo.Label" Url="@repo.Url" />
+                        @* The words of the title that open the repo, hidden on the page: the nerd version
+                           draws them as a link of their own, over the row's link. *@
+                        <a class="words" href="@repo.Url" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab" hidden>@RepoWords(story)</a>
+                    }
                 </li>
             }
         </ul>
@@ -127,4 +134,8 @@
 
     // The fingerprinted address of a project's logo in wwwroot/logos.
     private string LogoUrl(string file) => "/" + Assets["logos/" + file];
+
+    // The words of a row's title that link to its repo, for the hidden link the nerd version reads.
+    private static string RepoWords(StoryPage page) =>
+        TextMarkup.Parse(page.Title).FirstOrDefault(part => part.Link is not null)?.Text ?? string.Empty;
 }

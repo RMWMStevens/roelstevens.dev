@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using RoelStevens.Web.Content;
 using RoelStevens.Web.Tests.Support;
@@ -84,7 +85,8 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
     }
 
     // A row to a page of this site: its icon, title and text, the arrow that points right, the same
-    // tab, and no GitHub icon.
+    // tab. A page with a repo has the GitHub icon next to its row and the hidden words link the nerd
+    // version draws as a link of its own; the other rows have neither.
     [Theory]
     [InlineData("/", "How I work")]
     [InlineData("/nl", "Hoe ik werk")]
@@ -105,11 +107,20 @@ public sealed class StoryPageTests(SiteFactory factory) : IClassFixture<SiteFact
             var (page, row) = pair;
             Assert.Contains($"<a class=\"row\" href=\"{Languages.PathIn(language, page.Path)}\">", row, StringComparison.Ordinal);
             Assert.Contains("<span class=\"glyph\">", row, StringComparison.Ordinal);
-            Assert.Contains($"<strong>{page.Title}</strong>", row, StringComparison.Ordinal);
+            Assert.Contains($"<strong>{TextMarkup.Plain(page.Title)}</strong>", row, StringComparison.Ordinal);
             Assert.Contains($"<span>{TextMarkup.Plain(page.Description)}</span>", PageText.Unmarked(row), StringComparison.Ordinal);
             Assert.Contains("M4 12h16M13 5l7 7-7 7", row, StringComparison.Ordinal);
-            Assert.DoesNotContain("class=\"repo\"", row, StringComparison.Ordinal);
-            Assert.DoesNotContain(" target=", row, StringComparison.Ordinal);
+            if (page.Repo is { } repo)
+            {
+                var onGitHub = string.Format(CultureInfo.InvariantCulture, Texts.For(language).OnGitHub, repo.Label);
+                Assert.Contains($"<a class=\"repo\" href=\"{repo.Url}\" target=\"_blank\" rel=\"noopener noreferrer\" aria-describedby=\"new-tab\" aria-label=\"{onGitHub}\">", row, StringComparison.Ordinal);
+                Assert.Contains($"<a class=\"words\" href=\"{repo.Url}\" target=\"_blank\" rel=\"noopener noreferrer\" aria-describedby=\"new-tab\" hidden", row, StringComparison.Ordinal);
+            }
+            else
+            {
+                Assert.DoesNotContain("class=\"repo\"", row, StringComparison.Ordinal);
+                Assert.DoesNotContain(" target=", row, StringComparison.Ordinal);
+            }
         });
         var apps = html.IndexOf("<h2>Apps & tools</h2>", StringComparison.Ordinal);
         Assert.InRange(apps, 0, section.Index - 1);

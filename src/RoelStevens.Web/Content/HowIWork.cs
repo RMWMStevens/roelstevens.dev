@@ -9,11 +9,16 @@ namespace RoelStevens.Web.Content;
 /// </remarks>
 public static class HowIWork
 {
+    // The repo the AI page links to, in its title, its button and its row: once here, so they cannot drift apart.
+    private const string AiRepoName = "RS.AI-template";
+    private const string AiRepo = "https://github.com/RMWMStevens/RS.AI-template";
+
     private static readonly HowIWorkTexts English = new(
         Ai: new(
             Path: "/ai",
             Icon: IconName.Chip,
-            Title: "How I build with (RS.)AI",
+            Title: $"How I build with [(RS.)AI]({AiRepo})",
+            Repo: new(AiRepoName, IconName.GitHub, AiRepo),
             Description: "I set up RS Autopilot as orchestration: I describe, design, decide, and then it automates. Claude Code and Vibe write most of the code, do the first rounds of testing, and check if the build matches the designs. There's built-in self-improvement, automatic maintenance, and security patching.",
             About:
             [
@@ -91,7 +96,8 @@ public static class HowIWork
         Ai: new(
             Path: "/ai",
             Icon: IconName.Chip,
-            Title: "Hoe ik bouw met (RS.)AI",
+            Title: $"Hoe ik bouw met [(RS.)AI]({AiRepo})",
+            Repo: new(AiRepoName, IconName.GitHub, AiRepo),
             Description: "Ik heb RS Autopilot opgezet die alles aanstuurt: ik beschrijf, ontwerp en beslis, en daarna gaat het automatisch. Claude Code en Vibe schrijven de meeste code, doen de eerste testrondes en controleren of het resultaat klopt met de ontwerpen. Zelfverbetering, automatisch onderhoud en beveiligingsupdates zitten er ook in.",
             About:
             [
