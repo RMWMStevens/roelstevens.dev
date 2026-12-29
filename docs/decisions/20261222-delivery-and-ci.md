@@ -106,7 +106,7 @@ Since 2026-12-23 `main` requires the `build` check ([record 13](#13-does-a-pull-
 
 **Why:** build minutes are free in a public repo. **Undo:** easy: change the workflow.
 
-A push to the main branch that changes only `docs/` or Markdown files starts no run.
+A push to the main branch that changes only `docs/` or Markdown files starts no CI run.
 
 **Replaces** [record 5](#5-when-does-ci-run).
 
