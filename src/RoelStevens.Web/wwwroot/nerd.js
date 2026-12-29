@@ -560,8 +560,8 @@ const plainChar = ch => ch === '\u2013' || ch === '\u2014' ? '-' : ch === '\u00b
 const plain = text => [...text.replace(/\s+/g, ' ').trim()].map(plainChar).join('');
 
 // The words of an element as the page shows them, without the popups that explain a term, and each
-// term with the place its word stands at, what it means and the element it came from. The text is
-// normalized as `plain` does, built character by character so the places stay exact.
+// term with the place its word stands at and the element it came from. The text is normalized as
+// `plain` does, built character by character so the places stay exact.
 function readTerms(found) {
     let text = '', space = false, open = null;
     const terms = [];
@@ -588,10 +588,9 @@ function readTerms(found) {
             } else if (child.nodeType === Node.ELEMENT_NODE && child.getAttribute('role') !== 'tooltip') {
                 const button = child.classList.contains('term') ? child.querySelector('[role="button"]') : null;
                 if (button) {
-                    open = { meaning: plain(child.querySelector('[role="tooltip"]').textContent), source: child };
+                    open = { source: child };
                     walk(button);
                     open.end = text.length;
-                    open.word = text.slice(open.start, open.end);
                     terms.push(open);
                     open = null;
                 } else {
@@ -1068,6 +1067,9 @@ function openNerdVersion() {
         const layer = element('div', 'links-over', dialog);
         // One <a> per link of the page, kept across redraws, so a resize does not throw the focus away.
         const linkElements = new Map(), termElements = new Map();
+        // Tab follows the order of the page: an overlay goes in before the first one whose source stands
+        // after its own. No overlay moves, so the focus stays.
+        const insertInPageOrder = (made, source) => layer.insertBefore(made, [...layer.children].find(other => source.compareDocumentPosition(other.source) & Node.DOCUMENT_POSITION_FOLLOWING) ?? null);
         const placeLinks = () => {
             const areas = new Map(), termAreas = new Map(), letter = letterWidth(screen), style = getComputedStyle(screen), high = parseFloat(style.lineHeight);
             // Only the rows drawn so far: a link or term never lies over text that is not there yet.
@@ -1079,8 +1081,8 @@ function openNerdVersion() {
                         areas.set(source, { left: Math.min(area.left, col), right: Math.max(area.right, col + text.length), top: area.top, bottom: lineRow + 1 });
                     }
                     if (term) {
-                        const area = termAreas.get(term.source) ?? { left: col, right: 0, top: lineRow, word: term.word, meaning: term.meaning };
-                        termAreas.set(term.source, { left: Math.min(area.left, col), right: Math.max(area.right, col + text.length), top: area.top, bottom: lineRow + 1, word: area.word, meaning: area.meaning });
+                        const area = termAreas.get(term.source) ?? { left: col, right: 0, top: lineRow };
+                        termAreas.set(term.source, { left: Math.min(area.left, col), right: Math.max(area.right, col + text.length), top: area.top, bottom: lineRow + 1 });
                     }
                     col += text.length;
                 }
@@ -1090,9 +1092,8 @@ function openNerdVersion() {
                 if (!link) {
                     link = element('a', 'link', null);
                     link.source = source;
-                    // Tab follows the order of the page: a GitHub button is drawn after the boxes next to
-                    // its own, so its link goes in before theirs. No link moves, so the focus stays.
-                    layer.insertBefore(link, [...layer.children].find(other => source.compareDocumentPosition(other.source) & Node.DOCUMENT_POSITION_FOLLOWING) ?? null);
+                    // A GitHub button is drawn after the boxes next to its own, so its link goes in before theirs.
+                    insertInPageOrder(link, source);
                     link.href = source.href;
                     link.rel = source.rel;
                     // As on the page: a link to another site opens a new tab and says so.
@@ -1116,20 +1117,17 @@ function openNerdVersion() {
             // below the word, as wide as the drawing allows and never past its edge.
             const padLeft = parseFloat(style.paddingLeft), padRight = parseFloat(style.paddingRight);
             const screenLeft = screen.offsetLeft + padLeft, inner = screen.clientWidth - padLeft - padRight;
-            for (const [source, { left, right, top, bottom, word, meaning }] of termAreas) {
+            for (const [source, { left, right, top, bottom }] of termAreas) {
                 let holder = termElements.get(source), popup = holder?.querySelector('[role="tooltip"]');
                 if (!holder) {
-                    holder = element('span', 'term', null);
+                    // The page's own markup, so a change to it is made in one place. The popup gets an
+                    // id of its own: the page's id stands once already.
+                    holder = source.cloneNode(true);
                     holder.source = source;
-                    const mark = element('span', '', holder, word);
-                    mark.setAttribute('role', 'button');
-                    mark.tabIndex = 0;
-                    popup = element('span', '', holder, meaning);
-                    popup.setAttribute('role', 'tooltip');
-                    popup.id = `nerd-term-${termElements.size}`;
-                    mark.setAttribute('aria-describedby', popup.id);
-                    // Tab follows the order of the page, among the links too.
-                    layer.insertBefore(holder, [...layer.children].find(other => source.compareDocumentPosition(other.source) & Node.DOCUMENT_POSITION_FOLLOWING) ?? null);
+                    popup = holder.querySelector('[role="tooltip"]');
+                    popup.id = 'nerd-' + popup.id;
+                    holder.querySelector('[role="button"]').setAttribute('aria-describedby', popup.id);
+                    insertInPageOrder(holder, source);
                     termElements.set(source, holder);
                 }
                 const leftPx = screenLeft + left * letter;
