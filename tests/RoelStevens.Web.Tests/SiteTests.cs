@@ -779,10 +779,10 @@ public sealed class SiteTests(SiteFactory factory) : IClassFixture<SiteFactory>
     {
         // Every page has the profile links in its footer, and RSipe in the list of the apps. The home
         // page has the profile links in the header and Contact too, plus RSipe's card and a GitHub
-        // icon per app. An app page has one GitHub button, and one more for its latest release when
-        // it has one; a project page's OpenAPI link stays in the same tab, like every link within
-        // the site. The language button stays in the same tab too. On top of those come the links
-        // to other sites in the page's texts.
+        // icon for each app and each selected work. An app page has one GitHub button, and one more
+        // for its latest release when it has one; a project page's OpenAPI link stays in the same
+        // tab, like every link within the site. The language button stays in the same tab too. On
+        // top of those come the links to other sites in the page's texts.
         var language = Languages.OfPath(path);
         var appPaths = AppPages.For(language).All.Select(app => Languages.PathIn(language, app.Path)).ToList();
         var storyPaths = HowIWork.For(language).All.Select(page => Languages.PathIn(language, page.Path)).ToList();

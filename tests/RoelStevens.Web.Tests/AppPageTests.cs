@@ -75,8 +75,9 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
             // Its words have no "label" class, which hides them on a narrow screen: two GitHub marks alone look the same.
             Assert.Matches("<a class=\"release\"(?:(?!</a>).)*<span>[^<]+</span></a>", html);
         }
-        // A long name can break between its words.
-        Assert.Contains(app.Name, Regex.Replace(Regex.Match(html, "<h1>(.*?)</h1>", RegexOptions.Singleline).Groups[1].Value, "<wbr ?/?>|\\s", string.Empty), StringComparison.Ordinal);
+        // A long name can break between its words, with a <wbr> and no spaces (BrokenName). Only
+        // the tags are stripped here, never whitespace: a name rendered with spaces must not match.
+        Assert.Contains(app.Name, Regex.Replace(Regex.Match(html, "<h1>(.*?)</h1>", RegexOptions.Singleline).Groups[1].Value, "<wbr ?/?>", string.Empty), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -161,11 +162,23 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
         var texts = Texts.For(language);
         var html = await GetHtmlAsync(Languages.PathIn(language, app.Path));
 
-        // Each popup with the HTML up to the next one, so a check cannot read a neighbour's part.
+        // Each popup with its own HTML only. A popup is a div with two divs in it (the frame and
+        // its bar), so it ends at the third </div> after its start; what follows on the page is
+        // not its text, so a check cannot read a neighbour's part or the rest of the page.
         var starts = Regex.Matches(html, "<div id=\"(?<id>[a-z0-9-]+)\" class=\"whole\"")
             .Select(match => (Id: match.Groups["id"].Value, At: match.Index)).ToList();
-        var bodies = starts.Select((popup, at) =>
-            WebUtility.HtmlDecode(html[popup.At..(at + 1 < starts.Count ? starts[at + 1].At : html.Length)])).ToList();
+        var bodies = starts.Select(popup =>
+        {
+            var end = popup.At;
+            for (var div = 0; div < 3; div++)
+            {
+                end = html.IndexOf("</div>", end, StringComparison.Ordinal);
+                Assert.True(end >= 0, $"The popup {popup.Id} has fewer than three </div>.");
+                end += "</div>".Length;
+            }
+
+            return WebUtility.HtmlDecode(html[popup.At..end]);
+        }).ToList();
 
         var popups = starts.Select((popup, at) => (
             popup.Id,

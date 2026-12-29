@@ -71,7 +71,7 @@ public static class HowIWork
                 ]),
             ]),
         AiStepsHeading: "From idea to app",
-        NeverHeading: "What you will never find in my apps",
+        NeverHeading: "What you'll never find in my apps",
         NeverNote: "This site plays by the same rules: no ads, no cookies and no trackers.",
         AiFact1: new("Designs", "Me, with Claude Code"),
         AiFact2: new("Builds", "Vibe first, else Claude Code"),

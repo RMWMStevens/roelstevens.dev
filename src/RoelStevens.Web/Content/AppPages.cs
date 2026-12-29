@@ -178,7 +178,7 @@ public static class AppPages
             How:
             [
                 new("C# from front to back", "Blazor WebAssembly in the browser, an ASP.NET Core API behind it, and SQL Server through Entity Framework."),
-                new("In layers", "The screens, the API, the rules and the data are separate projects, so each can change without the others."),
+                new("In layers", "The screens, the API, the rules and the data are separate projects, so each has its own job."),
             ],
             Example: null),
         ScreenDimmer: new(
@@ -445,7 +445,7 @@ public static class AppPages
             How:
             [
                 new("C# van voor tot achter", "Blazor WebAssembly in de browser, een ASP.NET Core-API erachter, en SQL Server via Entity Framework."),
-                new("In lagen", "De schermen, de API, de regels en de data zijn aparte projecten, dus je kunt het een aanpassen zonder het ander te raken."),
+                new("In lagen", "De schermen, de API, de regels en de data zijn aparte projecten, dus elk deel heeft zijn eigen taak."),
             ],
             Example: null),
         ScreenDimmer: new(
