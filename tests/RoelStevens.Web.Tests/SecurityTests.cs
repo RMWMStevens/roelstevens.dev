@@ -168,13 +168,17 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
         var policy = Assert.Single(response.Headers.GetValues("Content-Security-Policy"));
         // Every page runs a script of the site's own (menu.js), so every page allows scripts from
         // the site itself; inline scripts and scripts from elsewhere stay blocked. JSON allows nothing.
-        var expected = isApi ? SecurityHeadersMiddleware.ApiContentSecurityPolicy
-            : SecurityHeadersMiddleware.PageContentSecurityPolicy;
+        // The values are literal here on purpose, as the oracle: reusing the middleware's constants
+        // would let a changed policy pass unnoticed.
+        var expected = isApi
+            ? "default-src 'none'; frame-ancestors 'none'"
+            : "script-src 'self'; default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
         Assert.Equal(expected, policy);
         Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
         Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
         Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
-        Assert.True(response.Headers.Contains("Permissions-Policy"));
+        Assert.Equal("accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+            Assert.Single(response.Headers.GetValues("Permissions-Policy")));
         Assert.False(response.Headers.Contains("Strict-Transport-Security"));
     }
 
@@ -185,7 +189,7 @@ public sealed class SecurityTests(SiteFactory factory) : IClassFixture<SiteFacto
 
         var response = await client.GetAsync(new Uri("/", UriKind.Relative), Token);
 
-        Assert.Equal(SecurityHeadersMiddleware.StrictTransportSecurity, Assert.Single(response.Headers.GetValues("Strict-Transport-Security")));
+        Assert.Equal("max-age=31536000", Assert.Single(response.Headers.GetValues("Strict-Transport-Security")));
     }
 
     // In production Apache calls the app over http through the socket file and sends

@@ -3,12 +3,14 @@
 <div id="@Id" class="whole" popover role="dialog" aria-label="@Title: @Picture.Alt" data-row="@Row">
     <div class="frame">
         <div class="whole-bar">
-            @Title
-            @if (Size > 1)
-            {
-                <span class="count">@string.Format(CultureInfo.InvariantCulture, Text.OfTotal, Position, Size)</span>
-            }
-            <button type="button" popovertarget="@Id" popovertargetaction="hide" aria-label="@Text.Close" autofocus><Icon Name="IconName.Close" /></button>
+            <span class="heading">@Title</span>
+            <span class="tools">
+                @if (Size > 1)
+                {
+                    <span class="count">@string.Format(CultureInfo.InvariantCulture, Text.OfTotal, Position, Size)</span>
+                }
+                <button type="button" popovertarget="@Id" popovertargetaction="hide" aria-label="@Text.Close" autofocus><Icon Name="IconName.Close" /></button>
+            </span>
         </div>
         <img class="@Picture.Shape" src="@Source" alt="@Picture.Alt" width="@Picture.Width" height="@Picture.Height" loading="lazy" />
     </div>

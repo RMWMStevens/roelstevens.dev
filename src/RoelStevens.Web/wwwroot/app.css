@@ -1597,6 +1597,16 @@ main {
     white-space: nowrap;
 }
 
+/* The count and the close button stand together at the right of the bar, so the title can go
+   below them when there is no room for all three. */
+.whole-bar .tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 1rem;
+    margin-left: auto;
+}
+
 .whole button {
     display: grid;
     flex: none;
@@ -1650,9 +1660,27 @@ main {
 }
 
 @media (max-width: 40rem) {
-    /* On a phone the title is 1rem, as the row titles are, so the bar keeps its height of 56 px. */
+    /* On a phone the popup keeps a small edge free, also when large text doubles the rem. */
+    .whole {
+        max-width: calc(100vw - min(2rem, 10vw));
+    }
+
+    /* On a phone the title is 1rem, as the row titles are, so the bar keeps its height of 56 px.
+       The title goes below the count and the buttons when they do not fit next to each other. */
     .whole-bar {
+        flex-wrap: wrap-reverse;
+        padding: 0 6px 0 min(1rem, 4.5vw);
         font-size: 1rem;
+    }
+
+    .whole-bar .heading {
+        flex: 1 1 6rem;
+        min-width: 0;
+    }
+
+    .whole-bar .tools {
+        align-self: start;
+        gap: 0;
     }
 
     /* No room beside the picture: the arrows stand in the bar, between the count and the close button. */
@@ -1671,8 +1699,9 @@ main {
         right: 94px;
     }
 
+    /* The count keeps clear of the two arrow buttons, which stand over the bar's right edge. */
     .whole:has(.step:not([hidden])) .count {
-        margin-right: 72px;
+        margin-right: 88px;
     }
 
     .whole-bar button {
@@ -2309,5 +2338,62 @@ main {
 
     .nav .down {
         transition: none;
+    }
+}
+
+/* Large text: a card, a row or a parts list that is narrow for its text size puts its text below
+   the line with the icon and the arrow, and a part's value below its label. The query looks at
+   the width of the card itself, not of the window, so it also works beside another column. These
+   rules stand last: they must win from the later margin and position rules of the cards and rows. */
+.apps li,
+.rows li,
+.parts {
+    container-type: inline-size;
+}
+
+@container (max-width: 17rem) {
+    .app {
+        grid-template-columns: auto 1fr;
+    }
+
+    .app .arrow {
+        justify-self: end;
+        margin-left: 0;
+    }
+
+    .app h3 {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .app p {
+        grid-row: 3;
+    }
+
+    .rows .row {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .row .body {
+        flex-basis: 100%;
+        order: 1;
+    }
+
+    .rows li .row .arrow {
+        margin-left: auto;
+    }
+
+    .rows .repo {
+        top: 0.875rem;
+        right: 2.5rem;
+        bottom: auto;
+    }
+}
+
+@container (max-width: 13rem) {
+    .parts dl div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
     }
 }
