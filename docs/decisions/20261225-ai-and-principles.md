@@ -169,6 +169,8 @@ No other options were weighed: Roel's wish.
 
 **Why:** he pinned the repo to his GitHub profile. **Undo:** easy.
 
+**Exception to** [record 18 of the app pages](20261225-app-pages.md#18-which-icon-links-to-github) (2026-12-29): the words (RS.)AI in the title keep the orange line of the text links, without GitHub's mark.
+
 ## 16. What does the AI page's row on the home page get?
 
 **Decision:** the GitHub icon, as on the app cards (chosen by Roel, 2026-12-29, on the autopilot's question; also the advice).
