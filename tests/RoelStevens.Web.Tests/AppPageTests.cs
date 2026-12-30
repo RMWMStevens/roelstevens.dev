@@ -154,8 +154,8 @@ public sealed class AppPageTests(SiteFactory factory) : IClassFixture<SiteFactor
     [InlineData("screendimmer", new[] { 1 }, Language.Dutch)]
     [InlineData("musikeys", new[] { 3 }, Language.English)]
     [InlineData("musikeys", new[] { 3 }, Language.Dutch)]
-    [InlineData("undimoled", new[] { 1 }, Language.English)]
-    [InlineData("undimoled", new[] { 1 }, Language.Dutch)]
+    [InlineData("undimoled", new[] { 2 }, Language.English)]
+    [InlineData("undimoled", new[] { 2 }, Language.Dutch)]
     public async Task Page_PopupRowsShowTheirCountAndHiddenButtons(string slug, int[] expectedRows, Language language)
     {
         var app = AppPages.For(language).All.Single(page => page.Slug == slug);
