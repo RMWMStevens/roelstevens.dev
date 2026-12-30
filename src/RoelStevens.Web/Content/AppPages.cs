@@ -272,7 +272,7 @@ public static class AppPages
             How:
             [
                 new("It leaves games and films alone", "It doesn't flash while a game, a video or another app is full screen, on a locked PC, or after 5 minutes without mouse or keyboard. After a full-screen app the wait starts over, so the first flash comes one full interval after you leave it; it never comes right when you alt-tab out of a game. A game in a normal window looks like any other program, so there it does flash. It only uses the main screen."),
-                new("A fade without jumps", "Every white flash fades in and out. Faint white only has a few brightness levels, so every pixel gets a slightly different opacity. In a test with 3% white on my screen, that turned 14 large jumps into 103 small ones."),
+                new("A smooth fade", "Every white flash fades in and out. Faint white only has a few brightness levels, so every pixel gets a slightly different opacity. In a test with 3% white on my screen, that turned 14 large jumps into 103 small ones."),
                 new("No tricks", "It asks Windows which window is in front and when you last used the mouse or keyboard: no driver, no faked input, and it doesn't open other programs. It's C#, compiled to one .exe of about 1.2 MB."),
                 new("Burn-in is your own risk", "Your monitor dims to protect itself against [burn-in]{A faint ghost image left behind when the same picture shows for too long.}. This app works against that while you use the PC, so that risk is yours. *Use this only if you're managing your brightness levels and static content well!*"),
             ],
@@ -539,7 +539,7 @@ public static class AppPages
             How:
             [
                 new("Games en films laat hij met rust", "Hij flitst niet als een game, een video of een andere app het hele scherm vult, op een vergrendelde pc, of na 5 minuten zonder muis of toetsenbord. Na een app op volledig scherm begint het wachten opnieuw, dus de eerste flits komt één heel interval nadat je eruit gaat; hij komt nooit meteen als je uit een game alt-tabt. Een game in een gewoon venster ziet eruit als elk ander programma, dus daar flitst hij wel. Hij gebruikt alleen het hoofdscherm."),
-                new("Een fade zonder sprongen", "Elke witte flits fadet in en uit. Vaag wit heeft maar een paar helderheidsniveaus, dus elke pixel krijgt een net iets andere dekking. In een test met 3% wit werden het op mijn scherm 103 kleine sprongen in plaats van 14 grote."),
+                new("Een vloeiende fade", "Elke witte flits fadet in en uit. Vaag wit heeft maar een paar helderheidsniveaus, dus elke pixel krijgt een net iets andere dekking. In een test met 3% wit werden het op mijn scherm 103 kleine sprongen in plaats van 14 grote."),
                 new("Geen trucjes", "Hij vraagt Windows welk venster voorop staat en wanneer je voor het laatst de muis of het toetsenbord gebruikte: geen driver, geen nagebootste invoer, en hij opent geen andere programma's. Het is C#, gecompileerd tot één .exe van zo'n 1,2 MB."),
                 new("Inbranden is je eigen risico", "Je monitor dimt om zichzelf tegen [inbranden]{Een vage schim die achterblijft als hetzelfde beeld te lang blijft staan.} te beschermen. Deze app werkt dat tegen zolang je de pc gebruikt, dus dat risico is voor jou. *Gebruik dit alleen als je goed op je helderheid en stilstaande beelden let!*"),
             ],
