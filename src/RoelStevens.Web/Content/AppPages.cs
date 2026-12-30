@@ -270,7 +270,7 @@ public static class AppPages
                     [new("dim-and-bright.svg", "Drawing: a screen that has dimmed, and the same screen at full brightness again", 960, 576)]),
                 new(
                     "Set it in the tray menu",
-                    "A click on the tray icon opens the menu. \"Brightness\" offers 3% to 10% white, \"Frequency\" 1, 2, 3, 4 or 5 minutes, and \"Flash\" sets how long one flash takes: \"Shortest\", \"Short\", \"Normal\", \"Long\" or \"Longest\". \"Start with Windows\" starts the app at each sign-in when ticked, and \"Exit\" stops it. When you pick a brightness or a flash length, the screen flashes right away to show you how intense the flash will be.",
+                    "A click on the tray icon opens the menu. \"Brightness\" offers 3% to 10% white, \"Frequency\" 1, 2, 3, 4 or 5 minutes, and \"Flash\" sets how long one flash takes: \"Shortest\", \"Short\", \"Normal\", \"Long\" or \"Longest\". \"Start with Windows\" starts the app at each sign-in when ticked, and \"Exit\" stops it. When you pick a brightness, the screen flashes right away to show you how intense the flash will be. When you pick a flash length, it flashes right away at that length.",
                     [new("tray-menu.svg", "Drawing: the menu of the tray icon, with the list of Brightness open and 4% picked", 960, 576)]),
             ],
             How:
@@ -541,7 +541,7 @@ public static class AppPages
                     [new("dim-and-bright.svg", "Tekening: een scherm dat gedimd is, en hetzelfde scherm weer op volle helderheid", 960, 576)]),
                 new(
                     "Instellen via het tray-menu",
-                    "Een klik op het tray-icoon opent het menu. \"Brightness\" biedt 3% tot 10% wit, \"Frequency\" 1, 2, 3, 4 of 5 minuten, en \"Flash\" bepaalt hoelang één flits duurt: \"Shortest\", \"Short\", \"Normal\", \"Long\" of \"Longest\". \"Start with Windows\" start de app bij elke aanmelding als je het aanvinkt, en \"Exit\" stopt hem. Kies je een helderheid of een flitsduur, dan flitst het scherm meteen, zodat je ziet hoe fel de flits wordt.",
+                    "Een klik op het tray-icoon opent het menu. \"Brightness\" biedt 3% tot 10% wit, \"Frequency\" 1, 2, 3, 4 of 5 minuten, en \"Flash\" bepaalt hoelang één flits duurt: \"Shortest\", \"Short\", \"Normal\", \"Long\" of \"Longest\". \"Start with Windows\" start de app bij elke aanmelding als je het aanvinkt, en \"Exit\" stopt hem. Kies je een helderheid, dan flitst het scherm meteen, zodat je ziet hoe fel de flits wordt. Kies je een flitsduur, dan flitst het scherm meteen met die duur.",
                     [new("tray-menu.svg", "Tekening: het menu van het tray-icoon, met de lijst van Brightness open en 4% gekozen", 960, 576)]),
             ],
             How:
