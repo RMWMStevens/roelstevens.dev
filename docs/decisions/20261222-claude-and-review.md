@@ -41,7 +41,7 @@ Source: the base of the site; only Roel's decisions are here, from the autopilot
 - **The subagent pass (chosen):** nothing switched off is switched on again.
 - Run the built-in once, switched on for that run only (the advice): a second check, against Roel's choice to have it off.
 
-**Why:** Roel only wants their own commands and skills run, and switched the built-in ones off on purpose. **Undo:** easy, one line in `CLAUDE.md`.
+**Why:** Roel only wants their own commands and skills run, and switched the built-in ones off on purpose. **Undo:** easy, one line in `AGENTS.md`.
 
 ## 5. The new texts tell more than the rules on personal data list. What gives way?
 

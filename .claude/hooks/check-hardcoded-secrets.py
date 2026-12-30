@@ -5,7 +5,7 @@ Triggered: PreToolUse (before Write or Edit)
 
 Blocks a write that puts a secret into a file: passwords, API keys, tokens, private
 keys, key hashes, cloud access keys and connection strings with a password. See
-CLAUDE.md, Hard rules.
+AGENTS.md, Hard rules.
 
 Test files are scanned too: tests generate their keys at runtime, so a key literal
 in a test is a mistake as well. Comment lines are scanned too: a secret in a
@@ -134,7 +134,7 @@ def main() -> None:
     if not violations:
         sys.exit(0)
 
-    print("🔴 GUARDRAIL VIOLATION: hardcoded secret (CLAUDE.md, Hard rules)")
+    print("🔴 GUARDRAIL VIOLATION: hardcoded secret (AGENTS.md, Hard rules)")
     print(f"File: {tool_input.get('file_path')}")
     print("")
     for violation in violations:

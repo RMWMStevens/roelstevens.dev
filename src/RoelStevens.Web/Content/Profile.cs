@@ -6,7 +6,7 @@ namespace RoelStevens.Web.Content;
 /// </summary>
 /// <remarks>
 /// Only publish what is meant to be public: the personal data that the hard rules in
-/// <c>CLAUDE.md</c> list.
+/// <c>AGENTS.md</c> list.
 /// </remarks>
 public static class Profile
 {
