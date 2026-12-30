@@ -52,6 +52,8 @@
       "Edit(/deploy/**)",
       "Edit(/.claude/**)",
       "Edit(/AGENTS.md)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/CLAUDE.local.md)",
       "Edit(/Directory.Packages.props)",
       "Edit(/Directory.Build.props)"
     ],

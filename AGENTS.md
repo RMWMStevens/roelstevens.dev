@@ -79,4 +79,4 @@ Code, comments, commits, PRs and docs are English. The site text is English and 
 
 - The hooks only see the Write and Edit tools and shell commands. **Never route a write or a command around a hook.** When a hook blocks something by mistake, reword it or ask Roel.
 - `python .claude/hooks/tests/test_hooks.py` proves each hook still blocks what it should; CI runs it too while the repo is public.
-- Permissions in `settings.json` ask before edits to `.github/`, `deploy/`, `.claude/`, `AGENTS.md` and the `Directory.*.props` files. They deny force pushes and reading key and env files.
+- Permissions in `settings.json` ask before edits to `.github/`, `deploy/`, `.claude/`, `AGENTS.md`, `CLAUDE.md`, `CLAUDE.local.md` and the `Directory.*.props` files: a `CLAUDE.md` or `CLAUDE.local.md` here stops Claude Code from reading this file. They deny force pushes and reading key and env files.
