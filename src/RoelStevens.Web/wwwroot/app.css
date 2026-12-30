@@ -1400,7 +1400,8 @@ main {
     grid-column: span 2;
 }
 
-.features:not(:has(.tall)):has(> :nth-child(4)) > .feature {
+.features:not(:has(.tall)):has(> :nth-child(4)) > .feature,
+.features:has(> :nth-child(2):last-child) > .feature {
     grid-column: span 3;
 }
 
