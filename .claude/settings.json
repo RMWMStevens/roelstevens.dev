@@ -51,7 +51,7 @@
       "Edit(/.github/**)",
       "Edit(/deploy/**)",
       "Edit(/.claude/**)",
-      "Edit(/CLAUDE.md)",
+      "Edit(/AGENTS.md)",
       "Edit(/Directory.Packages.props)",
       "Edit(/Directory.Build.props)"
     ],

@@ -641,7 +641,7 @@ def main() -> None:
     if not violations:
         sys.exit(0)
 
-    print("🔴 BLOCKED: dangerous command (CLAUDE.md hard rules)")
+    print("🔴 BLOCKED: dangerous command (AGENTS.md hard rules)")
     print("")
     for violation in violations:
         print(f"  - {violation}")

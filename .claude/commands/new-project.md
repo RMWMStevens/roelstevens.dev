@@ -5,7 +5,7 @@ argument-hint: <Name> <slug> "<one-line description>"
 
 # New project: $ARGUMENTS
 
-Create a new side project that is hosted at `https://roelstevens.dev/<slug>/api`. Follow `CLAUDE.md` → "Add a project" and every guardrail in `.claude/guardrails/`.
+Create a new side project that is hosted at `https://roelstevens.dev/<slug>/api`. Follow `AGENTS.md` → "Add a project" and every guardrail in `.claude/guardrails/`.
 
 ## 0. Check the input
 

@@ -50,7 +50,7 @@ The GitHub wiki is made from `README.md` and `docs/`, on each push to `main` tha
 
 ## Add a project
 
-See [CLAUDE.md](CLAUDE.md#add-a-project), or run `/new-project` in Claude Code.
+See [AGENTS.md](AGENTS.md#add-a-project), or run `/new-project` in Claude Code.
 
 A project with a public endpoint also sets `Example` in its `ProjectInfo`: one request and its answer, shown on the project's page. A project without a public endpoint sets none. The tests send each example and compare the answer, so the page can't show what the API doesn't do.
 
