@@ -253,8 +253,8 @@ public static class AppPages
             Logo: "undimoled.svg",
             GitHub: "https://github.com/RMWMStevens/UndimOLED",
             Release: "https://github.com/RMWMStevens/UndimOLED/releases/latest",
-            What: "A small Windows [tray app]{An app that sits as a small icon next to the clock.} for [OLED]{A screen where every pixel makes its own light, so black is truly black.} monitors that dim themselves while you work. When the screen goes dim, you press a hotkey, and each press tries a stronger step, from a small grey block to a white flash. Once the brightness is back you say so, and it repeats that step every 2 minutes.",
-            Why: "My personal OLED monitor, a Philips Evnia 42M2N8900, gets darker by itself when I work in small windows for a while, without any [OSD]{The monitor's own settings menu, opened with its buttons.} setting to stop that. Opening a bright website brought the brightness back, so I made something that does that for me, only much less visible. I made it for my own monitor, so on yours another step may be needed, or none may work at all.",
+            What: "A small Windows [tray app]{An app that sits as a small icon next to the clock.} for [OLED]{A screen where every pixel makes its own light, so black is truly black.} monitors that dim themselves while you work. It shows a faint white flash now and then, so the monitor sees that the picture changes. Whether that prevents the next dim isn't proven. In the menu of the tray icon you pick the brightness, from 3% to 10% white, and how often it flashes, every 1 to 5 minutes. The defaults are 4% and every 2 minutes.",
+            Why: "My personal OLED monitor, a Philips Evnia 42M2N8900, gets darker by itself when I work in small windows for a while, without any [OSD]{The monitor's own settings menu, opened with its buttons.} setting to stop that. Opening a bright website brought the brightness back, so I made something that does that for me, only much less visible. I made it for my own monitor, so on yours another brightness may be needed, or none may work at all.",
             WhyHeading: "Why I made it",
             Facts:
             [
@@ -265,14 +265,14 @@ public static class AppPages
             Features:
             [
                 new(
-                    "Find the step that works",
-                    "Press Ctrl + Alt + F9 while the screen is dim: each press tries the next of 9 steps, first a small grey block and a dark window, then a short white flash over the whole screen, from 4% up to 10% white. When the brightness is back, Ctrl + Alt + F10 saves that step. Both are in the menu of the tray icon too. Steps 3 to 9 fill the whole screen with white, so stop before those if you're sensitive to flashes.",
+                    "Set it in the tray menu",
+                    "A right-click on the tray icon (a left click does the same) opens the menu: \"Brightness\" offers 3% to 10% white, \"Frequency\" 1, 2, 3, 4 or 5 minutes, \"Start with Windows\" starts the app at each sign-in when ticked, and \"Exit\" stops it. A pick saves at once, and picking a brightness flashes once right away, so you see what you picked. Every flash fills the whole screen with white, short and faint, so don't use the app if you're sensitive to flashes.",
                     [new("dim-and-bright.svg", "Drawing: a screen that has dimmed, and the same screen at full brightness again", 960, 360)]),
             ],
             How:
             [
-                new("It leaves games and films alone", "It doesn't repeat the step while a game, a video or another app is full screen, on a locked PC, or after 5 minutes without mouse or keyboard. After a full-screen app, the first flash waits until about 2 minutes after you leave it, so it never comes right when you alt-tab out of a game. A game in a normal window looks like any other program, so there it does flash. It only uses the main screen."),
-                new("A fade without jumps", "Every white flash fades in and out. Faint white only has a few brightness levels, so every pixel gets a slightly different opacity. In a test with 3% white on my screen, that turned 14 large steps into 103 small ones."),
+                new("It leaves games and films alone", "It doesn't flash while a game, a video or another app is full screen, on a locked PC, or after 5 minutes without mouse or keyboard. After a full-screen app the wait starts over, so the first flash comes one full interval after you leave it; it never comes right when you alt-tab out of a game. A game in a normal window looks like any other program, so there it does flash. It only uses the main screen."),
+                new("A smooth fade", "Every white flash fades in and out. Faint white only has a few brightness levels, so every pixel gets a slightly different opacity. In a test with 3% white on my screen, that turned 14 large jumps into 103 small ones."),
                 new("No tricks", "It asks Windows which window is in front and when you last used the mouse or keyboard: no driver, no faked input, and it doesn't open other programs. It's C#, compiled to one .exe of about 1.2 MB."),
                 new("Burn-in is your own risk", "Your monitor dims to protect itself against [burn-in]{A faint ghost image left behind when the same picture shows for too long.}. This app works against that while you use the PC, so that risk is yours. *Use this only if you're managing your brightness levels and static content well!*"),
             ],
@@ -520,8 +520,8 @@ public static class AppPages
             Logo: "undimoled.svg",
             GitHub: "https://github.com/RMWMStevens/UndimOLED",
             Release: "https://github.com/RMWMStevens/UndimOLED/releases/latest",
-            What: "Een kleine [tray-app]{Een app die als klein icoontje naast de klok staat.} voor Windows, voor [OLED]{Een scherm waarin elke pixel zelf licht geeft, dus zwart is echt zwart.}-monitoren die zichzelf dimmen terwijl je werkt. Wordt het scherm donker, dan druk je op een sneltoets, en elke druk probeert een sterkere stap, van een klein grijs blokje tot een witte flits. Is de helderheid terug, dan geef je dat aan, en herhaalt hij die stap elke 2 minuten.",
-            Why: "Mijn eigen OLED-monitor, een Philips Evnia 42M2N8900, wordt vanzelf donkerder als ik een tijdje in kleine vensters werk, en geen instelling in het [OSD]{Het eigen instellingenmenu van de monitor, via de knoppen.} houdt dat tegen. Een felle website openen bracht de helderheid terug, dus heb ik iets gemaakt dat dat voor me doet, maar dan veel minder zichtbaar. Ik heb het voor mijn eigen monitor gemaakt, dus op de jouwe is misschien een andere stap nodig, of werkt er geen enkele.",
+            What: "Een kleine [tray-app]{Een app die als klein icoontje naast de klok staat.} voor Windows, voor [OLED]{Een scherm waarin elke pixel zelf licht geeft, dus zwart is echt zwart.}-monitoren die zichzelf dimmen terwijl je werkt. Hij toont af en toe een zwakke witte flits, zodat de monitor ziet dat het beeld verandert. Of dat het volgende dimmen voorkomt, is niet bewezen. In het menu van het tray-icoon kies je de helderheid, van 3% tot 10% wit, en hoe vaak hij flitst, elke 1 tot 5 minuten. De standaardwaarden zijn 4% en elke 2 minuten.",
+            Why: "Mijn eigen OLED-monitor, een Philips Evnia 42M2N8900, wordt vanzelf donkerder als ik een tijdje in kleine vensters werk, en geen instelling in het [OSD]{Het eigen instellingenmenu van de monitor, via de knoppen.} houdt dat tegen. Een felle website openen bracht de helderheid terug, dus heb ik iets gemaakt dat dat voor me doet, maar dan veel minder zichtbaar. Ik heb het voor mijn eigen monitor gemaakt, dus op de jouwe is misschien een andere helderheid nodig, of werkt er geen enkele.",
             WhyHeading: "Waarom ik het gemaakt heb",
             Facts:
             [
@@ -532,14 +532,14 @@ public static class AppPages
             Features:
             [
                 new(
-                    "Zoek de stap die werkt",
-                    "Druk op Ctrl + Alt + F9 als het scherm gedimd is: elke druk probeert de volgende van 9 stappen, eerst een klein grijs blokje en een donker venster, daarna een korte witte flits over het hele scherm, van 4% tot 10% wit. Is de helderheid terug, dan bewaar je die stap met Ctrl + Alt + F10. Allebei staan ze ook in het menu van het icoon in de tray. Stap 3 tot en met 9 maken het hele scherm wit, dus stop daarvoor als je gevoelig bent voor flitsen.",
+                    "Instellen via het tray-menu",
+                    "Een rechtermuisklik op het tray-icoon (een linkermuisklik doet hetzelfde) opent het menu: \"Brightness\" biedt 3% tot 10% wit, \"Frequency\" 1, 2, 3, 4 of 5 minuten, \"Start with Windows\" start de app bij elke aanmelding als je het aanvinkt, en \"Exit\" stopt hem. Een keuze wordt meteen bewaard, en bij een helderheid flitst hij meteen één keer, zodat je ziet wat je koos. Elke flits maakt het hele scherm kort en zwak wit, dus gebruik de app niet als je gevoelig bent voor flitsen.",
                     [new("dim-and-bright.svg", "Tekening: een scherm dat gedimd is, en hetzelfde scherm weer op volle helderheid", 960, 360)]),
             ],
             How:
             [
-                new("Games en films laat hij met rust", "Hij herhaalt de stap niet als een game, een video of een andere app het hele scherm vult, op een vergrendelde pc, of na 5 minuten zonder muis of toetsenbord. Na een app op volledig scherm wacht de eerste flits tot zo'n 2 minuten nadat je eruit gaat, dus hij komt nooit meteen als je uit een game alt-tabt. Een game in een gewoon venster ziet eruit als elk ander programma, dus daar flitst hij wel. Hij gebruikt alleen het hoofdscherm."),
-                new("Een fade zonder sprongen", "Elke witte flits fadet in en uit. Vaag wit heeft maar een paar helderheidsniveaus, dus elke pixel krijgt een net iets andere dekking. In een test met 3% wit werden het op mijn scherm 103 kleine stappen in plaats van 14 grote."),
+                new("Games en films laat hij met rust", "Hij flitst niet als een game, een video of een andere app het hele scherm vult, op een vergrendelde pc, of na 5 minuten zonder muis of toetsenbord. Na een app op volledig scherm begint het wachten opnieuw, dus de eerste flits komt één heel interval nadat je eruit gaat; hij komt nooit meteen als je uit een game alt-tabt. Een game in een gewoon venster ziet eruit als elk ander programma, dus daar flitst hij wel. Hij gebruikt alleen het hoofdscherm."),
+                new("Een vloeiende fade", "Elke witte flits fadet in en uit. Vaag wit heeft maar een paar helderheidsniveaus, dus elke pixel krijgt een net iets andere dekking. In een test met 3% wit werden het op mijn scherm 103 kleine sprongen in plaats van 14 grote."),
                 new("Geen trucjes", "Hij vraagt Windows welk venster voorop staat en wanneer je voor het laatst de muis of het toetsenbord gebruikte: geen driver, geen nagebootste invoer, en hij opent geen andere programma's. Het is C#, gecompileerd tot één .exe van zo'n 1,2 MB."),
                 new("Inbranden is je eigen risico", "Je monitor dimt om zichzelf tegen [inbranden]{Een vage schim die achterblijft als hetzelfde beeld te lang blijft staan.} te beschermen. Deze app werkt dat tegen zolang je de pc gebruikt, dus dat risico is voor jou. *Gebruik dit alleen als je goed op je helderheid en stilstaande beelden let!*"),
             ],
